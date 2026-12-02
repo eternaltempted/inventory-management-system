@@ -1,13 +1,14 @@
-package org.ims.inventory.domain;
+package org.ims.inventory.domain.inventory;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.ims.inventory.util.Validator;
 
 import java.math.BigDecimal;
-import java.util.Objects;
 
 /**
  * Клас, що використовується для створення конкретного екземпляра продукту,
@@ -16,7 +17,7 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "inventory")
-@Getter
+@Getter @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Inventory {
 
     @Id
@@ -24,14 +25,14 @@ public class Inventory {
     private Long batchId;
 
     @MapsId
-    @OneToOne(fetch = FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name="batch_id",nullable = false)
     private ProductBatch batch;
 
     @NotNull
     @PositiveOrZero
     @Column(name = "qty", precision = 12, scale = 3, nullable = false)
-    private BigDecimal qty = BigDecimal.ZERO;
+    private BigDecimal qty;
 
     /**
      * Метод для централізованого створення конкретної партії без необхідності ініціалізації полів напряму.
@@ -51,25 +52,20 @@ public class Inventory {
 
     /**
      * Метод для збільшення кількості товарів в конкретній партії, забороняючи негативні значення та значення null для інвентарю.
-     * @param inventory запис інвентарю, у якому проводиться зміна кількості товару в конкретній партії
      * @param amount кількість товару, на яку потрібно збільшити складські залишки
      */
-    public void increaseQty(Inventory inventory, BigDecimal amount) {
-        Validator.validateObject(inventory, "Інвентар");
-
-        requirePositive(amount);
+    public void increaseQty(BigDecimal amount) {
+        Validator.validateDigit(amount);
         this.qty = this.qty.add(amount);
     }
 
     /**
      * Метод для зменшення кількості товарів в конкретній партії, забороняючи негативні значення та значення null для інвентарю.
      * Додатково, метод забороняє встановлювати кількість товару нижчою за нуль.
-     * @param inventory запис інвентарю, у якому проводиться зміна кількості товару в конкретній партії
-     * @param amount кількість товару, на яку потрібно збільшити складські залишки
+     * @param amount кількість товару, на яку потрібно зменшити складські залишки
      */
-    public void decreaseQty(Inventory inventory, BigDecimal amount) {
-        Objects.requireNonNull(inventory, "Помилка: інвентар не може бути null.");
-        requirePositive(amount);
+    public void decreaseQty(BigDecimal amount) {
+        Validator.validateDigit(amount);
         BigDecimal qty = this.qty.subtract(amount);
 
         if (qty.signum() < 0) {
@@ -78,15 +74,5 @@ public class Inventory {
         }
 
         this.qty = qty;
-    }
-
-    /**
-     * Метод для перевірки кількості товару на негативне значення або нуль. У разі, якщо кількість є негативною, програма сигналізує про помилкову ситуацію.
-     * @param amount кількість товару, що зазначається в інвентарі
-     */
-    public void requirePositive(BigDecimal amount) {
-        if (amount == null || amount.signum() <= 0) {
-            throw new IllegalArgumentException("Помилка: кількість має бути більшою за нуль.");
-        }
     }
 }

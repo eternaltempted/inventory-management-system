@@ -1,9 +1,11 @@
-package org.ims.inventory.domain;
+package org.ims.inventory.domain.inventory;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.ims.inventory.domain.user.WarehouseActor;
+import org.ims.inventory.util.Validator;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -24,7 +26,7 @@ public class ProductBatch {
     private Long id;
 
     @NotNull
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
@@ -58,6 +60,8 @@ public class ProductBatch {
      * @param date термін придатності партії товару
      */
     public void updateExpiryDate(LocalDate date) {
+        Validator.validateObject(date, "Термін придатності партії товару");
+
         if (date.isBefore(LocalDate.now())) {
             throw new IllegalArgumentException(
                     "Помилка: Термін придатності не може бути встановлено на минулу дату."

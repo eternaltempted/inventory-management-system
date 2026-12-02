@@ -1,11 +1,10 @@
-package org.ims.inventory.domain;
+package org.ims.inventory.domain.user;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.ColumnDefault;
 import org.ims.inventory.util.Validator;
 
 import java.time.OffsetDateTime;
@@ -45,10 +44,8 @@ public class Actor {
     @Column(name = "phone_number", nullable = false, unique = true, length = 20)
     private String phoneNumber;
 
-    @NotNull
-    @ColumnDefault(value = "true")
     @Column(name = "is_active", nullable = false)
-    private boolean isActive;
+    private boolean isActive = true;
 
     @NotNull
     @Column(name = "created_at", updatable = false, nullable = false)
@@ -108,10 +105,6 @@ public class Actor {
      * @param isActive новий статус користувача
      */
     private void updateStatus(boolean isActive) {
-        if (this.isActive == isActive) {
-            throw new IllegalStateException("Помилка: Статус користувача не повинен дорівнювати поточному.");
-        }
-
         this.isActive = isActive;
     }
 

@@ -1,4 +1,4 @@
-package org.ims.inventory.domain;
+package org.ims.inventory.domain.user;
 
 /**
  * Користувацькі ролі для розмежування прав між ними

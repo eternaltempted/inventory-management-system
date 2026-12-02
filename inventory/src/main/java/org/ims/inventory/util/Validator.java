@@ -1,8 +1,9 @@
 package org.ims.inventory.util;
 
-import org.ims.inventory.domain.Role;
-import org.ims.inventory.domain.WarehouseActor;
+import org.ims.inventory.domain.user.Role;
+import org.ims.inventory.domain.user.WarehouseActor;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 
 /**
@@ -80,4 +81,27 @@ public class Validator {
         return actor.getRole() == requiredRole;
     }
 
+    /**
+     * Метод для перевірки коректності введення вхідної ціни товару/продукту.
+     * @param amount вхідне значення поля ціни
+     */
+    public static void validateDigit(BigDecimal amount) {
+        if (amount == null || amount.signum() < 0) {
+            throw new IllegalArgumentException("Помилка: Ціна не може бути нижчою за нуль або null.");
+        }
+    }
+
+    /**
+     * Метод для перевірки відхилення між прийнятим товаром підприємством та фактичною кількістю доставленого товару контрагентом.
+     * @param qtyAccepted кількість прийнятого товару
+     * @param qtyDelivered кількість доставленого товару
+     * @return <code>true</code> у разі, якщо відхилення справді є, інакше - <code>false</code>.
+     */
+    public static boolean hasDeviation(BigDecimal qtyAccepted, BigDecimal qtyDelivered) {
+        if (qtyAccepted == null || qtyAccepted.signum() < 0 && qtyDelivered == null || qtyDelivered.signum() < 0) {
+            throw new IllegalArgumentException("Помилка: Кількість не може бути нижчою за нуль або null.");
+        }
+
+        return qtyAccepted.subtract(qtyDelivered).signum() < 0;
+    }
 }

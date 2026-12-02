@@ -1,4 +1,4 @@
-package org.ims.inventory.domain;
+package org.ims.inventory.domain.document.inbound;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -9,10 +9,13 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcType;
 import org.hibernate.dialect.type.PostgreSQLEnumJdbcType;
+import org.ims.inventory.domain.document.DocumentStatus;
+import org.ims.inventory.domain.user.Role;
+import org.ims.inventory.domain.user.Counterparty;
+import org.ims.inventory.domain.user.WarehouseActor;
 import org.ims.inventory.util.Validator;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.OffsetDateTime;
 import java.util.Objects;
 
@@ -31,7 +34,7 @@ public class InboundReceipt {
 
     @Size(max = 100)
     @NotNull @NotBlank
-    @Column(name = "title", length = 100, nullable = false)
+    @Column(name = "title", length = 100, unique = true, nullable = false)
     private String title;
 
     @NotNull
@@ -69,12 +72,12 @@ public class InboundReceipt {
     @NotNull
     @PositiveOrZero
     @Column(name = "total_sum_without_vat", precision = 12, scale = 2)
-    private BigDecimal totalSumWithoutVat;
+    private BigDecimal totalSumWithoutVat = BigDecimal.ZERO;
 
     @NotNull
     @PositiveOrZero
     @Column(name = "total_sum_with_vat", precision = 12, scale = 2)
-    private BigDecimal totalSumWithVat;
+    private BigDecimal totalSumWithVat = BigDecimal.ZERO;
 
     /**
      * Конструктор ініціалізації прибуткової накладної
@@ -102,8 +105,23 @@ public class InboundReceipt {
     /**
      * Метод для підтвердження доставлення партії товарів прибуткової накладної.
      * @param dateTime дата доставлення партії товарів прибуткової накладної постачальником
+     * @param supplier постачальник, що здійснює доставлення продукції
      */
-    public void confirmDelivery(OffsetDateTime dateTime) {
+    public void confirmDelivery(
+            OffsetDateTime dateTime,
+            Counterparty supplier,
+            WarehouseActor issuer
+    ) {
+        Validator.validateObject(dateTime, "Дата та час доставки");
+        Validator.validateObject(supplier, "Постачальник");
+        Validator.validateObject(issuer, "Користувач системи");
+
+        if (!Validator.hasRole(issuer, Role.MANAGER)) {
+            throw new SecurityException(
+                    "Помилка: Немає доступу для виконання цієї операції."
+            );
+        }
+
         if (currentStatus == DocumentStatus.CANCELLED) {
             throw new IllegalStateException(
                     "Помилка: Прибуткова накладна не може бути зареєстрована знову, оскільки реєстрація була скасована."
@@ -124,35 +142,21 @@ public class InboundReceipt {
 
         deliveredAt = dateTime;
         currentStatus = DocumentStatus.COMPLETED;
+
+        setActorOnUpdate(issuer);
     }
 
     /**
      * Метод для розрахунку суми доставлення прибуткової накладної з урахуванням ПДВ.
-     * @param amount сума доставлення згідно з документом прибуткової накладної
-     * @param vatPercentage відсоток ПДВ (стандарт - 0%, 7%, 14%, 20%)
+     * @param totalSumWithoutVat сума доставлення без урахування ПДВ
+     * @param totalSumWithVat сума доставлення з урахуванням ПДВ
      */
-    public void updateTotalSum(BigDecimal amount, BigDecimal vatPercentage) {
+    public void updateTotalSum(BigDecimal totalSumWithoutVat, BigDecimal totalSumWithVat) {
+        Validator.validateDigit(totalSumWithoutVat);
+        Validator.validateDigit(totalSumWithVat);
 
-        Validator.validateObject(amount, "Сума");
-        Validator.validateObject(vatPercentage, "Відсоток ПДВ");
-
-        if (amount.signum() <= 0) {
-            throw new IllegalArgumentException(
-                    "Помилка: Загальна сума прибуткової накладної повинна бути більшою або дорівнювати нулю."
-            );
-        }
-
-        if (vatPercentage.signum() == -1 && vatPercentage.compareTo(new BigDecimal(100)) > 0) {
-            throw new IllegalArgumentException(
-                    "Помилка: Відсоток ПДВ має бути в діапазоні від 0 до 100."
-            );
-        }
-
-        BigDecimal vat = amount
-                .multiply(vatPercentage)
-                .divide(new BigDecimal(100), 2, RoundingMode.HALF_UP);
-        this.totalSumWithoutVat = amount;
-        this.totalSumWithVat = amount.add(vat);
+        this.totalSumWithoutVat = totalSumWithoutVat;
+        this.totalSumWithVat = totalSumWithVat;
     }
 
     /**
