@@ -1,8 +1,9 @@
-package org.ims.inventory.domain;
+package org.ims.inventory.domain.user;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcType;
@@ -29,8 +30,9 @@ public class WarehouseActor {
     @JoinColumn(name = "actor_id", unique = true, nullable = false)
     private Actor actor;
 
-    @NotNull @NotBlank
+    @NotBlank
     @Column(name = "password_hashed", nullable = false)
+    @Getter(AccessLevel.NONE)
     private String passwordHashed;
 
     @NotNull
@@ -41,24 +43,40 @@ public class WarehouseActor {
 
     @NotNull
     @Column(name = "created_at", updatable = false, nullable = false)
-    private OffsetDateTime createdAt = OffsetDateTime.now();
+    private OffsetDateTime createdAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by", updatable = false)
     private WarehouseActor createdBy;
 
-    public WarehouseActor(WarehouseActor issuer) {
+    /**
+     * Конструктор ініціалізації екземпляра користувача в ІС для отримання доступу до вебзастосунку та можливості здійснення складських операцій.
+     * @param customer користувач, реєстрація якого відбувається в ІС
+     * @param issuer користувач системи, що ініціює реєстрації особи в ІС
+     * @param role роль, що встановлюється користувачу
+     * @param password пароль в хешованому вигляді
+     */
+    public WarehouseActor(WarehouseActor customer, WarehouseActor issuer, Role role, String password) {
+        Validator.validateObject(customer, "Користувач системи");
+        Validator.validateObject(issuer, "Ініціатор");
+        Validator.validateString(password, "Пароль");
+
         setActorOnCreate(issuer);
+
+        updateRole(issuer, role);
+        this.actor = customer.getActor();
+        this.passwordHashed = password; // TODO
     }
 
     /**
      * Встановлює роль для користувача системи.
-     * @param customer користувач, якому встановлюється роль
      * @param issuer користувач, який встановлює роль
      * @param role роль, яка встановлюється користувачу <code>customer</code>
      */
-    public void updateRole(WarehouseActor customer, WarehouseActor issuer, Role role) {
+    public void updateRole(WarehouseActor issuer, Role role) {
         Validator.validateObject(role, "Роль");
+        Validator.validateObject(issuer, "Ініціатор");
+
 
         if (issuer.getRole() != Role.ADMINISTRATOR) {
             throw new SecurityException(
@@ -66,7 +84,7 @@ public class WarehouseActor {
             );
         }
 
-        if (issuer == customer) {
+        if (this.id != null && issuer.getId().equals(this.getId())) {
             throw new IllegalStateException(
                     "Помилка: Неможливо змінити роль користувача."
             );

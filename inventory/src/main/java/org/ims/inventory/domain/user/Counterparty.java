@@ -1,4 +1,4 @@
-package org.ims.inventory.domain;
+package org.ims.inventory.domain.user;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -35,7 +35,7 @@ public class Counterparty {
     private String companyName;
 
     @Size(max = 20)
-    @NotNull @NotBlank
+    @NotBlank
     @Column(name = "phone_number", length = 20)
     private String phoneNumber;
 
@@ -45,27 +45,27 @@ public class Counterparty {
     private String emailAddress;
 
     @Size(max = 60)
-    @NotNull @NotBlank
+    @NotBlank
     @Column(name = "city", length = 60)
     private String city;
 
     @Size(max = 60)
-    @NotNull @NotBlank
+    @NotBlank
     @Column(name = "region", length = 60)
     private String region;
 
     @Size(max = 60)
-    @NotNull @NotBlank
+    @NotBlank
     @Column(name = "district", length = 60)
     private String district;
 
     @Size(max = 5)
-    @NotNull @NotBlank
+    @NotBlank
     @Column(name = "postal_code", length = 5)
     private String postalCode;
 
     @Size(max = 100)
-    @NotNull @NotBlank
+    @NotBlank
     @Column(name = "street_address", length = 100)
     private String streetAddress;
 
@@ -119,6 +119,10 @@ public class Counterparty {
                     "Необхідно вказати або фізичну особу, або компанію."
             );
         }
+
+        this.firstName = firstName;
+        this.surname = surname;
+        this.companyName = companyName;
     }
 
     /**

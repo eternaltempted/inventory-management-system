@@ -1,4 +1,4 @@
-package org.ims.inventory.domain;
+package org.ims.inventory.domain.document.outbound;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -9,10 +9,14 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcType;
 import org.hibernate.dialect.type.PostgreSQLEnumJdbcType;
+import org.ims.inventory.domain.document.DeliveryStatus;
+import org.ims.inventory.domain.document.DocumentStatus;
+import org.ims.inventory.domain.user.Role;
+import org.ims.inventory.domain.user.Counterparty;
+import org.ims.inventory.domain.user.WarehouseActor;
 import org.ims.inventory.util.Validator;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.OffsetDateTime;
 import java.util.Objects;
 
@@ -111,6 +115,7 @@ public class OutboundDelivery {
         this.title = title;
         this.currentStatus = status;
         this.counterparty = counterparty;
+        this.deliveryStatus = DeliveryStatus.PENDING;
 
         setActorOnCreate(issuer);
         setActorOnUpdate(issuer);
@@ -129,9 +134,9 @@ public class OutboundDelivery {
             );
         }
 
-        if (!Validator.hasRole(issuer, Role.MANAGER)) {
+        if (!Validator.hasRole(issuer, Role.MANAGER) && !Validator.hasRole(issuer, Role.ADMINISTRATOR)) {
             throw new SecurityException(
-                    "Помилка: Немає доступу для виконання цієї операції."
+                    "Помилка: Недостатньо прав для виконання цього методу."
             );
         }
 
@@ -149,15 +154,15 @@ public class OutboundDelivery {
         Validator.validateObject(courier, "Кур'єр");
         Validator.validateObject(issuer, "Ініціатор");
 
-        if (!Validator.hasRole(issuer, Role.ADMINISTRATOR) && !Validator.hasRole(issuer, Role.MANAGER)) {
+        if (!Validator.hasRole(issuer, Role.MANAGER) && !Validator.hasRole(issuer, Role.ADMINISTRATOR)) {
             throw new SecurityException(
                     "Помилка: Недостатньо прав для виконання цього методу."
             );
         }
 
-        if (this.courier == courier || this.courier != null) {
+        if (this.courier != null) {
             throw new IllegalStateException(
-                    "Помилка: Доставка видатковою накладною вже була призначена цьому кур'єру."
+                    "Помилка: Доставка видатковою накладною вже була призначена кур'єру."
             );
         }
 
@@ -169,6 +174,7 @@ public class OutboundDelivery {
 
         this.courier = courier;
         this.deliveryStatus = DeliveryStatus.PENDING;
+
         setActorOnUpdate(issuer);
     }
 
@@ -180,15 +186,9 @@ public class OutboundDelivery {
     public void completeDeliveryProcess(WarehouseActor courier) {
         Validator.validateObject(courier, "Кур'єр");
 
-        if (this.currentStatus == DocumentStatus.CANCELLED) {
+        if (this.currentStatus != DocumentStatus.COMPLETED) {
             throw new IllegalStateException(
-                    "Помилка: Видаткову накладну не було проведено та подальша зміна її статусу неможлива."
-            );
-        }
-
-        if (this.deliveryStatus == DeliveryStatus.DELIVERED) {
-            throw new IllegalStateException(
-                    "Помилка: Видаткову накладну вже було доставлено."
+                    "Помилка: Видаткова накладна не проведена."
             );
         }
 
@@ -212,6 +212,7 @@ public class OutboundDelivery {
 
         this.deliveredAt = OffsetDateTime.now();
         this.deliveryStatus = DeliveryStatus.DELIVERED;
+
         setActorOnUpdate(courier);
     }
 
@@ -250,31 +251,15 @@ public class OutboundDelivery {
 
     /**
      * Метод для розрахунку суми доставлення видаткової накладної з урахуванням ПДВ.
-     * @param amount сума доставлення згідно з документом видаткової накладної
-     * @param vatPercentage відсоток ПДВ (стандарт - 0%, 7%, 14%, 20%)
+     * @param totalSumWithoutVat сума доставлення без урахування ПДВ
+     * @param totalSumWithVat сума доставлення з урахуванням ПДВ
      */
-    public void updateTotalSum(BigDecimal amount, BigDecimal vatPercentage) {
+    public void updateTotalSum(BigDecimal totalSumWithoutVat, BigDecimal totalSumWithVat) {
+        Validator.validateDigit(totalSumWithoutVat);
+        Validator.validateDigit(totalSumWithVat);
 
-        Validator.validateObject(amount, "Сума");
-        Validator.validateObject(vatPercentage, "Відсоток ПДВ");
-
-        if (amount.signum() <= 0) {
-            throw new IllegalArgumentException(
-                    "Помилка: Загальна сума видаткової накладної повинна бути більшою або дорівнювати нулю."
-            );
-        }
-
-        if (vatPercentage.signum() == -1 || vatPercentage.compareTo(new BigDecimal(100)) > 0) {
-            throw new IllegalArgumentException(
-                    "Помилка: Відсоток ПДВ має бути в діапазоні від 0 до 100."
-            );
-        }
-
-        BigDecimal vat = amount
-                .multiply(vatPercentage)
-                .divide(new BigDecimal(100), 2, RoundingMode.HALF_UP);
-        this.totalSumWithoutVat = amount;
-        this.totalSumWithVat = amount.add(vat);
+        this.totalSumWithoutVat = totalSumWithoutVat;
+        this.totalSumWithVat = totalSumWithVat;
     }
 
     /**
@@ -290,7 +275,7 @@ public class OutboundDelivery {
      * Встановлює користувача системи, що вносить зміни до накладної та встановлює час зміни документа на поточний (з урахуванням часового поясу).
      * @param actor користувач системи, що вносить зміни до накладної. Використання параметра null забороняється.
      */
-    public void setActorOnUpdate(WarehouseActor actor) {
+    private void setActorOnUpdate(WarehouseActor actor) {
         this.updatedBy = Objects.requireNonNull(actor);
         this.updatedAt = OffsetDateTime.now();
     }

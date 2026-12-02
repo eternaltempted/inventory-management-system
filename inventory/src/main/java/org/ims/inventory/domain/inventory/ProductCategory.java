@@ -1,4 +1,4 @@
-package org.ims.inventory.domain;
+package org.ims.inventory.domain.inventory;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.ims.inventory.domain.user.WarehouseActor;
 import org.ims.inventory.util.Validator;
 
 import java.time.OffsetDateTime;
@@ -25,7 +26,7 @@ public class ProductCategory {
     private Integer id;
 
     @Size(max = 60)
-    @NotNull @NotBlank
+    @NotBlank
     @Column(name = "title", nullable = false, length = 60)
     private String title;
 
@@ -44,6 +45,8 @@ public class ProductCategory {
      */
     public ProductCategory(String title, WarehouseActor actor) {
         Validator.validateString(title, "Назва категорії");
+        this.title = title;
+
         setActorOnCreate(actor);
     }
 

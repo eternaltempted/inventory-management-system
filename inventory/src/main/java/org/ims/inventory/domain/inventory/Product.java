@@ -1,11 +1,14 @@
-package org.ims.inventory.domain;
+package org.ims.inventory.domain.inventory;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
-import org.hibernate.annotations.ColumnDefault;
+import lombok.NoArgsConstructor;
+import org.ims.inventory.domain.UnitMeasure;
+import org.ims.inventory.domain.user.WarehouseActor;
 import org.ims.inventory.util.Validator;
 
 import java.math.BigDecimal;
@@ -17,7 +20,7 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "product")
-@Getter
+@Getter @NoArgsConstructor
 public class Product {
 
     @Id
@@ -26,12 +29,12 @@ public class Product {
     private Long id;
 
     @Size(max = 50)
-    @NotNull @NotBlank
+    @NotBlank
     @Column(name = "sku", updatable = false, unique = true, nullable = false, length = 50)
     private String sku;
 
     @Size(max = 100)
-    @NotNull @NotBlank
+    @NotBlank
     @Column(name = "name", length = 100)
     private String name;
 
@@ -65,32 +68,67 @@ public class Product {
     @JoinColumn(name = "category_id", nullable = false)
     private ProductCategory category;
 
-    @NotNull
+    @NotNull @PositiveOrZero
     @Column(name = "unit_price", precision = 12, scale = 2, nullable = false)
     private BigDecimal unitPrice;
 
-    @Column(name = "abc_classification", length = 1, nullable = false)
+    @Column(name = "abc_classification", length = 1)
     private Character abcClassification;
 
-    @NotNull
-    @ColumnDefault(value = "false")
     @Column(name = "is_fragile", nullable = false)
-    private boolean isFragile;
+    private boolean isFragile = false;
 
-    @NotNull
-    @ColumnDefault(value = "false")
     @Column(name = "contains_toxic_substance", nullable = false)
-    private boolean containsToxicSubstance;
+    private boolean containsToxicSubstance = false;
 
-    @NotNull
-    @ColumnDefault(value = "false")
     @Column(name = "is_temperature_sensitive", nullable = false)
-    private boolean isTemperatureSensitive;
+    private boolean isTemperatureSensitive = false;
 
-    @NotNull
-    @ColumnDefault(value = "false")
     @Column(name = "requires_expiry_control", nullable = false)
-    private boolean requiresExpiryControl;
+    private boolean requiresExpiryControl = false;
+
+    /**
+     * Конструктор ініціалізації товару в системі
+     * Використання значення null забороняється при реєстрації товару, окрім параметра <code>description</code> та <code>abcClassification</code>
+     * @param name назва товару, що реєструється в системі (Coca-Cola)
+     * @param sku ідентифікатор товару, що реєструється в системі (SKU-001)
+     * @param description опис товару, що реєструється в системі
+     * @param category категорія товару, що реєструється в системі (Drinks)
+     * @param measure одиниця вимірювання товару (мл., л., шт.)
+     * @param unitPrice ціна одиниці товару (грн)
+     * @param abcClassification класифікація ABC для позначення попиту товару
+     * @param isFragile чи легко пошкодити місткість або матеріал продукту
+     * @param isTemperatureSensitive чутливість продукту до температур (рекомендації зберігання в діапазоні).
+     * @param containsToxicSubstance наявність токсичних або небезпечних компонентів, що негативно впливають на середовище.
+     * @param requiresExpiryControl потреба в відстеженні терміну придатності
+     * @param issuer користувач, що здійснює створення товару
+     */
+    public Product(
+            String name,
+            String sku,
+            String description,
+            ProductCategory category,
+            UnitMeasure measure,
+            BigDecimal unitPrice,
+            Character abcClassification,
+            boolean isFragile,
+            boolean isTemperatureSensitive,
+            boolean containsToxicSubstance,
+            boolean requiresExpiryControl,
+            WarehouseActor issuer
+    ) {
+        Validator.validateString(name, "Ім'я товару");
+        Validator.validateString(sku, "Код товару");
+        Validator.validateObject(category, "Категорія товару");
+        Validator.validateObject(measure, "Одиниця вимірювання");
+        Validator.validateDigit(unitPrice);
+
+        setProductDetails(name, sku, description, category, measure, unitPrice, abcClassification, issuer);
+        setHandlingRequirements(isFragile, isTemperatureSensitive, containsToxicSubstance, requiresExpiryControl, issuer);
+
+        setActorOnCreate(issuer);
+        setActorOnUpdate(issuer);
+    }
 
     /**
      * Реєструє товар, дозволяючи заповнити обов'язкові поля:
@@ -109,14 +147,18 @@ public class Product {
      * @param category категорія товару, що реєструється в системі (Drinks)
      * @param measure одиниця вимірювання товару (мл., л., шт.)
      * @param unitPrice ціна одиниці товару (грн)
+     * @param abcClassification класифікація ABC для позначення попиту товару
+     * @param issuer користувач, що реєструє товар
      */
-    private void setProductDetails(
+    public void setProductDetails(
             String name,
             String sku,
             String description,
             ProductCategory category,
             UnitMeasure measure,
-            BigDecimal unitPrice
+            BigDecimal unitPrice,
+            Character abcClassification,
+            WarehouseActor issuer
             ) {
         Validator.validateString(name, "Ім'я товару");
         Validator.validateString(sku, "Код товару");
@@ -128,13 +170,13 @@ public class Product {
         this.description = description;
         this.category = category;
         this.unitMeasure = measure;
+        this.abcClassification = abcClassification;
 
-        if (unitPrice.signum() < 0) {
-            throw new IllegalArgumentException
-                    ("Помилка: Ціна товару не може бути меншою за нуль.");
-        }
+        Validator.validateDigit(unitPrice);
 
         this.unitPrice = unitPrice;
+
+        setActorOnUpdate(issuer);
     }
 
     /**
@@ -143,24 +185,28 @@ public class Product {
      * @param isTemperatureSensitive чутливість продукту до температур (рекомендації зберігання в діапазоні).
      * @param containsToxicSubstance наявність токсичних або небезпечних компонентів, що негативно впливають на середовище.
      * @param requiresExpiryControl потреба в відстеженні терміну придатності
+     * @param issuer користувач, що встановлює значення
      */
     public void setHandlingRequirements(
             boolean isFragile,
             boolean isTemperatureSensitive,
             boolean containsToxicSubstance,
-            boolean requiresExpiryControl
+            boolean requiresExpiryControl,
+            WarehouseActor issuer
     ) {
         this.isFragile = isFragile;
         this.isTemperatureSensitive = isTemperatureSensitive;
         this.containsToxicSubstance = containsToxicSubstance;
         this.requiresExpiryControl = requiresExpiryControl;
+
+        setActorOnUpdate(issuer);
     }
 
     /**
      * Встановлює користувача системи, що створює товар та час створення товару на поточний (з урахуванням часового поясу).
      * @param actor користувач системи, що створює товар. Використання параметра null забороняється.
      */
-    public void setActorOnCreate(WarehouseActor actor) {
+    private void setActorOnCreate(WarehouseActor actor) {
         this.createdBy = Objects.requireNonNull(actor);
         this.createdAt = OffsetDateTime.now();
     }
@@ -169,7 +215,7 @@ public class Product {
      * Встановлює користувача системи, що оновлює параметри товару та час зміни товару на поточний (з урахуванням часового поясу).
      * @param actor користувач системи, що оновлює параметри товару. Використання параметра null забороняється.
      */
-    public void setActorOnUpdate(WarehouseActor actor) {
+    private void setActorOnUpdate(WarehouseActor actor) {
         this.updatedBy = Objects.requireNonNull(actor);
         this.updatedAt = OffsetDateTime.now();
     }
