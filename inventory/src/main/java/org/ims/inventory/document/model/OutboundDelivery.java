@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcType;
 import org.hibernate.dialect.type.PostgreSQLEnumJdbcType;
 import org.ims.inventory.user.Role;
-import org.ims.inventory.user.Counterparty;
+import org.ims.inventory.user.model.Counterparty;
 import org.ims.inventory.user.model.Account;
 import org.ims.inventory.common.util.Validator;
 
@@ -100,21 +100,23 @@ public class OutboundDelivery {
      * @param status поточний статус формування документа (за замовчуванням - <code>DocumentStatus.DRAFT</code>)
      * @param counterparty контрагент, на основі якого реєструється видаткова накладна (постачальник)
      * @param issuer відповідальна особа за формування видаткової накладної
+     * @param totalSumWithVat сума доставлення з урахуванням ПДВ
+     * @param totalSumWithoutVat сума доставлення без урахування ПДВ
      */
     public OutboundDelivery(
             String title,
             DocumentStatus status,
             Counterparty counterparty,
-            Account issuer
+            Account issuer,
+            BigDecimal totalSumWithVat,
+            BigDecimal totalSumWithoutVat
     ) {
-        Validator.validateString(title, "Назва видаткової накладної");
-        Validator.validateObject(status, "Статус документа видаткової накладної");
-        Validator.validateObject(counterparty, "Контрагент");
-
         this.title = title;
         this.currentStatus = status;
         this.counterparty = counterparty;
         this.deliveryStatus = DeliveryStatus.PENDING;
+        this.totalSumWithVat = totalSumWithVat;
+        this.totalSumWithoutVat = totalSumWithoutVat;
 
         setUserOnCreate(issuer);
         setUserOnUpdate(issuer);
@@ -240,13 +242,10 @@ public class OutboundDelivery {
 
     /**
      * Метод для розрахунку суми доставлення видаткової накладної з урахуванням ПДВ.
-     * @param totalSumWithoutVat сума доставлення без урахування ПДВ
      * @param totalSumWithVat сума доставлення з урахуванням ПДВ
+     * @param totalSumWithoutVat сума доставлення без урахування ПДВ
      */
     public void updateTotalSum(BigDecimal totalSumWithoutVat, BigDecimal totalSumWithVat) {
-        Validator.validateDigit(totalSumWithoutVat);
-        Validator.validateDigit(totalSumWithVat);
-
         this.totalSumWithoutVat = totalSumWithoutVat;
         this.totalSumWithVat = totalSumWithVat;
     }

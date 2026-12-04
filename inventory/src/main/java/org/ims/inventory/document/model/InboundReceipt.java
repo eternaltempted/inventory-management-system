@@ -10,10 +10,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcType;
 import org.hibernate.dialect.type.PostgreSQLEnumJdbcType;
-import org.ims.inventory.user.Role;
-import org.ims.inventory.user.Counterparty;
+import org.ims.inventory.user.model.Counterparty;
 import org.ims.inventory.user.model.Account;
-import org.ims.inventory.common.util.Validator;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -89,17 +87,56 @@ public class InboundReceipt {
             String title,
             DocumentStatus status,
             Counterparty counterparty,
+            BigDecimal totalSumWithoutVat,
+            BigDecimal totalSumWithVat,
             Account issuer
     ) {
-        Validator.validateString(title, "Назва прибуткової накладної");
-        Validator.validateObject(status, "Статус прибуткової накладної");
-        Validator.validateObject(counterparty, "Контрагент");
-
         this.title = title;
         this.currentStatus = status;
         this.counterparty = counterparty;
+        this.totalSumWithoutVat = totalSumWithoutVat;
+        this.totalSumWithVat = totalSumWithVat;
 
         setUserOnCreate(issuer);
+    }
+
+    /**
+     * Змінює статус прибуткової накладної на <code>DocumentStatus.COMPLETED</code>
+     * @param issuer користувач, що проводить операцію зміни статусу.
+     */
+    public void markAsCompleted(Account issuer) {
+        this.currentStatus = DocumentStatus.COMPLETED;
+        setUserOnUpdate(issuer);
+    }
+
+    /**
+     * Змінює статус прибуткової накладної на <code>DocumentStatus.DRAFT</code>
+     * @param issuer користувач, що проводить операцію зміни статусу.
+     */
+    public void markAsDraft(Account issuer) {
+        this.currentStatus = DocumentStatus.DRAFT;
+        setUserOnUpdate(issuer);
+    }
+
+    /**
+     * Змінює статус прибуткової накладної на <code>DocumentStatus.CANCELLED</code>
+     * @param issuer користувач, що проводить операцію зміни статусу.
+     */
+    public void markAsCancelled(Account issuer) {
+        this.currentStatus = DocumentStatus.CANCELLED;
+        setUserOnUpdate(issuer);
+    }
+
+    /**
+     * Оновлює загальні суми прибуткової накладної з та без урахування ПДВ
+     * @param totalSumWithVat сума доставлення з урахуванням ПДВ
+     * @param totalSumWithoutVat сума доставлення без урахування ПДВ
+     * @param issuer користувач, що проводить операцію оновлення суми
+     */
+    public void updateTotalSum(BigDecimal totalSumWithVat, BigDecimal totalSumWithoutVat, Account issuer) {
+        this.totalSumWithVat = totalSumWithVat;
+        this.totalSumWithoutVat = totalSumWithoutVat;
+        this.setUserOnUpdate(issuer);
     }
 
     /**
@@ -145,19 +182,6 @@ public class InboundReceipt {
 //
 //        setUserOnUpdate(issuer);
 //    }
-
-    /**
-     * Метод для розрахунку суми доставлення прибуткової накладної з урахуванням ПДВ.
-     * @param totalSumWithoutVat сума доставлення без урахування ПДВ
-     * @param totalSumWithVat сума доставлення з урахуванням ПДВ
-     */
-    public void updateTotalSum(BigDecimal totalSumWithoutVat, BigDecimal totalSumWithVat) {
-        Validator.validateDigit(totalSumWithoutVat);
-        Validator.validateDigit(totalSumWithVat);
-
-        this.totalSumWithoutVat = totalSumWithoutVat;
-        this.totalSumWithVat = totalSumWithVat;
-    }
 
     /**
      * Встановлює користувача системи, що створює прибуткову накладну та час формування документа на поточний (з урахуванням часового поясу).

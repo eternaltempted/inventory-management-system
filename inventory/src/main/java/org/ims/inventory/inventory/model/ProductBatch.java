@@ -1,4 +1,4 @@
-package org.ims.inventory.inventory.domain;
+package org.ims.inventory.inventory.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -6,7 +6,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.ims.inventory.user.model.Account;
-import org.ims.inventory.common.util.Validator;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -52,25 +51,19 @@ public class ProductBatch {
      */
     public ProductBatch(Product product, LocalDate expiryDate, Account actor) {
         this.product = Objects.requireNonNull(product);
-        updateExpiryDate(expiryDate);
+        this.expiryDate = expiryDate;
+
         setUserOnCreate(actor);
     }
 
     /**
      * Оновлення терміну придатності партії конкретного товару, що надійшов до складу.
-     * @param date термін придатності партії товару
+     * @param expiryDate термін придатності партії товару
      */
-    public void updateExpiryDate(LocalDate date) {
-//        Validator.validateObject(date, "Термін придатності партії товару");
-//
-//        if (date.isBefore(LocalDate.now())) {
-//            throw new IllegalArgumentException(
-//                    "Помилка: Термін придатності не може бути встановлено на минулу дату."
-//            );
-//        }
-
-        this.expiryDate = date;
+    public void updateExpiryDate(LocalDate expiryDate) {
+        this.expiryDate = expiryDate;
     }
+
 
     /**
      * Встановлює користувача системи, що створює партію продукту та час реєстрації партії на поточний (з урахуванням часового поясу).

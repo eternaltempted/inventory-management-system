@@ -6,7 +6,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 import org.ims.inventory.common.model.VatRate;
-import org.ims.inventory.inventory.domain.ProductBatch;
+import org.ims.inventory.inventory.model.ProductBatch;
 import org.ims.inventory.common.util.Validator;
 import org.ims.inventory.common.util.VatCalculator;
 
@@ -79,7 +79,8 @@ public class InboundReceiptItem {
     }
 
     /**
-     * Конструктор ініціалізації товару у видатковій накладній.
+     * Реєстрація товару на підприємстві з розрахунком кількості, відхилення між кількістю фактично прийнятого товару
+     * та кількістю доставленого товару, і загальною вартістю товару за одиницю, загальну суму з урахуванням ПДВ та без.
      * @param qtyAccepted кількість фактично прийнятого товару
      * @param qtyDelivered кількість доставленого товару
      * @param unitPrice вартість товару за одиницю
@@ -95,23 +96,9 @@ public class InboundReceiptItem {
         this.inboundReceipt = receipt;
         this.batch = batch;
         this.vatPercentage = rate;
-
-        performItemRegistration(qtyAccepted, qtyDelivered, unitPrice);
-    }
-
-    /**
-     * Реєстрація товару на підприємстві з розрахунком кількості, відхилення між кількістю фактично прийнятого товару
-     * та кількістю доставленого товару, і загальною вартістю товару за одиницю, загальну суму з урахуванням ПДВ та без.
-     * @param qtyAccepted кількість фактично прийнятого товару
-     * @param qtyDelivered кількість доставленого товару
-     * @param price вартість товару за одиницю
-     */
-    private void performItemRegistration(BigDecimal qtyAccepted, BigDecimal qtyDelivered, BigDecimal price) {
         this.qtyAccepted = qtyAccepted;
         this.qtyDelivered = qtyDelivered;
-        this.qtyDeviation = qtyAccepted.subtract(qtyDelivered);
-
-        updateUnitPrice(price);
+        this.unitPrice = unitPrice;
     }
 
     /**
@@ -131,25 +118,32 @@ public class InboundReceiptItem {
     }
 
     /**
-     * Оновлення ціни товару за одиницю та загальної суми вартості товару.
-     * @param price ціна товару за одиницю
+     * Оновлення фактичної кількості прийнятого товару на підприємство.
+     * Оновлення загальної вартості товару відбувається за формулою: <code>вартість за од. * кількість фактично прийнятого товару</code>.
+     * @param qtyAccepted фактична кількість товару, прийнята на підприємство
+     * @param unitPrice сума за одиницю товару
      */
-    public void updateUnitPrice(BigDecimal price) {
-        updateTotalSum(price, this.qtyAccepted);
-        this.unitPrice = price;
+    private void updateQtyAndPrice(BigDecimal qtyAccepted, BigDecimal unitPrice) {
+        this.qtyAccepted = qtyAccepted;
+        this.unitPrice = unitPrice;
+        this.priceWithoutVat = unitPrice.multiply(qtyAccepted);
+        this.priceWithVat = VatCalculator.calculate(priceWithoutVat, this.vatPercentage.getRate());
     }
 
     /**
-     * Оновлення загальної вартості товару за формулою: <code>вартість за од. * кількість фактично прийнятого товару</code>.
-     * @param unitPrice поточна вартість товару за одиницю
+     * Оновлення ціни товару за одиницю.
+     * @param price ціна товару за одиницю
+     */
+    public void updateUnitPrice(BigDecimal price) {
+        updateQtyAndPrice(this.qtyAccepted, price);
+    }
+
+    /**
+     * Оновлення кількості товару.
      * @param qtyAccepted фактична кількість прийнятого товару
      */
-    private void updateTotalSum(BigDecimal unitPrice, BigDecimal qtyAccepted) {
-        this.priceWithoutVat = unitPrice.multiply(qtyAccepted);
-        this.priceWithVat = VatCalculator.calculate(
-                this.priceWithoutVat,
-                this.vatPercentage.getRate()
-        );
+    private void updateQty(BigDecimal qtyAccepted) {
+        updateQtyAndPrice(qtyAccepted, this.unitPrice);
     }
 }
 

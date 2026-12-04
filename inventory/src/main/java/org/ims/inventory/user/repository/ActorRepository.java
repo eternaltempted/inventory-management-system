@@ -7,4 +7,6 @@ import java.util.Optional;
 
 public interface ActorRepository extends JpaRepository<Actor, Integer> {
     Optional<Actor> findActorByEmailAddress(String emailAddress);
+
+    boolean existsByEmailAddress(String emailAddress);
 }

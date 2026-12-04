@@ -1,4 +1,4 @@
-package org.ims.inventory.inventory.domain;
+package org.ims.inventory.inventory.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -10,7 +10,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.ims.inventory.common.model.UnitMeasure;
 import org.ims.inventory.user.model.Account;
-import org.ims.inventory.common.util.Validator;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -167,7 +166,7 @@ public class Product {
             Account issuer
             ) {
         this.name = name;
-        this.sku = sku;
+        this.sku = sku.toUpperCase();
         this.description = description;
         this.category = category;
         this.unitMeasure = measure;
@@ -195,6 +194,7 @@ public class Product {
         this.isTemperatureSensitive = isTemperatureSensitive;
         this.containsToxicSubstance = containsToxicSubstance;
         this.requiresExpiryControl = requiresExpiryControl;
+
         setUserOnUpdate(issuer);
     }
 
