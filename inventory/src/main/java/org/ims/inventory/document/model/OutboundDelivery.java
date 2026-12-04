@@ -1,4 +1,4 @@
-package org.ims.inventory.document;
+package org.ims.inventory.document.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -125,8 +125,6 @@ public class OutboundDelivery {
      * @param issuer відповідальна особа за формування документа
      */
     public void completeDocument(Account issuer) {
-        Validator.validateObject(issuer, "Ініціатор");
-
         if (this.currentStatus != DocumentStatus.DRAFT) {
             throw new IllegalStateException(
                     "Помилка: Неможливо провести документ у поточному статусі."
@@ -150,9 +148,6 @@ public class OutboundDelivery {
      * @param issuer ініціатор події призначення (зазвичай, менеджер чи адміністратор системи)
      */
     public void assignToCourier(Account courier, Account issuer) {
-        Validator.validateObject(courier, "Кур'єр");
-        Validator.validateObject(issuer, "Ініціатор");
-
         if (!Validator.hasRole(issuer.getActor(), Role.MANAGER) && !Validator.hasRole(issuer.getActor(), Role.ADMINISTRATOR)) {
             throw new SecurityException(
                     "Помилка: Недостатньо прав для виконання цього методу."
@@ -183,8 +178,6 @@ public class OutboundDelivery {
      * @param courier кур'єр, що доставляє товар
      */
     public void completeDeliveryProcess(Account courier) {
-        Validator.validateObject(courier, "Кур'єр");
-
         if (this.currentStatus != DocumentStatus.COMPLETED) {
             throw new IllegalStateException(
                     "Помилка: Видаткова накладна не проведена."
@@ -221,9 +214,6 @@ public class OutboundDelivery {
      * @param reasonOfFailedDelivery причина неможливості доставити товар
      */
     public void cancelDeliveryProcess(Account courier, String reasonOfFailedDelivery) {
-        Validator.validateObject(courier, "Кур'єр");
-        Validator.validateString(reasonOfFailedDelivery, "Причина неможливості доставити товар");
-
         if (!(this.deliveryStatus == DeliveryStatus.PENDING)) {
             throw new IllegalStateException(
                     "Помилка: Доставка не перебуває в очікуванні."

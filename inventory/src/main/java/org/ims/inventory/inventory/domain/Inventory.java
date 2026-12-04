@@ -1,4 +1,4 @@
-package org.ims.inventory.inventory;
+package org.ims.inventory.inventory.domain;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -41,8 +41,6 @@ public class Inventory {
      * @return готовий екземпляр інвентарю з визначеною партією для його заповнення
      */
     public static Inventory forBatch(ProductBatch batch) {
-        Validator.validateObject(batch, "Партія");
-
         Inventory inv = new Inventory();
         inv.batch = batch;
         inv.qty = BigDecimal.ZERO;

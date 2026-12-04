@@ -1,62 +1,71 @@
-package org.ims.inventory.service;
+package org.ims.inventory.inventory.service;
 
-import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.ims.inventory.common.exception.ResourceNotFoundException;
 import org.ims.inventory.common.model.UnitMeasure;
 import org.ims.inventory.inventory.domain.Product;
 import org.ims.inventory.inventory.domain.ProductCategory;
 import org.ims.inventory.user.model.Account;
-import org.ims.inventory.dto.ProductDTO;
+import org.ims.inventory.inventory.dto.ProductDTO;
 import org.ims.inventory.common.exception.ResourceAlreadyExistsException;
 import org.ims.inventory.inventory.repository.ProductCategoryRepository;
 import org.ims.inventory.inventory.repository.ProductRepository;
 import org.ims.inventory.inventory.repository.UnitMeasureRepository;
+import org.ims.inventory.user.repository.AccountRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
+
+import java.util.List;
+import java.util.Optional;
 
 @Validated
 @Service
 @AllArgsConstructor
 public class ProductService {
 
-    private final ProductRepository productRepository;
-    private final ProductCategoryRepository categoryRepository;
-    private final UnitMeasureRepository unitMeasureRepository;
+    private final ProductRepository products;
+    private final ProductCategoryRepository categories;
+    private final UnitMeasureRepository unitMeasures;
+    private final AccountRepository accounts;
 
     /**
      * Створення товару в базі даних застосунку з перевіркою категорії та одиниці вимірювання на існування в записах таблиць бази даних.
      * У разі, якщо одиниця вимірювання або категорія товару не існує в системі, запис для них створюється автоматично.
      * @param dto товар, що реєструється в системі (DTO-модель)
-     * @param issuer користувач, що здійснює реєстрацію товару
+     * @param issuerId користувач, що здійснює реєстрацію товару
      */
 
     @Transactional
     public void createProduct(
-            ProductDTO dto,
-            Account issuer
+            ProductDTO.ProductRequest dto,
+            Integer issuerId
     ) {
 
-        if (productRepository.existsBySku(dto.sku())) {
+        Account issuer = accounts.getReferenceById(issuerId);
+
+        ProductCategory category = categories.findByTitle(dto.categoryTitle())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Категорію товару не знайдено."));
+
+        UnitMeasure unitMeasure = unitMeasures.findByMeasureName(dto.unitMeasureName())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Одиницю вимірювання не знайдено."
+                ));
+
+        if (products.existsBySku(dto.sku())) {
             throw new ResourceAlreadyExistsException(
                     "Товар з ідентифікатором " + dto.sku() + " вже існує."
             );
         }
 
-        ProductCategory category = this.findOrCreateCategory(
-                dto.categoryTitle(), issuer
-        );
-
-        UnitMeasure measure = this.findOrCreateUnitMeasure(
-                dto.unitMeasureName(), dto.unitMeasureSymbol()
-        );
-
-        productRepository.save(
+        products.save(
                 new Product(
                         dto.name(),
-                        dto.sku(),
+                        dto.sku().toLowerCase(),
                         dto.description(),
                         category,
-                        measure,
+                        unitMeasure,
                         dto.unitPrice(),
                         dto.abcClassification(),
                         dto.isFragile(),
@@ -67,53 +76,31 @@ public class ProductService {
                 ));
     }
 
-    /**
-     * Пошук або створення категорії на основі її назви.
-     * Якщо категорію не було знайдено, вона автоматично створюється в базі даних.
-     * @param categoryTitle назва категорії товару
-     * @param issuer користувач, що здійснює операцію створення або пошуку категорії
-     * @return створений екземпляр категорії товару або результат виконання запиту пошуку категорії в базі даних, якщо категорія існує.
-     */
-    public ProductCategory findOrCreateCategory(
-            String categoryTitle,
-            Account issuer
-    ) {
-        return categoryRepository
-                .findByTitle(categoryTitle)
-                .orElseGet(() -> {
-                    ProductCategory category =
-                            new ProductCategory(
-                                    categoryTitle,
-                                    issuer
-                            );
-
-                    return categoryRepository.save(category);
-                });
+    @Transactional(readOnly = true)
+    public List<ProductDTO.ProductResponse> getAllProducts() {
+        return products.findAll()
+                .stream()
+                .map(ProductDTO.ProductResponse::from)
+                .toList();
     }
 
-    /**
-     * Пошук або створення одиниці вимірювання товару на основі її назви.
-     * Якщо одиницю вимірювання не було знайдено, запис створюється в базі даних під час створення товару.
-     * @param measureName назва одиниці вимірювання
-     * @param measureSymbol символ одиниці вимірювання
-     * @return створений екземпляр одиниці вимірювання або результат виконання запиту
-     * пошуку одиниці вимірювання в базі даних, якщо вона існує.
-     */
-    public UnitMeasure findOrCreateUnitMeasure(
-            String measureName,
-            String measureSymbol
-    ) {
-        return unitMeasureRepository
-                .findByMeasureName(measureName)
-                .orElseGet(() -> {
-                    UnitMeasure unitMeasure =
-                            new UnitMeasure(
-                                    measureName,
-                                    measureSymbol
-                            );
-
-                    return unitMeasureRepository.save(unitMeasure);
-                });
+    @Transactional(readOnly = true)
+    public Optional<ProductDTO.ProductResponse> getProductBySku(String sku) {
+        return products.findBySku(sku)
+                .stream()
+                .map(ProductDTO.ProductResponse::from)
+                .findFirst();
     }
 
+    @Transactional
+    public ProductDTO.ProductResponse updateProduct(String sku,
+                                                    ProductDTO.ProductRequest request,
+                                                    Account issuer
+    ) {
+        Product product = products.findBySku(sku)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                "Продукт не знайдено за ідентифікатором " + sku));
+
+
+    }
 }

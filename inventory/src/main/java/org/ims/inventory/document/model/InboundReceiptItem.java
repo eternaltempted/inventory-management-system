@@ -1,4 +1,4 @@
-package org.ims.inventory.document;
+package org.ims.inventory.document.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -6,7 +6,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 import org.ims.inventory.common.model.VatRate;
-import org.ims.inventory.inventory.ProductBatch;
+import org.ims.inventory.inventory.domain.ProductBatch;
 import org.ims.inventory.common.util.Validator;
 import org.ims.inventory.common.util.VatCalculator;
 
@@ -92,10 +92,6 @@ public class InboundReceiptItem {
             BigDecimal qtyDelivered,
             BigDecimal unitPrice
     ) {
-        Validator.validateDigit(qtyAccepted);
-        Validator.validateDigit(qtyDelivered);
-        Validator.validateDigit(unitPrice);
-
         this.inboundReceipt = receipt;
         this.batch = batch;
         this.vatPercentage = rate;
@@ -111,9 +107,6 @@ public class InboundReceiptItem {
      * @param price вартість товару за одиницю
      */
     private void performItemRegistration(BigDecimal qtyAccepted, BigDecimal qtyDelivered, BigDecimal price) {
-        Validator.validateObject(qtyAccepted, "Фактична кількість прийнятого товару");
-        Validator.validateObject(qtyDelivered, "Кількість доставленого товару");
-
         this.qtyAccepted = qtyAccepted;
         this.qtyDelivered = qtyDelivered;
         this.qtyDeviation = qtyAccepted.subtract(qtyDelivered);
@@ -134,7 +127,6 @@ public class InboundReceiptItem {
             throw new IllegalStateException("Помилка: Відсутнє відхилення між прийнятою та доставленою кількістю.");
         }
 
-        Validator.validateString(reasonOfDeviation, "Причина відхилення");
         this.reasonOfDeviation = reasonOfDeviation;
     }
 
@@ -143,9 +135,6 @@ public class InboundReceiptItem {
      * @param price ціна товару за одиницю
      */
     public void updateUnitPrice(BigDecimal price) {
-        Validator.validateDigit(price);
-        Validator.validateObject(this.qtyAccepted, "Фактична кількість прийнятого товару");
-
         updateTotalSum(price, this.qtyAccepted);
         this.unitPrice = price;
     }
@@ -156,9 +145,6 @@ public class InboundReceiptItem {
      * @param qtyAccepted фактична кількість прийнятого товару
      */
     private void updateTotalSum(BigDecimal unitPrice, BigDecimal qtyAccepted) {
-        Validator.validateDigit(unitPrice);
-        Validator.validateObject(qtyAccepted, "Фактична вартість прийнятого товару");
-
         this.priceWithoutVat = unitPrice.multiply(qtyAccepted);
         this.priceWithVat = VatCalculator.calculate(
                 this.priceWithoutVat,

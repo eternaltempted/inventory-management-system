@@ -1,12 +1,15 @@
-package org.ims.inventory.dto.user;
+package org.ims.inventory.security;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import org.ims.inventory.user.model.Account;
 import org.ims.inventory.user.model.Actor;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
+import java.util.List;
 
 /**
  * Клас-обгортка для створення екземпляра класу як екземпляр представлення користувача системи
@@ -15,14 +18,20 @@ import java.util.Collection;
  * @see UserDetails
  * @see Actor
  */
-@Getter
-@AllArgsConstructor
+@Getter @AllArgsConstructor
 public class AccountPrincipal implements UserDetails {
 
     private final Integer accountId;
     private final String passwordHash;
     private final Collection<? extends GrantedAuthority> authorities;
-    private final boolean isEnabled;
+    private final boolean enabled;
+
+    public AccountPrincipal(Account account) {
+        this.accountId = account.getId();
+        this.passwordHash = account.getPasswordHashed();
+        this.authorities = List.of(new SimpleGrantedAuthority("ROLE_" + account.getActor().getRole().name()));
+        this.enabled = account.isActive();
+    }
 
     /**
      * Отримання набору повноважень, які має автентифікований користувач.
@@ -30,7 +39,7 @@ public class AccountPrincipal implements UserDetails {
      */
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return this.authorities;
+        return authorities;
     }
 
     /**
@@ -59,6 +68,6 @@ public class AccountPrincipal implements UserDetails {
      */
     @Override
     public boolean isEnabled() {
-        return this.isEnabled;
+        return this.enabled;
     }
 }

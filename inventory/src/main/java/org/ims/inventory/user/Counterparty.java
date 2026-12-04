@@ -1,4 +1,4 @@
-package org.ims.inventory.entity.user;
+package org.ims.inventory.user;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -179,11 +179,6 @@ public class Counterparty {
             String postalCode,
             String streetAddress
     ) {
-        Validator.validateString(city, "Місто");
-        Validator.validateString(region, "Область");
-        Validator.validateString(district, "Район");
-        Validator.validateString(postalCode, "Поштовий індекс");
-
         this.city = city;
         this.region = region;
         this.district = district;

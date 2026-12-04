@@ -1,4 +1,4 @@
-package org.ims.inventory.util;
+package org.ims.inventory.common.util;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

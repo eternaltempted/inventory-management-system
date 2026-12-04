@@ -1,4 +1,4 @@
-package org.ims.inventory.document;
+package org.ims.inventory.document.model;
 
 /**
  * Статуси доставлення товарів, що було включено до видаткової накладної

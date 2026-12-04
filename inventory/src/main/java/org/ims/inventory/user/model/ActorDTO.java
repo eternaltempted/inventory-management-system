@@ -1,4 +1,4 @@
-package org.ims.inventory.user;
+package org.ims.inventory.user.model;
 
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import org.hibernate.annotations.JdbcType;
 import org.hibernate.dialect.type.PostgreSQLEnumJdbcType;
+import org.ims.inventory.user.Role;
 
 /**
  * ActorDTO використовується для створення й оновлення інформації про користувача

@@ -1,4 +1,31 @@
 package org.ims.inventory.security;
 
+import lombok.RequiredArgsConstructor;
+import org.ims.inventory.security.dto.AuthDtos.*;
+import org.ims.inventory.user.model.Account;
+import org.ims.inventory.user.repository.AccountRepository;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+/**
+ * Клас, відповідальний за реалізацію бізнес-логіки автентифікації.
+ */
+@Service
+@RequiredArgsConstructor
 public class AuthService {
+
+    private final AccountRepository accounts;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+
+    public TokenResponse login(LoginRequest request) {
+        Account account = accounts.findAccountByEmailAddress(request.email().trim().toLowerCase())
+                .filter(Account::isActive)
+                .filter(a -> passwordEncoder.matches(request.password(), a.getPasswordHashed()))
+                .orElseThrow(() -> new BadCredentialsException("Неправильний логін або пароль."));
+        String jwtToken = jwtService.generateToken(new AccountPrincipal(account));
+        return new TokenResponse(jwtToken, "Bearer", jwtService.getExpirationSeconds().toMillis());
+    }
+
 }

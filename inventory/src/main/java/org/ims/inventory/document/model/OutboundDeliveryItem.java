@@ -1,11 +1,11 @@
-package org.ims.inventory.document;
+package org.ims.inventory.document.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
 import org.ims.inventory.common.model.VatRate;
-import org.ims.inventory.inventory.ProductBatch;
+import org.ims.inventory.inventory.domain.ProductBatch;
 import org.ims.inventory.common.util.Validator;
 import org.ims.inventory.common.util.VatCalculator;
 
@@ -80,12 +80,6 @@ public class OutboundDeliveryItem {
             BigDecimal qty,
             BigDecimal unitPrice
     ) {
-        Validator.validateObject(deliveryNote, "Видаткова накладна");
-        Validator.validateObject(batch, "Партія товару");
-        Validator.validateObject(rate, "Відсоток ПДВ");
-        Validator.validateDigit(qty);
-        Validator.validateDigit(unitPrice);
-
         this.outboundDelivery = deliveryNote;
         this.batch = batch;
         this.qty = qty;
@@ -108,9 +102,6 @@ public class OutboundDeliveryItem {
      * @param qty кількість товару
      */
     private void updateQtyAndPricing(BigDecimal unitPrice, BigDecimal qty) {
-        Validator.validateDigit(unitPrice);
-        Validator.validateDigit(qty);
-
         updateTotalSum(unitPrice, qty);
         updateUnitPrice(unitPrice);
         updateTotalQty(unitPrice);
@@ -137,9 +128,6 @@ public class OutboundDeliveryItem {
      * @param unitPrice поточна вартість товару за одиницю
      */
     private void updateTotalSum(BigDecimal unitPrice, BigDecimal qty) {
-        Validator.validateDigit(unitPrice);
-        Validator.validateDigit(qty);
-
         this.priceWithoutVat = unitPrice.multiply(qty);
         this.priceWithVat = VatCalculator.calculate(
                 this.priceWithoutVat,

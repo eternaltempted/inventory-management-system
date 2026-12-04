@@ -1,4 +1,4 @@
-package org.ims.inventory.entity;
+package org.ims.inventory.common.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;

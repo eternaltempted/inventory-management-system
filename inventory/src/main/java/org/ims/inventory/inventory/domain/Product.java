@@ -1,4 +1,4 @@
-package org.ims.inventory.inventory;
+package org.ims.inventory.inventory.domain;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -80,12 +80,14 @@ public class Product {
     private boolean isFragile = false;
 
     @Column(name = "contains_toxic_substance", nullable = false)
+    @Getter(AccessLevel.NONE)
     private boolean containsToxicSubstance = false;
 
     @Column(name = "is_temperature_sensitive", nullable = false)
     private boolean isTemperatureSensitive = false;
 
     @Column(name = "requires_expiry_control", nullable = false)
+    @Getter(AccessLevel.NONE)
     private boolean requiresExpiryControl = false;
 
     /**
@@ -99,8 +101,8 @@ public class Product {
      * @param unitPrice ціна одиниці товару (грн)
      * @param abcClassification класифікація ABC для позначення попиту товару
      * @param isFragile чи легко пошкодити місткість або матеріал продукту
-     * @param isTemperatureSensitive чутливість продукту до температур (рекомендації зберігання в діапазоні).
-     * @param containsToxicSubstance наявність токсичних або небезпечних компонентів, що негативно впливають на середовище.
+     * @param isTemperatureSensitive чутливість продукту до температур (рекомендації зберігання в діапазоні)
+     * @param containsToxicSubstance наявність токсичних або небезпечних компонентів, що негативно впливають на середовище
      * @param requiresExpiryControl потреба в відстеженні терміну придатності
      * @param issuer користувач, що здійснює створення товару
      */
@@ -118,14 +120,17 @@ public class Product {
             boolean requiresExpiryControl,
             Account issuer
     ) {
-        Validator.validateString(name, "Ім'я товару");
-        Validator.validateString(sku, "Код товару");
-        Validator.validateObject(category, "Категорія товару");
-        Validator.validateObject(measure, "Одиниця вимірювання");
-        Validator.validateDigit(unitPrice);
-
-        setProductDetails(name, sku, description, category, measure, unitPrice, abcClassification, issuer);
-        setHandlingRequirements(isFragile, isTemperatureSensitive, containsToxicSubstance, requiresExpiryControl, issuer);
+        this.name = name;
+        this.sku = sku;
+        this.description = description;
+        this.category = category;
+        this.unitMeasure = measure;
+        this.unitPrice = unitPrice;
+        this.abcClassification = abcClassification;
+        this.isFragile = isFragile;
+        this.isTemperatureSensitive = isTemperatureSensitive;
+        this.containsToxicSubstance = containsToxicSubstance;
+        this.requiresExpiryControl = requiresExpiryControl;
 
         setUserOnCreate(issuer);
         setUserOnUpdate(issuer);
@@ -151,7 +156,7 @@ public class Product {
      * @param abcClassification класифікація ABC для позначення попиту товару
      * @param issuer користувач, що реєструє товар
      */
-    public void setProductDetails(
+    public void changeProductDetails(
             String name,
             String sku,
             String description,
@@ -161,22 +166,13 @@ public class Product {
             Character abcClassification,
             Account issuer
             ) {
-        Validator.validateString(name, "Ім'я товару");
-        Validator.validateString(sku, "Код товару");
-        Validator.validateObject(category, "Категорія товару");
-        Validator.validateObject(measure, "Одиниця вимірювання");
-
         this.name = name;
         this.sku = sku;
         this.description = description;
         this.category = category;
         this.unitMeasure = measure;
         this.abcClassification = abcClassification;
-
-        Validator.validateDigit(unitPrice);
-
         this.unitPrice = unitPrice;
-
         setUserOnUpdate(issuer);
     }
 
@@ -188,7 +184,7 @@ public class Product {
      * @param requiresExpiryControl потреба в відстеженні терміну придатності
      * @param issuer користувач, що встановлює значення
      */
-    public void setHandlingRequirements(
+    public void changeHandlingRequirements(
             boolean isFragile,
             boolean isTemperatureSensitive,
             boolean containsToxicSubstance,
@@ -199,7 +195,6 @@ public class Product {
         this.isTemperatureSensitive = isTemperatureSensitive;
         this.containsToxicSubstance = containsToxicSubstance;
         this.requiresExpiryControl = requiresExpiryControl;
-
         setUserOnUpdate(issuer);
     }
 
@@ -219,5 +214,21 @@ public class Product {
     private void setUserOnUpdate(Account user) {
         this.updatedBy = Objects.requireNonNull(user);
         this.updatedAt = OffsetDateTime.now();
+    }
+
+    /**
+     * Повертає наявність небезпечних (отруйних) речовин або хімікатів.
+     * @return <code>true</code>, якщо містить, <code>false</code> - не містить.
+     */
+    public boolean containsToxicSubstance() {
+        return containsToxicSubstance;
+    }
+
+    /**
+     * Повертає необхідність слідкувати за терміном придатності товару
+     * @return <code>true</code>, якщо необхідно, інакше - <code>false</code>.
+     */
+    public boolean requiresExpiryControl() {
+        return requiresExpiryControl;
     }
 }

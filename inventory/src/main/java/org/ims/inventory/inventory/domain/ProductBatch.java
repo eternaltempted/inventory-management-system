@@ -1,4 +1,4 @@
-package org.ims.inventory.inventory;
+package org.ims.inventory.inventory.domain;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -61,13 +61,13 @@ public class ProductBatch {
      * @param date термін придатності партії товару
      */
     public void updateExpiryDate(LocalDate date) {
-        Validator.validateObject(date, "Термін придатності партії товару");
-
-        if (date.isBefore(LocalDate.now())) {
-            throw new IllegalArgumentException(
-                    "Помилка: Термін придатності не може бути встановлено на минулу дату."
-            );
-        }
+//        Validator.validateObject(date, "Термін придатності партії товару");
+//
+//        if (date.isBefore(LocalDate.now())) {
+//            throw new IllegalArgumentException(
+//                    "Помилка: Термін придатності не може бути встановлено на минулу дату."
+//            );
+//        }
 
         this.expiryDate = date;
     }

@@ -1,4 +1,4 @@
-package org.ims.inventory.exception;
+package org.ims.inventory.common.exception;
 
 public class ResourceAlreadyExistsException extends RuntimeException {
     public ResourceAlreadyExistsException(String message) {
