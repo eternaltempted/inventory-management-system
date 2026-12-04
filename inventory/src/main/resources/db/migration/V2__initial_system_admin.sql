@@ -28,7 +28,7 @@ INSERT INTO account (
 )
 SELECT
     id,
-    '$2a$12$pabigc2x6YU6EAC0f9YC6eH1MU1GidRgk4ayP5RXCXftrFsCxTQy6',
+    '$2a$12$gNOetCDANNwj4KLIP/Lee.3klUE8lL2FhvWWc0mhh30PuRfKZrbGq', -- pwd: example
     TRUE,
     CURRENT_TIMESTAMP,
     id
