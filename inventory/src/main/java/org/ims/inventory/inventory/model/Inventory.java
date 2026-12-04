@@ -1,4 +1,4 @@
-package org.ims.inventory.inventory.domain;
+package org.ims.inventory.inventory.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -6,7 +6,6 @@ import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.ims.inventory.common.util.Validator;
 
 import java.math.BigDecimal;
 
@@ -49,23 +48,18 @@ public class Inventory {
     }
 
     /**
-     * Метод для збільшення кількості товарів в конкретній партії, забороняючи негативні значення та значення null для інвентарю.
+     * Метод для збільшення кількості товарів в конкретній партії
      * @param amount кількість товару, на яку потрібно збільшити складські залишки
      */
     public void increaseQty(BigDecimal amount) {
-        Validator.validateDigit(amount);
         this.qty = this.qty.add(amount);
     }
 
+    /**
+     * Зменшення кількості товарів конкретної партії
+     * @param amount кількість товару, на які потрібно зменшити складські залишки
+     */
     public void decreaseQty(BigDecimal amount) {
-        Validator.validateDigit(amount);
-        BigDecimal qty = this.qty.subtract(amount);
-
-        if (qty.signum() < 0) {
-            throw new IllegalArgumentException
-                    ("Помилка: Кількість товарів не може бути перевищувати наявний складський залишок товарів.");
-        }
-
-        this.qty = qty;
+        this.qty = this.qty.subtract(amount);
     }
 }

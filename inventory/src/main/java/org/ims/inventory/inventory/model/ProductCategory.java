@@ -1,4 +1,4 @@
-package org.ims.inventory.inventory.domain;
+package org.ims.inventory.inventory.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -9,7 +9,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.ims.inventory.user.model.Account;
-import org.ims.inventory.common.util.Validator;
 
 import java.time.OffsetDateTime;
 import java.util.Objects;

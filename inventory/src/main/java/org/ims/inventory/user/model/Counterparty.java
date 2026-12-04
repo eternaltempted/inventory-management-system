@@ -1,4 +1,4 @@
-package org.ims.inventory.user;
+package org.ims.inventory.user.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;

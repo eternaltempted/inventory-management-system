@@ -5,8 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
 import org.ims.inventory.common.model.VatRate;
-import org.ims.inventory.inventory.domain.ProductBatch;
-import org.ims.inventory.common.util.Validator;
+import org.ims.inventory.inventory.model.ProductBatch;
 import org.ims.inventory.common.util.VatCalculator;
 
 import java.io.Serializable;
@@ -84,16 +83,7 @@ public class OutboundDeliveryItem {
         this.batch = batch;
         this.qty = qty;
         this.vatPercentage = rate;
-
-        performItemRegistration(unitPrice);
-    }
-
-    /**
-     * Реєстрація товару в видатковій накладній
-     * @param unitPrice ціна за одиницю товару
-     */
-    private void performItemRegistration(BigDecimal unitPrice) {
-        updateQtyAndPricing(unitPrice, qty);
+        this.unitPrice = unitPrice;
     }
 
     /**
@@ -102,36 +92,25 @@ public class OutboundDeliveryItem {
      * @param qty кількість товару
      */
     private void updateQtyAndPricing(BigDecimal unitPrice, BigDecimal qty) {
-        updateTotalSum(unitPrice, qty);
-        updateUnitPrice(unitPrice);
-        updateTotalQty(unitPrice);
-    }
-
-    /**
-     * Оновлення ціни товару за одиницю.
-     * @param price ціна товару за одиницю
-     */
-    private void updateUnitPrice(BigDecimal price) {
-        this.unitPrice = price;
-    }
-
-    /**
-     * Оновлення загальної кількості товару.
-     * @param qty кількість товару
-     */
-    private void updateTotalQty(BigDecimal qty) {
         this.qty = qty;
+        this.unitPrice = unitPrice;
+        this.priceWithoutVat = unitPrice.multiply(qty);
+        this.priceWithVat = VatCalculator.calculate(priceWithoutVat, this.vatPercentage.getRate());
     }
 
     /**
-     * Оновлення загальної вартості товару за формулою: <code>вартість за од. * кількість фактично прийнятого товару</code>.
-     * @param unitPrice поточна вартість товару за одиницю
+     * Змінює кількість товару видаткової накладної
+     * @param newQty нова кількість товару
      */
-    private void updateTotalSum(BigDecimal unitPrice, BigDecimal qty) {
-        this.priceWithoutVat = unitPrice.multiply(qty);
-        this.priceWithVat = VatCalculator.calculate(
-                this.priceWithoutVat,
-                this.vatPercentage.getRate()
-        );
+    public void changeQty(BigDecimal newQty) {
+        updateQtyAndPricing(this.unitPrice, newQty);
+    }
+
+    /**
+     * Змінює ціну товару видаткової накладної
+     * @param newPrice нова ціна за одиницю товару
+     */
+    public void changeUnitPrice(BigDecimal newPrice) {
+        updateQtyAndPricing(newPrice, this.qty);
     }
 }

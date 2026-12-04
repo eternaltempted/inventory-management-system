@@ -37,21 +37,11 @@ public class UnitMeasure {
      * @param measureSymbol символ одиниці виміру (наприклад, кг)
      */
     public UnitMeasure(String measureName, String measureSymbol) {
-        Validator.validateString(measureName, "Назва одиниці виміру");
-        Validator.validateString(measureSymbol, "Символ одиниці виміру");
-
         this.measureName = measureName;
         this.measureSymbol = measureSymbol;
     }
 
     public void updateUnitMeasure(String measureName, String measureSymbol) {
-        Validator.validateString(measureName, "Назва одиниці виміру");
-        Validator.validateString(measureSymbol, "Символ одиниці виміру");
-
-        if (this.measureName.equalsIgnoreCase(measureName) != this.measureSymbol.equalsIgnoreCase(measureSymbol)) {
-            throw new IllegalStateException("Помилка: Назва та символ одиниці виміру не відповідають одне одному.");
-        }
-
         this.measureName = measureName;
         this.measureSymbol = measureSymbol;
     }

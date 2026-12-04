@@ -3,10 +3,10 @@ package org.ims.inventory.inventory.controller;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
-import org.ims.inventory.inventory.dto.ProductDTO;
 import org.ims.inventory.inventory.service.ProductService;
 import org.ims.inventory.security.AccountPrincipal;
 import org.springframework.http.HttpStatus;
+import org.ims.inventory.inventory.dto.InventoryDTO.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -24,35 +24,65 @@ public class InventoryController {
     @PostMapping("/product/create")
     @PreAuthorize("hasAnyAuthority('ROLE_ADMINISTRATOR', 'ROLE_MANAGER')")
     @ResponseStatus(HttpStatus.CREATED)
-    public void createProduct(
-            @Valid @RequestBody ProductDTO.ProductRequest dto,
+    public ProductResponse createProduct(
+            @Valid @RequestBody ProductRequest dto,
             @AuthenticationPrincipal AccountPrincipal principal
             ) {
-        productService.createProduct(dto, principal.getAccountId());
+        return productService.createProduct(dto, principal.getAccountId());
     }
 
     @GetMapping("/product/getAll")
     @PreAuthorize("hasAnyAuthority('ROLE_ADMINISTRATOR', 'ROLE_MANAGER')")
     @ResponseStatus(HttpStatus.OK)
-    public List<ProductDTO.ProductResponse> getAllProducts() {
+    public List<ProductResponse> getAllProducts() {
         return productService.getAllProducts();
     }
 
-    @GetMapping("/product/get")
+    @GetMapping("/product/get/{sku}")
     @PreAuthorize("hasAnyAuthority('ROLE_ADMINISTRATOR', 'ROLE_MANAGER')")
     @ResponseStatus(HttpStatus.OK)
-    public Optional<ProductDTO.ProductResponse> getProductBySku(
-            @Valid @RequestParam @NotBlank String sku
+    public Optional<ProductResponse> getProductBySku(
+            @PathVariable @Valid @RequestParam @NotBlank String sku
     ) {
-        return productService.getProductBySku(sku);
+        return productService.findProductBySku(sku);
     }
 
-//    @PatchMapping("/product/edit")
-//    @PreAuthorize("hasAnyAuthority('ROLE_ADMINISTRATOR', 'ROLE_MANAGER')")
-//    @ResponseStatus(HttpStatus.OK)
-//    public Optional<ProductDTO.ProductResponse> editProduct(
-//           @Valid @RequestParam @NotBlank String sku
-//    ) {
-//
-//    }
+    @PatchMapping("/product/edit/{productId}")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMINISTRATOR', 'ROLE_MANAGER')")
+    @ResponseStatus(HttpStatus.OK)
+    public ProductResponse updateProduct(
+            @PathVariable Long productId,
+            @Valid @RequestBody ProductRequest dto,
+            @AuthenticationPrincipal AccountPrincipal principal
+    ) {
+        return productService.updateProduct(productId, dto, principal.getAccountId());
+    }
+
+    @PostMapping("/category/create")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMINISTRATOR', 'ROLE_MANAGER')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CategoryResponse createCategory(
+            @Valid @RequestBody CategoryRequest dto,
+            @AuthenticationPrincipal AccountPrincipal principal
+            ) {
+        return productService.createCategory(dto.title(), principal.getAccountId());
+    }
+
+    @GetMapping("/category/get/{title}")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMINISTRATOR', 'ROLE_MANAGER')")
+    @ResponseStatus(HttpStatus.OK)
+    public Optional<CategoryResponse> getCategoryByTitle(
+           @PathVariable @Valid String title
+    ) {
+        return Optional.of(productService.findCategoryByTitle(title));
+    }
+
+    @PostMapping("/measure/create")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMINISTRATOR', 'ROLE_MANAGER')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public UnitMeasureResponse createUnitMeasure(
+            @Valid @RequestBody UnitMeasureRequest dto
+    ) {
+        return productService.createUnitMeasure(dto);
+    }
 }

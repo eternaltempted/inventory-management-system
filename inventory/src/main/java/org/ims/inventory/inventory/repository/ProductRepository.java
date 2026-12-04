@@ -1,11 +1,8 @@
 package org.ims.inventory.inventory.repository;
 
-import org.ims.inventory.inventory.domain.Product;
-import org.ims.inventory.inventory.dto.ProductDTO;
-import org.springframework.data.domain.Pageable;
+import org.ims.inventory.inventory.model.Product;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
