@@ -1,0 +1,10 @@
+package org.ims.inventory.repository;
+
+import org.ims.inventory.common.model.UnitMeasure;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface UnitMeasureRepository extends JpaRepository<UnitMeasure, Short> {
+    Optional<UnitMeasure> findByMeasureName(String measureName);
+}
