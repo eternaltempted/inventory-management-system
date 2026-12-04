@@ -1,4 +1,4 @@
-package org.ims.inventory.entity.user;
+package org.ims.inventory.user;
 
 /**
  * Користувацькі ролі для розмежування прав між ними

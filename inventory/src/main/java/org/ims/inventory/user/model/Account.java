@@ -1,4 +1,4 @@
-package org.ims.inventory.user;
+package org.ims.inventory.user.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -6,7 +6,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.ims.inventory.common.util.Validator;
 
 import java.time.OffsetDateTime;
 import java.util.Objects;
@@ -52,16 +51,11 @@ public class Account {
      * @param isActive статус користувача
      */
     public Account(Actor customer, Account issuer, String password, boolean isActive) {
-        Validator.validateObject(customer, "Користувач системи");
-        Validator.validateObject(issuer, "Ініціатор");
-        Validator.validateString(password, "Пароль");
-
-        setActorOnCreate(issuer);
-
         this.actor = customer;
         this.passwordHashed = password;
 
         updateStatus(isActive);
+        setActorOnCreate(issuer);
     }
 
     /**

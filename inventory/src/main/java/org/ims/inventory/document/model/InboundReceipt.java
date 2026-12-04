@@ -1,4 +1,4 @@
-package org.ims.inventory.document;
+package org.ims.inventory.document.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -107,44 +107,44 @@ public class InboundReceipt {
      * @param dateTime дата доставлення партії товарів прибуткової накладної постачальником
      * @param supplier постачальник, що здійснює доставлення продукції
      */
-    public void confirmDelivery(
-            OffsetDateTime dateTime,
-            Counterparty supplier,
-            Account issuer
-    ) {
-        Validator.validateObject(dateTime, "Дата та час доставки");
-        Validator.validateObject(supplier, "Постачальник");
-        Validator.validateObject(issuer, "Користувач системи");
-
-        if (!Validator.hasRole(issuer.getActor(), Role.MANAGER)) {
-            throw new SecurityException(
-                    "Помилка: Немає доступу для виконання цієї операції."
-            );
-        }
-
-        if (currentStatus == DocumentStatus.CANCELLED) {
-            throw new IllegalStateException(
-                    "Помилка: Прибуткова накладна не може бути зареєстрована знову, оскільки реєстрація була скасована."
-            );
-        }
-
-        if (deliveredAt != null && currentStatus == DocumentStatus.COMPLETED) {
-            throw new IllegalStateException(
-                    "Помилка: Прибуткова накладна вже зареєстрована."
-            );
-        }
-
-        if (dateTime.isAfter(OffsetDateTime.now())) {
-            throw new IllegalArgumentException(
-                    "Помилка: Дата доставки не може бути в майбутньому."
-            );
-        }
-
-        deliveredAt = dateTime;
-        currentStatus = DocumentStatus.COMPLETED;
-
-        setUserOnUpdate(issuer);
-    }
+//    public void confirmDelivery(
+//            OffsetDateTime dateTime,
+//            Counterparty supplier,
+//            Account issuer
+//    ) {
+//        Validator.validateObject(dateTime, "Дата та час доставки");
+//        Validator.validateObject(supplier, "Постачальник");
+//        Validator.validateObject(issuer, "Користувач системи");
+//
+//        if (!Validator.hasRole(issuer.getActor(), Role.MANAGER)) {
+//            throw new SecurityException(
+//                    "Помилка: Немає доступу для виконання цієї операції."
+//            );
+//        }
+//
+//        if (currentStatus == DocumentStatus.CANCELLED) {
+//            throw new IllegalStateException(
+//                    "Помилка: Прибуткова накладна не може бути зареєстрована знову, оскільки реєстрація була скасована."
+//            );
+//        }
+//
+//        if (deliveredAt != null && currentStatus == DocumentStatus.COMPLETED) {
+//            throw new IllegalStateException(
+//                    "Помилка: Прибуткова накладна вже зареєстрована."
+//            );
+//        }
+//
+//        if (dateTime.isAfter(OffsetDateTime.now())) {
+//            throw new IllegalArgumentException(
+//                    "Помилка: Дата доставки не може бути в майбутньому."
+//            );
+//        }
+//
+//        deliveredAt = dateTime;
+//        currentStatus = DocumentStatus.COMPLETED;
+//
+//        setUserOnUpdate(issuer);
+//    }
 
     /**
      * Метод для розрахунку суми доставлення прибуткової накладної з урахуванням ПДВ.

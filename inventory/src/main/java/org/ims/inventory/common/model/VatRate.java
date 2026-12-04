@@ -1,4 +1,4 @@
-package org.ims.inventory.entity;
+package org.ims.inventory.common.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

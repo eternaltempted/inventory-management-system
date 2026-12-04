@@ -1,4 +1,4 @@
-package org.ims.inventory.exception;
+package org.ims.inventory.common.exception;
 
 public class ResourceNotFoundException extends RuntimeException {
   public ResourceNotFoundException(String message) {

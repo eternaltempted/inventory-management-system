@@ -1,6 +1,6 @@
-package org.ims.inventory.repository;
+package org.ims.inventory.user.repository;
 
-import org.ims.inventory.user.Actor;
+import org.ims.inventory.user.model.Actor;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

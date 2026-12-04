@@ -1,7 +1,7 @@
-package org.ims.inventory.util;
+package org.ims.inventory.common.util;
 
-import org.ims.inventory.entity.user.Actor;
-import org.ims.inventory.entity.user.Role;
+import org.ims.inventory.user.model.Actor;
+import org.ims.inventory.user.Role;
 
 import java.math.BigDecimal;
 import java.util.Objects;

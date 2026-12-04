@@ -1,4 +1,4 @@
-package org.ims.inventory.inventory;
+package org.ims.inventory.inventory.domain;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Size;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.ims.inventory.user.model.Account;
 import org.ims.inventory.common.util.Validator;
 
@@ -18,12 +19,14 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "product_category")
-@Getter @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter @Setter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ProductCategory {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
+    @Setter(AccessLevel.NONE)
     private Integer id;
 
     @Size(max = 60)
@@ -33,10 +36,12 @@ public class ProductCategory {
 
     @NotNull
     @Column(name = "created_at", updatable = false, nullable = false)
+    @Setter(AccessLevel.NONE)
     private OffsetDateTime createdAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by", nullable = false, updatable = false)
+    @Setter(AccessLevel.NONE)
     private Account createdBy;
 
     /**
@@ -45,9 +50,7 @@ public class ProductCategory {
      * @param user актор, що створює категорію продукту
      */
     public ProductCategory(String title, Account user) {
-        Validator.validateString(title, "Назва категорії");
         this.title = title;
-
         setUserOnCreate(user);
     }
 

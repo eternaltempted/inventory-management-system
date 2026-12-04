@@ -1,4 +1,4 @@
-package org.ims.inventory.user;
+package org.ims.inventory.user.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcType;
 import org.hibernate.dialect.type.PostgreSQLEnumJdbcType;
 import org.ims.inventory.common.util.Validator;
+import org.ims.inventory.user.Role;
 
 import java.time.OffsetDateTime;
 import java.util.Objects;
@@ -105,10 +106,6 @@ public class Actor {
      * @param role роль, яка встановлюється користувачу <code>customer</code>
      */
     public void updateRole(Account issuer, Role role) {
-        Validator.validateObject(role, "Роль");
-        Validator.validateObject(issuer, "Ініціатор");
-
-
         if (issuer.getActor().getRole() != Role.ADMINISTRATOR) {
             throw new SecurityException(
                     "Помилка: Недостатньо прав для виконання цієї операції."

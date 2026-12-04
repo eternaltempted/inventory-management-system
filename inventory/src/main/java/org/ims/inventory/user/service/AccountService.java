@@ -1,10 +1,13 @@
-package org.ims.inventory.user;
+package org.ims.inventory.user.service;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.ims.inventory.dto.user.CreateUserRequest;
-import org.ims.inventory.repository.AccountRepository;
-import org.ims.inventory.repository.ActorRepository;
+import org.ims.inventory.security.dto.AuthDtos;
+import org.ims.inventory.user.model.Account;
+import org.ims.inventory.user.model.Actor;
+import org.ims.inventory.user.model.ActorDTO;
+import org.ims.inventory.user.repository.AccountRepository;
+import org.ims.inventory.user.repository.ActorRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
@@ -31,8 +34,8 @@ public class AccountService {
 
         actorRepository.save(actor);
 
-        CreateUserRequest userRequest = new CreateUserRequest(
-                customer,
+        AuthDtos.LoginRequest userRequest = new AuthDtos.LoginRequest(
+                customer.emailAddress(),
                 passwordEncoder.encode(pwd)
         );
 
