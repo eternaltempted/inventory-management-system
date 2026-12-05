@@ -1,6 +1,7 @@
 package org.ims.inventory.inventory.service;
 
 import lombok.AllArgsConstructor;
+import org.ims.inventory.common.exception.ImmutableFieldException;
 import org.ims.inventory.common.exception.ResourceNotFoundException;
 import org.ims.inventory.common.model.UnitMeasure;
 import org.ims.inventory.common.util.Validator;
@@ -18,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 @Validated
@@ -27,7 +29,7 @@ public class ProductService {
 
     private final ProductRepository products;
     private final ProductCategoryRepository categories;
-    private final UnitMeasureRepository unitMeasures;
+    private final UnitMeasureRepository measureRepository;
     private final AccountRepository accounts;
 
     /**
@@ -41,20 +43,22 @@ public class ProductService {
             Integer accountId
     ) {
         Account issuer = accounts.getReferenceById(accountId);
-        String sku = dto.sku().toUpperCase();
+        String sku = dto.sku().trim().toUpperCase();
+
 
         ProductCategory category = categories.findById(dto.categoryId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Категорію товару не знайдено."));
+                        "Категорію товару не знайдено."
+                ));
 
-        UnitMeasure unitMeasure = unitMeasures.findById(dto.unitMeasureId())
+        UnitMeasure unitMeasure = measureRepository.findById(dto.unitMeasureId())
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Одиницю вимірювання не знайдено."
                 ));
 
         if (products.existsBySku(sku)) {
             throw new ResourceAlreadyExistsException(
-                    "Товар з ідентифікатором " + sku + " вже існує."
+                    String.format("Товар з ідентифікатором %s вже існує.", sku)
             );
         }
 
@@ -97,12 +101,18 @@ public class ProductService {
                         "Товар не знайдено."
                 ));
 
+        if (!dto.sku().trim().toUpperCase().equals(product.getSku())) {
+            throw new ImmutableFieldException(
+                    "Ідентифікатор товару не може бути змінено."
+            );
+        }
+
         ProductCategory category = categories.findById(dto.categoryId())
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Категорії товару не знайдено."
                 ));
 
-        UnitMeasure measure = unitMeasures.findById(dto.unitMeasureId())
+        UnitMeasure measure = measureRepository.findById(dto.unitMeasureId())
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Одиницю вимірювання не знайдено."
                 ));
@@ -119,12 +129,10 @@ public class ProductService {
                 issuer
         );
 
-        products.save(product);
-
         return ProductResponse.toResponse(product);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public List<ProductResponse> getAllProducts() {
         List<Product> productList = products.findAll();
 
@@ -134,21 +142,14 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<ProductResponse> findProductBySku(String sku) {
+    public ProductResponse findProductBySku(String sku) {
         Validator.validateString(sku, "Код товару");
-
-        String formattedSku = sku.toUpperCase();
-        Optional<Product> product = products.findBySku(formattedSku);
-
-        if (product.isEmpty()) {
-            throw new ResourceNotFoundException(
-                    "Товару з кодом " + formattedSku + " не існує."
-            );
-        }
-
-        return product.stream()
+        String formattedSku = sku.trim().toUpperCase();
+        return products.findBySku(formattedSku)
                 .map(ProductResponse::toResponse)
-                .findFirst();
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        String.format("Товару з кодом %s не існує.", formattedSku)
+                ));
     }
 
     @Transactional
@@ -159,17 +160,17 @@ public class ProductService {
         Validator.validateString(categoryTitle, "Категорія товару");
 
         Account issuer = accounts.getReferenceById(accountId);
-        String formattedTitle = categoryTitle.trim().toUpperCase();
+        String normalizedTitle = categoryTitle.trim().toUpperCase();
 
-        Optional<ProductCategory> category = categories.findByTitle(formattedTitle);
+        Optional<ProductCategory> category = categories.findByTitle(normalizedTitle);
 
         if (category.isPresent()) {
             throw new ResourceAlreadyExistsException(
-                    "Категорія товару " + formattedTitle + " вже існує."
+                    String.format("Категорія товару %s вже існує.", normalizedTitle)
             );
         }
 
-        ProductCategory newCategory = new ProductCategory(formattedTitle, issuer);
+        ProductCategory newCategory = new ProductCategory(normalizedTitle, issuer);
         categories.save(newCategory);
 
         return CategoryResponse.toResponse(newCategory);
@@ -178,14 +179,12 @@ public class ProductService {
     @Transactional(readOnly = true)
     public CategoryResponse findCategoryByTitle(String categoryTitle) {
         Validator.validateString(categoryTitle, "Категорія товару");
-        String formattedTitle = categoryTitle.trim().toUpperCase();
-
-        ProductCategory category = categories.findByTitle(formattedTitle)
+        String normalizedTitle = categoryTitle.trim().toUpperCase();
+        return categories.findByTitle(normalizedTitle)
+                .map(CategoryResponse::toResponse)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Категорії товару " + formattedTitle + " не існує."
+                        String.format("Категорії %s не існує.", normalizedTitle)
                 ));
-
-        return CategoryResponse.toResponse(category);
     }
 
     @Transactional
@@ -193,31 +192,56 @@ public class ProductService {
             UnitMeasureRequest dto
     ) {
         Validator.validateString(dto.measureName(), "Назва одиниці виміру");
-        String formattedMeasureName = dto.measureName().toUpperCase();
+        Validator.validateString(dto.measureSymbol(), "Символ одиниці виміру");
 
-        if (unitMeasures.existsByMeasureName(formattedMeasureName)) {
+        String normalizedName = dto.measureName().trim().toUpperCase(Locale.ROOT);
+        String normalizedSymbol = dto.measureSymbol().trim().toLowerCase(Locale.ROOT);
+
+        if (measureRepository.existsByMeasureNameOrMeasureSymbol(normalizedName, normalizedSymbol)) {
             throw new ResourceAlreadyExistsException(
-                    "Одиниця виміру" + formattedMeasureName + " вже існує."
+                    String.format("Одиниця виміру %s (%s) вже існує.",
+                            normalizedName, normalizedSymbol)
             );
         }
 
         UnitMeasure measure = new UnitMeasure(
-                formattedMeasureName, dto.measureSymbol()
+                normalizedName, normalizedSymbol
         );
 
-        unitMeasures.save(measure);
+        measureRepository.save(measure);
         return UnitMeasureResponse.toResponse(measure);
     }
 
+    @Transactional(readOnly = true)
+    public UnitMeasureResponse findUnitMeasureByName(String name) {
+        Validator.validateString(name, "Назва одиниці виміру");
+        String normalizedName = name.trim().toUpperCase(Locale.ROOT);
+        return measureRepository.findByMeasureName(normalizedName)
+                .map(UnitMeasureResponse::toResponse)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        String.format("Одиниці виміру %s не існує.", normalizedName)
+                ));
+    }
 
-//    @Transactional
-//    public ProductDTO.ProductResponse updateProduct(String sku,
-//                                                    ProductDTO.ProductRequest request,
-//                                                    Account issuer
-//    ) {
-//        Product product = products.findBySku(sku)
-//                .orElseThrow(() -> new ResourceNotFoundException(
-//                "Продукт не знайдено за ідентифікатором " + sku));
-//
-//    }
+    @Transactional
+    public UnitMeasureResponse updateUnitMeasure(
+            Short id,
+            UnitMeasureRequest dto
+    ) {
+        Validator.validateString(dto.measureName(), "Назва одиниці виміру");
+        Validator.validateString(dto.measureSymbol(), "Символ одиниці виміру");
+
+        String normalizedName = dto.measureName().trim().toUpperCase(Locale.ROOT);
+        String normalizedSymbol = dto.measureSymbol().trim().toLowerCase(Locale.ROOT);
+
+        UnitMeasure unitMeasure = measureRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        String.format("Одиниці виміру %s (%s) не існує.",
+                                normalizedName, normalizedSymbol)
+                ));
+
+        unitMeasure.updateUnitMeasure(normalizedName, normalizedSymbol);
+
+        return UnitMeasureResponse.toResponse(unitMeasure);
+    }
 }

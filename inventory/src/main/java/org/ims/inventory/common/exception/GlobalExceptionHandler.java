@@ -1,0 +1,81 @@
+package org.ims.inventory.common.exception;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Клас, відповідальний за перехоплення винятків під час обробки HTTP-запитів сервером, що були надіслані клієнтом
+ * та централізоване перетворення винятків на HTTP-відповіді.
+ *
+ */
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    /**
+     * Перехоплення винятку <code>ResourceNotFoundException</code>.
+     * Цей метод повертає статус <code>404 Not Found</code> та вказує на те,
+     * що сервер не може знайти запитаний ресурс (наприклад,
+     * якщо під час обробки запиту сервером не вдалося знайти запис в базі даних)
+     * @param ex виняток, що перехоплюється
+     * @return детальна інформація про помилку, час та HTTP-статус
+     * */
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleResourceNotFoundException(
+            ResourceNotFoundException ex
+    ) {
+        Map<String, Object> errorDetails = new HashMap<>();
+        errorDetails.put("timestamp", LocalDateTime.now());
+        errorDetails.put("message", ex.getMessage());
+        errorDetails.put("status", HttpStatus.NOT_FOUND.value());
+
+        return new ResponseEntity<>(errorDetails, HttpStatus.NOT_FOUND);
+    }
+
+    /**
+     * Перехоплення винятку <code>ImmutableFieldException</code>.
+     * Цей метод повертає статус <code>409 Conflict</code> та вказує на те,
+     * що сервер забороняє виконувати запит через невідповідність вхідних даних стандартам,
+     * які визначені системою (наприклад, унікальність атрибута конкретного об'єкта, дублікати тощо).
+     * @param ex виняток, що перехоплюється
+     * @return детальна інформація про помилку, час та HTTP-статус
+     */
+    @ExceptionHandler
+    public ResponseEntity<Map<String, Object>> handleImmutableFieldException(
+            ImmutableFieldException ex
+    ) {
+        Map<String, Object> errorDetails = new HashMap<>();
+        errorDetails.put("timestamp", LocalDateTime.now());
+        errorDetails.put("message", ex.getMessage());
+        errorDetails.put("status", HttpStatus.CONFLICT.value());
+
+        return new ResponseEntity<>(errorDetails, HttpStatus.CONFLICT);
+    }
+
+    /**
+     * Перехоплення винятку <code>ResourceAlreadyExistsException</code>.
+     * Цей метод повертає статус <code>409 Conflict</code>,
+     * що вказує на те, що операція конфліктує з поточним станом об'єкта
+     * та клієнт намагається його змінити.
+     * @param ex виняток, що перехоплюється
+     * @return детальна інформація про помилку, час та HTTP-статус
+     */
+    @ExceptionHandler
+    public ResponseEntity<Map<String, Object>> handleResourceAlreadyExistsException(
+            ResourceAlreadyExistsException ex
+    ) {
+        Map<String, Object> errorDetails = new HashMap<>();
+        errorDetails.put("timestamp", LocalDateTime.now());
+        errorDetails.put("message", ex.getMessage());
+        errorDetails.put("status", HttpStatus.CONFLICT.value());
+
+        return new ResponseEntity<>(errorDetails, HttpStatus.CONFLICT);
+    }
+
+
+}
