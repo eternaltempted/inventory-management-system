@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
-public class InventoryDTO {
+public class ProductCatalogDTO {
 
     /**
      * ProductRequest використовується для створення товару,

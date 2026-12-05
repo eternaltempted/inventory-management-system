@@ -4,7 +4,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.ims.inventory.common.exception.ResourceAlreadyExistsException;
 import org.ims.inventory.security.AccountPrincipal;
-import org.ims.inventory.user.dto.UserDTO;
+import org.ims.inventory.user.dto.UserDTO.*;
 import org.ims.inventory.user.model.Account;
 import org.ims.inventory.user.model.Actor;
 import org.ims.inventory.user.repository.AccountRepository;
@@ -25,11 +25,11 @@ public class AccountService {
     private final PasswordEncoder passwordEncoder;
 
     @Transactional
-    public UserDTO.ActorResponse register(UserDTO.AccountRequest request, AccountPrincipal principal) {
+    public ActorResponse register(AccountRequest request, AccountPrincipal principal) {
 
         Account user = accountRepository.getReferenceById(principal.getAccountId());
 
-        UserDTO.ActorRequest dto = request.actor();
+        ActorRequest dto = request.actor();
         String email = dto.emailAddress().trim().toLowerCase(Locale.ROOT);
 
 
@@ -58,6 +58,8 @@ public class AccountService {
 
         accountRepository.save(account);
 
-        return UserDTO.ActorResponse.toResponse(actor);
+        return ActorResponse.toResponse(actor);
     }
+
+
 }

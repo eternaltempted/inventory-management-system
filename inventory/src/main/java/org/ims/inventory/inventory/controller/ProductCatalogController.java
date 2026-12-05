@@ -3,10 +3,10 @@ package org.ims.inventory.inventory.controller;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
-import org.ims.inventory.inventory.service.InventoryService;
+import org.ims.inventory.inventory.service.ProductCatalogService;
 import org.ims.inventory.security.AccountPrincipal;
 import org.springframework.http.HttpStatus;
-import org.ims.inventory.inventory.dto.InventoryDTO.*;
+import org.ims.inventory.inventory.dto.ProductCatalogDTO.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -17,90 +17,90 @@ import java.util.List;
 @RequestMapping("/api/inventory")
 @RequiredArgsConstructor
 @PreAuthorize("hasAnyAuthority('ROLE_ADMINISTRATOR', 'ROLE_MANAGER')")
-public class InventoryController {
+public class ProductCatalogController {
 
-    private final InventoryService inventoryService;
+    private final ProductCatalogService productCatalogService;
 
-    @PostMapping("/product/create")
+    @PostMapping("/products")
     @ResponseStatus(HttpStatus.CREATED)
     public ProductResponse createProduct(
             @Valid @RequestBody ProductRequest dto,
             @AuthenticationPrincipal AccountPrincipal principal
             ) {
-        return inventoryService.createProduct(dto, principal.getAccountId());
+        return productCatalogService.createProduct(dto, principal.getAccountId());
     }
 
-    @GetMapping("/product/getAll")
+    @GetMapping("/products")
     @ResponseStatus(HttpStatus.OK)
     public List<ProductResponse> getAllProducts() {
-        return inventoryService.getAllProducts();
+        return productCatalogService.getAllProducts();
     }
 
-    @GetMapping("/product/get")
+    @GetMapping("/products/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public ProductResponse getProductBySku(
-            @RequestParam("sku") @NotBlank String sku
+    public ProductResponse getProduct(
+            @PathVariable Long id
     ) {
-        return inventoryService.findProductBySku(sku);
+        return productCatalogService.getProductById(id);
     }
 
-    @PatchMapping("/product/edit")
+    @PatchMapping("/products/{id}")
     @ResponseStatus(HttpStatus.OK)
     public ProductResponse updateProduct(
-            @RequestParam("id") Long productId,
+            @PathVariable Long id,
             @Valid @RequestBody ProductRequest dto,
             @AuthenticationPrincipal AccountPrincipal principal
     ) {
-        return inventoryService.updateProduct(productId, dto, principal.getAccountId());
+        return productCatalogService.updateProduct(id, dto, principal.getAccountId());
     }
 
-    @DeleteMapping("/product/delete")
+    @DeleteMapping("/products/delete/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteProduct(
-            @RequestParam("id") Long productId) {
-        inventoryService.deleteProduct(productId);
+            @PathVariable Long id) {
+        productCatalogService.deleteProduct(id);
     }
 
-    @PostMapping("/category/create")
+    @PostMapping("/categories")
     @ResponseStatus(HttpStatus.CREATED)
     public CategoryResponse createCategory(
             @Valid @RequestBody CategoryRequest dto,
             @AuthenticationPrincipal AccountPrincipal principal
             ) {
-        return inventoryService.createCategory(
+        return productCatalogService.createCategory(
                 dto.title(), principal.getAccountId()
         );
     }
 
-    @PatchMapping("/category/edit")
+    @PatchMapping("/categories/{id}")
     @ResponseStatus(HttpStatus.OK)
     public CategoryResponse updateCategory(
-            @RequestParam("id") Short id,
+            @PathVariable Short id,
             @Valid @RequestBody CategoryRequest dto
     ) {
-        return inventoryService.updateCategory(id, dto);
+        return productCatalogService.updateCategory(id, dto);
     }
 
-    @GetMapping("/category/getAll")
+    @GetMapping("/categories")
     @ResponseStatus(HttpStatus.OK)
     public List<CategoryResponse> getAllCategories() {
-        return inventoryService.getAlLCategories();
+        return productCatalogService.getAlLCategories();
     }
 
-    @GetMapping("/category/get")
+    @GetMapping("/categories/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public CategoryResponse getCategoryByTitle(
-           @RequestParam("title") String title
+    public CategoryResponse getCategoryById(
+           @PathVariable Short id
     ) {
-        return inventoryService.findCategoryByTitle(title);
+        return productCatalogService.getCategoryById(id);
     }
 
-    @DeleteMapping("/category/delete")
+    @DeleteMapping("/categories/delete/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCategory(
-            @RequestParam("id") Short id
+            @PathVariable Short id
     ) {
-        inventoryService.deleteCategory(id);
+        productCatalogService.deleteCategory(id);
     }
 
     /**
@@ -112,40 +112,40 @@ public class InventoryController {
      * </ul>
      * @see UnitMeasureResponse
      */
-    @PostMapping("/measure/create")
+    @PostMapping("/measures")
     @ResponseStatus(HttpStatus.CREATED)
     public UnitMeasureResponse createUnitMeasure(
             @Valid @RequestBody UnitMeasureRequest dto
     ) {
-        return inventoryService.createUnitMeasure(dto);
+        return productCatalogService.createUnitMeasure(dto);
     }
 
-    @PatchMapping("/measure/edit/{id}")
+    @PatchMapping("/measures/{id}")
     @ResponseStatus(HttpStatus.OK)
     public UnitMeasureResponse updateUnitMeasure(
             @PathVariable Short id,
             @Valid @RequestBody UnitMeasureRequest dto
-    ) { return inventoryService.updateUnitMeasure(id, dto); }
+    ) { return productCatalogService.updateUnitMeasure(id, dto); }
 
-    @GetMapping("/measure/get/{name}")
+    @GetMapping("/measures/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public UnitMeasureResponse getUnitMeasureByName(
-            @RequestParam("name") String name
+    public UnitMeasureResponse getUnitMeasureById(
+            @PathVariable Short id
     ) {
-        return inventoryService.findUnitMeasureByName(name);
+        return productCatalogService.findUnitMeasureById(id);
     }
 
-    @GetMapping("/measure/getAll")
+    @GetMapping("/measures")
     @ResponseStatus(HttpStatus.OK)
     public List<UnitMeasureResponse> getAllUnitMeasures() {
-        return inventoryService.getAllUnitMeasures();
+        return productCatalogService.getAllUnitMeasures();
     }
 
-    @DeleteMapping("/measure/delete")
+    @DeleteMapping("/measures/delete/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteUnitMeasure(
-            @RequestParam("id") Short id
+            @PathVariable Short id
     ) {
-        inventoryService.deleteUnitMeasure(id);
+        productCatalogService.deleteUnitMeasure(id);
     }
 }

@@ -63,7 +63,6 @@ public class InboundReceipt {
     @JoinColumn(name = "counterparty_id", nullable = false)
     private Counterparty counterparty;
 
-    @NotNull
     @Column(name = "delivered_at")
     private OffsetDateTime deliveredAt;
 

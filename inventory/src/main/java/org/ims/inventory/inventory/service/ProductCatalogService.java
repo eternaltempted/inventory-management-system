@@ -5,10 +5,8 @@ import org.ims.inventory.common.exception.*;
 import org.ims.inventory.common.model.UnitMeasure;
 import org.ims.inventory.common.util.Validator;
 import org.ims.inventory.inventory.model.Product;
-import org.ims.inventory.inventory.model.ProductBatch;
 import org.ims.inventory.inventory.model.ProductCategory;
 import org.ims.inventory.inventory.repository.ProductBatchRepository;
-import org.ims.inventory.security.AccountPrincipal;
 import org.ims.inventory.user.model.Account;
 import org.ims.inventory.inventory.dto.ProductCatalogDTO.*;
 import org.ims.inventory.inventory.repository.ProductCategoryRepository;
@@ -19,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -27,7 +24,7 @@ import java.util.Optional;
 @Validated
 @Service
 @AllArgsConstructor
-public class ProductService {
+public class ProductCatalogService {
 
     private final ProductRepository productRepository;
     private final ProductCategoryRepository categoryRepository;
@@ -48,7 +45,6 @@ public class ProductService {
     ) {
         Account issuer = accountRepository.getReferenceById(accountId);
         String sku = dto.sku().trim().toUpperCase();
-
 
         ProductCategory category = categoryRepository.findById(dto.categoryId())
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -89,7 +85,7 @@ public class ProductService {
     /**
      * Оновлення інформації про товар у підприємстві.
      *
-     * @param dto       оновлена інформація про товар
+     * @param dto оновлена інформація про товар
      * @param accountId користувач, що вносить зміни до інформації
      * @return відповідь сервера клієнту на запит <code>HTTP</code>
      */
@@ -198,8 +194,14 @@ public class ProductService {
 
         ProductCategory category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        String.format("Категорії товару %s не існує.", normalizedTitle)
+                        String.format("Категорії товару з ідентифікатором %d не існує.", id)
                 ));
+
+        if (productRepository.existsByCategory_Id(id)) {
+            throw new ResourceInUseException(
+                    "Неможливо редагувати категорію, оскільки вона використовується товарами."
+            );
+        }
 
         category.setTitle(normalizedTitle);
 
@@ -282,6 +284,12 @@ public class ProductService {
                                 normalizedName, normalizedSymbol)
                 ));
 
+        if (productRepository.existsByUnitMeasure_Id(id)) {
+            throw new ResourceInUseException(
+                    "Неможливо редагувати одиницю виміру, оскільки вона використовується товарами."
+            );
+        }
+
         unitMeasure.updateUnitMeasure(normalizedName, normalizedSymbol);
 
         return UnitMeasureResponse.toResponse(unitMeasure);
@@ -295,7 +303,7 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
-    public UnitMeasureResponse findUnit(Short id) {
+    public UnitMeasureResponse findUnitMeasureById(Short id) {
         Validator.validateNumber(id);
         return measureRepository.findById(id)
                 .map(UnitMeasureResponse::toResponse)
@@ -314,7 +322,7 @@ public class ProductService {
 
         if (productRepository.existsByUnitMeasure_Id(id)) {
             throw new ResourceInUseException(
-                    "Неможливо видалити категорію, оскільки вона використовується товарами."
+                    "Неможливо видалити одиницю виміру, оскільки вона використовується товарами."
             );
         }
 
