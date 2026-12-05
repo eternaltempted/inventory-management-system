@@ -6,10 +6,12 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import org.ims.inventory.common.model.UnitMeasure;
 import org.ims.inventory.inventory.model.Product;
+import org.ims.inventory.inventory.model.ProductBatch;
 import org.ims.inventory.inventory.model.ProductCategory;
 import org.ims.inventory.user.model.Account;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
 public class InventoryDTO {
@@ -162,6 +164,32 @@ public class InventoryDTO {
                     m.getId(),
                     m.getMeasureName(),
                     m.getMeasureSymbol()
+            );
+        }
+
+    }
+
+    public record BatchRequest(
+            @NotNull Product product,
+            LocalDate expiryDate
+    ){}
+
+    public record BatchResponse(
+            Long id,
+            Product product,
+            LocalDate expiryDate,
+            OffsetDateTime createdAt,
+            Integer createdBy
+    ){
+
+        public static BatchResponse toResponse(ProductBatch b) {
+            Account user = b.getCreatedBy();
+            return new BatchResponse(
+                    b.getId(),
+                    b.getProduct(),
+                    b.getExpiryDate(),
+                    b.getCreatedAt(),
+                    user.getId()
             );
         }
 

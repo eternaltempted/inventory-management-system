@@ -1,10 +1,12 @@
 package org.ims.inventory.common.exception;
 
+import org.apache.catalina.connector.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -73,6 +75,46 @@ public class GlobalExceptionHandler {
         errorDetails.put("timestamp", LocalDateTime.now());
         errorDetails.put("message", ex.getMessage());
         errorDetails.put("status", HttpStatus.CONFLICT.value());
+
+        return new ResponseEntity<>(errorDetails, HttpStatus.CONFLICT);
+    }
+
+    /**
+     * Перехоплення винятку <code>InvalidDateException</code>.
+     * Цей метод повертає статус <code>400 Bad Request</code>,
+     * що вказує на те, що дата, яка передається в HTTP-запиті не відповідає
+     * бізнес-правилам, визначені системою.
+     * @param ex виняток, що перехоплюється
+     * @return детальна інформація про помилку, час та HTTP-статус
+     */
+    @ExceptionHandler
+    public ResponseEntity<Map<String, Object>> handleInvalidDateException(
+            InvalidDateException ex
+    ) {
+        Map<String, Object> errorDetails = new HashMap<>();
+        errorDetails.put("timestamp", LocalDateTime.now());
+        errorDetails.put("message", ex.getMessage());
+        errorDetails.put("status", HttpStatus.BAD_REQUEST);
+
+        return new ResponseEntity<>(errorDetails, HttpStatus.BAD_REQUEST);
+    }
+
+    /**
+     * Перехоплення винятку <code>ResourceInUseException</code>.
+     * Цей метод повертає статус <code>409 Conflict</code>,
+     * що вказує на те, що ресурс, над яким виконується запит, наразі використовується
+     * і стан об'єкта не може бути модифіковано.
+     * @param ex виняток, що перехоплюється
+     * @return детальна інформація про помилку, час та HTTP-статус
+     */
+    @ExceptionHandler
+    public ResponseEntity<Map<String, Object>> handleResourceInUseException(
+            ResourceInUseException ex
+    ) {
+        Map<String, Object> errorDetails = new HashMap<>();
+        errorDetails.put("timestamp", LocalDateTime.now());
+        errorDetails.put("message", ex.getMessage());
+        errorDetails.put("status", HttpStatus.CONFLICT);
 
         return new ResponseEntity<>(errorDetails, HttpStatus.CONFLICT);
     }

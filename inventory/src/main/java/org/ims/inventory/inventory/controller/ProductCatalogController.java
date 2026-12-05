@@ -120,14 +120,14 @@ public class InventoryController {
         return inventoryService.createUnitMeasure(dto);
     }
 
-    @GetMapping("/measure/edit")
+    @PatchMapping("/measure/edit/{id}")
     @ResponseStatus(HttpStatus.OK)
     public UnitMeasureResponse updateUnitMeasure(
-            @RequestParam("id") Short id,
+            @PathVariable Short id,
             @Valid @RequestBody UnitMeasureRequest dto
     ) { return inventoryService.updateUnitMeasure(id, dto); }
 
-    @GetMapping("/measure/get")
+    @GetMapping("/measure/get/{name}")
     @ResponseStatus(HttpStatus.OK)
     public UnitMeasureResponse getUnitMeasureByName(
             @RequestParam("name") String name

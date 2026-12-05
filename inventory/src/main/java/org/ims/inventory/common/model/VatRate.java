@@ -32,7 +32,7 @@ public class VatRate {
      * @param rate відсоток
      */
     private void changeRate(BigDecimal rate) {
-        Validator.validateDigit(rate);
+        Validator.validateNumber(rate);
         this.id = rate;
     }
 

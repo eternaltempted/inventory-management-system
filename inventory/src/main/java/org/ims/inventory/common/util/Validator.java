@@ -4,6 +4,7 @@ import org.ims.inventory.user.model.Actor;
 import org.ims.inventory.user.Role;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.Objects;
 
 /**
@@ -17,14 +18,14 @@ public class Validator {
      * @return <code>true</code> у разі, якщо номер телефону є валідним або <code>false</code>, якщо номер телефону містить некоректне значення.
      */
     public static boolean isValidPhoneNumber(String phoneNumber) {
-        Objects.requireNonNull(phoneNumber, "Помилка: Номер телефону користувача не може бути null.");
+        Objects.requireNonNull(phoneNumber, "Номер телефону користувача не може бути null.");
 
         if (phoneNumber.isBlank()) {
-            throw new IllegalArgumentException("Помилка: Номер телефону користувача не може бути порожнім.");
+            throw new IllegalArgumentException("Номер телефону користувача не може бути порожнім.");
         }
 
         if (!phoneNumber.matches("^\\+380\\d{9}$")) {
-            throw new IllegalArgumentException("Помилка: Введений номер не відповідає допустимому формату.");
+            throw new IllegalArgumentException("Введений номер не відповідає допустимому формату.");
         }
 
         return true;
@@ -36,14 +37,14 @@ public class Validator {
      * @return <code>true</code> у разі, якщо пошта є валідною або <code>false</code>, якщо пошта містить некоректне значення.
      */
     public static boolean isValidEmailAddress(String email) {
-        Objects.requireNonNull(email, "Помилка: Електронна пошта користувача не може бути null.");
+        Objects.requireNonNull(email, "Електронна пошта користувача не може бути null.");
 
         if (email.isBlank()) {
-            throw new IllegalArgumentException("Помилка: Електронна пошта користувача не може бути порожньою.");
+            throw new IllegalArgumentException("Електронна пошта користувача не може бути порожньою.");
         }
 
         if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
-            throw new IllegalArgumentException("Помилка: Електронна пошта користувача не відповідає допустимому формату.");
+            throw new IllegalArgumentException("Електронна пошта користувача не відповідає допустимому формату.");
         }
 
         return true;
@@ -56,7 +57,7 @@ public class Validator {
      */
     public static void validateString(String value, String fieldName) {
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException("Помилка: " + fieldName + " не може бути порожнім або null.");
+            throw new IllegalArgumentException(fieldName + " не може бути порожнім або null.");
         }
     }
 
@@ -67,7 +68,7 @@ public class Validator {
      */
     public static void validateObject(Object value, String fieldName) {
         if (value == null) {
-            throw new IllegalArgumentException("Помилка: " + fieldName + " не може бути null.");
+            throw new IllegalArgumentException(fieldName + " не може бути null.");
         }
     }
 
@@ -85,9 +86,51 @@ public class Validator {
      * Метод для перевірки коректності введення вхідної ціни товару/продукту.
      * @param amount вхідне значення поля ціни
      */
-    public static void validateDigit(BigDecimal amount) {
-        if (amount == null || amount.signum() < 0) {
-            throw new IllegalArgumentException("Помилка: Число не може бути нижчим за нуль або null.");
+    public static void validateNumber(Number amount) {
+        if (amount == null) throw new IllegalArgumentException("Число не може бути null.");
+        switch (amount) {
+            case BigDecimal bd -> {
+                if (bd.signum() < 0) {
+                    throw new IllegalArgumentException("Число не може бути нижчим за нуль.");
+                }
+            }
+            case Integer i -> {
+                if (i < 0) {
+                    throw new IllegalArgumentException("Число не може бути нижчим за нуль.");
+                }
+            }
+            case Float f -> {
+                if (f.isInfinite() || f.isNaN() || f < 0.0f) {
+                    throw new IllegalArgumentException("Число не може бути нижчим за нуль.");
+                }
+            }
+            case BigInteger bi -> {
+                if (bi.signum() < 0) {
+                    throw new IllegalArgumentException("Число не може бути нижчим за нуль.");
+                }
+            }
+            case Double d -> {
+                if (d.isInfinite() || d.isNaN() || d < 0) {
+                    throw new IllegalArgumentException("Число не може бути нижчим за нуль.");
+                }
+            }
+            case Long l -> {
+                if (l < 0) {
+                    throw new IllegalArgumentException("Число не може бути нижчим за нуль.");
+                }
+            }
+            case Short s -> {
+                if (s < 0) {
+                    throw new IllegalArgumentException("Число не може бути нижчим за нуль.");
+                }
+            }
+            case Byte b -> {
+                if (b < 0) {
+                    throw new IllegalArgumentException("Число не може бути нижчим за нуль.");
+                }
+            }
+            default -> throw new IllegalArgumentException("Переданий аргумент не є числом.");
+            
         }
     }
 
@@ -99,7 +142,7 @@ public class Validator {
      */
     public static boolean hasDeviation(BigDecimal qtyAccepted, BigDecimal qtyDelivered) {
         if (qtyAccepted == null || qtyAccepted.signum() < 0 && qtyDelivered == null || qtyDelivered.signum() < 0) {
-            throw new IllegalArgumentException("Помилка: Кількість не може бути нижчою за нуль або null.");
+            throw new IllegalArgumentException("Кількість не може бути нижчою за нуль або null.");
         }
 
         return qtyAccepted.subtract(qtyDelivered).signum() < 0;
