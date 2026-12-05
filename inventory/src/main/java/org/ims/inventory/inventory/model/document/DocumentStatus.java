@@ -1,4 +1,4 @@
-package org.ims.inventory.document.model;
+package org.ims.inventory.inventory.model.document;
 
 /**
  * Статуси формування накладних (видаткової або прибуткової)
