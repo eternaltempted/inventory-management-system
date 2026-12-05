@@ -36,7 +36,21 @@ public class UserDTO {
                 String phoneNumber,
                 Role role,
                 boolean isActive
-        ) {}
+        ) {
+
+                public static ActorResponse toResponse(Actor actor) {
+                        return new ActorResponse(
+                                actor.getId(),
+                                actor.getFirstName(),
+                                actor.getSurname(),
+                                actor.getEmailAddress(),
+                                actor.getPhoneNumber(),
+                                actor.getRole(),
+                                true
+                        );
+                }
+
+        }
 
         public record AccountRequest(
                 @NotNull @Valid ActorRequest actor,

@@ -3,7 +3,7 @@ package org.ims.inventory.user.service;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.ims.inventory.common.exception.ResourceAlreadyExistsException;
-import org.ims.inventory.common.exception.ResourceNotFoundException;
+import org.ims.inventory.security.AccountPrincipal;
 import org.ims.inventory.user.dto.UserDTO;
 import org.ims.inventory.user.model.Account;
 import org.ims.inventory.user.model.Actor;
@@ -25,10 +25,13 @@ public class AccountService {
     private final PasswordEncoder passwordEncoder;
 
     @Transactional
-    public void register(UserDTO.AccountRequest request, Account issuer) {
+    public UserDTO.ActorResponse register(UserDTO.AccountRequest request, AccountPrincipal principal) {
+
+        Account user = accountRepository.getReferenceById(principal.getAccountId());
 
         UserDTO.ActorRequest dto = request.actor();
-        String email = dto.emailAddress().toLowerCase(Locale.ROOT);
+        String email = dto.emailAddress().trim().toLowerCase(Locale.ROOT);
+
 
         if (actorRepository.existsByEmailAddress(email)) {
             throw new ResourceAlreadyExistsException("Користувач з цією поштою вже існує");
@@ -40,18 +43,21 @@ public class AccountService {
                 dto.emailAddress().toLowerCase(),
                 dto.phoneNumber(),
                 dto.role(),
-                issuer
+                user
+
         );
 
         actorRepository.save(actor);
 
         Account account = new Account(
                 actor,
-                issuer,
-                request.pwd(),
+                user,
+                passwordEncoder.encode(request.pwd()),
                 true
         );
 
         accountRepository.save(account);
+
+        return UserDTO.ActorResponse.toResponse(actor);
     }
 }
