@@ -77,54 +77,24 @@ public class Actor {
             Role role,
             Account issuer
     ) {
-        updateActorDetails(firstName, surname, emailAddress, phoneNumber);
-        setUserOnCreate(issuer);
-        updateRole(issuer, role);
-    }
+        this.firstName = firstName;
+        this.surname = surname;
+        this.emailAddress = emailAddress;
+        this.phoneNumber = phoneNumber;
+        this.role = role;
 
-    /**
-     * Метод для оновлення даних користувача з перевіркою на null, порожні значення та відповідність конкретним форматам.
-     * @param firstName ім'я користувача
-     * @param surname прізвище користувача
-     * @param emailAddress електронна пошта користувача
-     * @param phoneNumber номер телефону користувача
-     */
-    private void updateActorDetails(
-            String firstName,
-            String surname,
-            String emailAddress,
-            String phoneNumber
-    ) {
-        updateActorName(firstName, surname);
-        updatePhoneNumber(phoneNumber);
-        updateEmailAddress(emailAddress);
+        setUserOnCreate(issuer);
     }
 
     /**
      * Встановлює роль для користувача системи.
-     * @param issuer користувач, який встановлює роль
      * @param role роль, яка встановлюється користувачу <code>customer</code>
      */
-    public void updateRole(Account issuer, Role role) {
-        if (issuer.getActor().getRole() != Role.ADMINISTRATOR) {
-            throw new SecurityException(
-                    "Помилка: Недостатньо прав для виконання цієї операції."
-            );
-        }
-
-        if (this.id != null && issuer.getActor().getId().equals(this.getId())) {
-            throw new IllegalStateException(
-                    "Помилка: Неможливо змінити роль користувача."
-            );
-        }
-
+    public void updateRole(Role role) {
         this.role = role;
     }
 
     private void updateActorName(String firstName, String surname) {
-        Validator.validateString(firstName, "Ім'я");
-        Validator.validateString(surname, "Прізвище");
-
         this.firstName = firstName;
         this.surname = surname;
     }
@@ -134,12 +104,6 @@ public class Actor {
      * @param phoneNumber новий номер телефона користувача
      */
     private void updatePhoneNumber(String phoneNumber) {
-        if (!Validator.isValidPhoneNumber(phoneNumber)) {
-            throw new IllegalArgumentException(
-                    "Помилка: Номер телефону не відповідає допустимому формату."
-            );
-        }
-
         this.phoneNumber = phoneNumber;
     }
 
@@ -148,12 +112,6 @@ public class Actor {
      * @param emailAddress нова електронна адреса користувача
      */
     private void updateEmailAddress(String emailAddress) {
-        if (!Validator.isValidEmailAddress(emailAddress)) {
-            throw new IllegalArgumentException(
-                    "Помилка: Електронна пошта не відповідає допустимому формату."
-            );
-        }
-
         this.emailAddress = emailAddress;
     }
 

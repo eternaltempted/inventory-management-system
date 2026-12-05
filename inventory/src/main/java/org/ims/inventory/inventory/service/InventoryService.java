@@ -2,6 +2,7 @@ package org.ims.inventory.inventory.service;
 
 import lombok.AllArgsConstructor;
 import org.ims.inventory.common.exception.ImmutableFieldException;
+import org.ims.inventory.common.exception.ResourceInUseException;
 import org.ims.inventory.common.exception.ResourceNotFoundException;
 import org.ims.inventory.common.model.UnitMeasure;
 import org.ims.inventory.common.util.Validator;
@@ -25,7 +26,7 @@ import java.util.Optional;
 @Validated
 @Service
 @AllArgsConstructor
-public class ProductService {
+public class InventoryService {
 
     private final ProductRepository products;
     private final ProductCategoryRepository categories;
@@ -134,9 +135,7 @@ public class ProductService {
 
     @Transactional(readOnly = true)
     public List<ProductResponse> getAllProducts() {
-        List<Product> productList = products.findAll();
-
-        return productList.stream()
+        return products.findAll().stream()
                 .map(ProductResponse::toResponse)
                 .toList();
     }
@@ -150,6 +149,16 @@ public class ProductService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         String.format("Товару з кодом %s не існує.", formattedSku)
                 ));
+    }
+
+    @Transactional
+    public void deleteProduct(Long id) {
+        Product product = products.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        String.format("Товару з ідентифікатором %s не існує.", id)
+                ));
+
+        products.delete(product);
     }
 
     @Transactional
@@ -176,15 +185,57 @@ public class ProductService {
         return CategoryResponse.toResponse(newCategory);
     }
 
+    @Transactional
+    public CategoryResponse updateCategory(
+            Short id,
+            CategoryRequest dto
+    ) {
+        Validator.validateString(dto.title(), "Назва категорії");
+        String normalizedTitle = dto.title().trim().toUpperCase(Locale.ROOT);
+
+        ProductCategory category = categories.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        String.format("Категорії товару %s не існує.", normalizedTitle)
+                ));
+
+        category.setTitle(normalizedTitle);
+
+        return CategoryResponse.toResponse(category);
+    }
+
     @Transactional(readOnly = true)
     public CategoryResponse findCategoryByTitle(String categoryTitle) {
         Validator.validateString(categoryTitle, "Категорія товару");
-        String normalizedTitle = categoryTitle.trim().toUpperCase();
+        String normalizedTitle = categoryTitle.trim().toUpperCase(Locale.ROOT);
         return categories.findByTitle(normalizedTitle)
                 .map(CategoryResponse::toResponse)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         String.format("Категорії %s не існує.", normalizedTitle)
                 ));
+    }
+
+    @Transactional(readOnly = true)
+    public List<CategoryResponse> getAlLCategories() {
+        return categories.findAll().stream()
+                .map(CategoryResponse::toResponse)
+                .toList();
+    }
+
+
+    @Transactional
+    public void deleteCategory(Short id) {
+        ProductCategory category = categories.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Категорію товару не знайдено."
+                ));
+
+        if (products.existsByCategory_Id(id)) {
+            throw new ResourceInUseException(
+                    "Неможливо видалити категорію, оскільки вона використовується товарами."
+            );
+        }
+
+        categories.delete(category);
     }
 
     @Transactional
@@ -212,17 +263,6 @@ public class ProductService {
         return UnitMeasureResponse.toResponse(measure);
     }
 
-    @Transactional(readOnly = true)
-    public UnitMeasureResponse findUnitMeasureByName(String name) {
-        Validator.validateString(name, "Назва одиниці виміру");
-        String normalizedName = name.trim().toUpperCase(Locale.ROOT);
-        return measureRepository.findByMeasureName(normalizedName)
-                .map(UnitMeasureResponse::toResponse)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        String.format("Одиниці виміру %s не існує.", normalizedName)
-                ));
-    }
-
     @Transactional
     public UnitMeasureResponse updateUnitMeasure(
             Short id,
@@ -243,5 +283,39 @@ public class ProductService {
         unitMeasure.updateUnitMeasure(normalizedName, normalizedSymbol);
 
         return UnitMeasureResponse.toResponse(unitMeasure);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UnitMeasureResponse> getAllUnitMeasures() {
+        return measureRepository.findAll().stream()
+                .map(UnitMeasureResponse::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public UnitMeasureResponse findUnitMeasureByName(String name) {
+        Validator.validateString(name, "Назва одиниці виміру");
+        String normalizedName = name.trim().toUpperCase(Locale.ROOT);
+        return measureRepository.findByMeasureName(normalizedName)
+                .map(UnitMeasureResponse::toResponse)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        String.format("Одиниці виміру %s не існує.", normalizedName)
+                ));
+    }
+
+    @Transactional
+    public void deleteUnitMeasure(Short id) {
+        UnitMeasure measure = measureRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Одиницю виміру не знайдено."
+                ));
+
+        if (products.existsByUnitMeasure_Id(id)) {
+            throw new ResourceInUseException(
+                    "Неможливо видалити категорію, оскільки вона використовується товарами."
+            );
+        }
+
+        measureRepository.delete(measure);
     }
 }
