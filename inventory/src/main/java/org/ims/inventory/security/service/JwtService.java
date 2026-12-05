@@ -1,9 +1,10 @@
-package org.ims.inventory.security;
+package org.ims.inventory.security.service;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
-import org.ims.inventory.security.JwtService.JwtConfig.JwtProperties;
+import org.ims.inventory.security.AccountPrincipal;
+import org.ims.inventory.security.service.JwtService.JwtConfig.JwtProperties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Configuration;

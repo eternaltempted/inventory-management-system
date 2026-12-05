@@ -1,7 +1,6 @@
 package org.ims.inventory.inventory.controller;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.ims.inventory.inventory.service.ProductCatalogService;
 import org.ims.inventory.security.AccountPrincipal;

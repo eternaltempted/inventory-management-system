@@ -8,6 +8,7 @@ import org.hibernate.annotations.JdbcType;
 import org.hibernate.dialect.type.PostgreSQLEnumJdbcType;
 import org.ims.inventory.user.Role;
 import org.ims.inventory.user.model.Actor;
+import org.ims.inventory.user.model.Counterparty;
 
 public class UserDTO {
         /**
@@ -58,9 +59,9 @@ public class UserDTO {
         ){}
 
         public record CounterpartyRequest(
-                @NotBlank @Size(max=60) String firstName,
-                @NotBlank @Size(max=60) String surname,
-                @NotBlank @Size(max=60) String companyName,
+                @Size(max=60) String firstName,
+                @Size(max=60) String surname,
+                @Size(max=60) String companyName,
                 @NotBlank @Pattern(regexp = "\\+380\\d{9}") String phoneNumber,
                 @NotBlank @Email @Size(max=254) String emailAddress,
                 @NotBlank @Size(max=60) String city,
@@ -82,7 +83,24 @@ public class UserDTO {
                 String district,
                 String postalCode,
                 String streetAddress
-        ) {}
+        ) {
+
+                public static CounterpartyResponse toResponse(Counterparty counterparty) {
+                        return new CounterpartyResponse(
+                                counterparty.getId(),
+                                counterparty.getFirstName(),
+                                counterparty.getSurname(),
+                                counterparty.getCompanyName(),
+                                counterparty.getPhoneNumber(),
+                                counterparty.getEmailAddress(),
+                                counterparty.getCity(),
+                                counterparty.getRegion(),
+                                counterparty.getDistrict(),
+                                counterparty.getPostalCode(),
+                                counterparty.getStreetAddress()
+                        );
+                }
+        }
 }
 
 

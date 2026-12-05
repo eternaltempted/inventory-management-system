@@ -1,6 +1,7 @@
-package org.ims.inventory.security;
+package org.ims.inventory.security.service;
 
 import lombok.RequiredArgsConstructor;
+import org.ims.inventory.security.AccountPrincipal;
 import org.ims.inventory.security.dto.AuthDtos.*;
 import org.ims.inventory.user.model.Account;
 import org.ims.inventory.user.repository.AccountRepository;

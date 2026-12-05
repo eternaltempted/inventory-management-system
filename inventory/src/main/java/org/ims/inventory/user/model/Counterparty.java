@@ -3,6 +3,7 @@ package org.ims.inventory.user.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.ims.inventory.common.util.Validator;
@@ -20,17 +21,14 @@ public class Counterparty {
     @Column(name = "id", nullable = false, updatable = false)
     private Integer id;
 
-    @NotBlank
     @Size(max = 60)
     @Column(name = "first_name", length = 60)
     private String firstName;
 
-    @NotBlank
     @Size(max = 60)
     @Column(name = "surname", length = 60)
     private String surname;
 
-    @NotBlank
     @Size(max = 100)
     @Column(name = "company_name", length = 100)
     private String companyName;
@@ -95,9 +93,16 @@ public class Counterparty {
             String postalCode,
             String streetAddress
     ) {
-        updateCounterpartyFields(firstName, surname, companyName);
-        setContactFields(phoneNumber, emailAddress);
-        setFullAddress(city, region, district, postalCode, streetAddress);
+        this.firstName = firstName;
+        this.surname = surname;
+        this.companyName = companyName;
+        this.phoneNumber = phoneNumber;
+        this.emailAddress = emailAddress;
+        this.city = city;
+        this.region = region;
+        this.district = district;
+        this.postalCode = postalCode;
+        this.streetAddress = streetAddress;
     }
 
     /**
@@ -107,20 +112,11 @@ public class Counterparty {
      * @param companyName назва компанії контрагента
 
      */
-    private void updateCounterpartyFields(
+    public void setCounterpartyName(
             String firstName,
             String surname,
             String companyName
     ) {
-        boolean isPerson = firstName != null && !firstName.isBlank() && surname != null && !surname.isBlank();
-        boolean isCompany = companyName != null && !companyName.isBlank();
-
-        if (isPerson == isCompany) {
-            throw new IllegalArgumentException(
-                    "Необхідно вказати або фізичну особу, або компанію."
-            );
-        }
-
         this.firstName = firstName;
         this.surname = surname;
         this.companyName = companyName;
@@ -140,13 +136,7 @@ public class Counterparty {
      * Метод для встановлення номера телефону контрагента.
      * @param phoneNumber новий номер телефона контрагента
      */
-    private void updatePhoneNumber(String phoneNumber) {
-        if (!Validator.isValidPhoneNumber(phoneNumber)) {
-            throw new IllegalArgumentException(
-                    "Помилка: Номер телефону не відповідає допустимому формату."
-            );
-        }
-
+    public void updatePhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
 
@@ -154,13 +144,7 @@ public class Counterparty {
      * Метод для встановлення електронної пошти контрагента.
      * @param emailAddress нова електронна адреса контрагента
      */
-    private void updateEmailAddress(String emailAddress) {
-        if (!Validator.isValidEmailAddress(emailAddress)) {
-            throw new IllegalArgumentException(
-                    "Помилка: Електронна пошта не відповідає допустимому формату."
-            );
-        }
-
+    public void updateEmailAddress(String emailAddress) {
         this.emailAddress = emailAddress;
     }
 
@@ -192,7 +176,6 @@ public class Counterparty {
      * @param streetAddress адреса контрагента
      */
     public void updateAddress(String streetAddress) {
-        Validator.validateString(streetAddress, "Адреса");
         this.streetAddress = streetAddress;
     }
 }
