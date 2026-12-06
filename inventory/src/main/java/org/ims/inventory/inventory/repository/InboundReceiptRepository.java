@@ -10,6 +10,5 @@ import java.util.Optional;
 public interface InboundReceiptRepository extends JpaRepository<InboundReceipt, Long> {
     boolean existsByTitle(String title);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<InboundReceipt> findById(Long id);
 }

@@ -30,7 +30,7 @@ public class AuthController {
         return authService.login(request);
     }
 
-    @PreAuthorize("hasAuthority('ROLE_ADMINISTRATOR')")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMINISTRATOR')")
     @PostMapping(
             value = "/register",
             consumes = MediaType.APPLICATION_JSON_VALUE

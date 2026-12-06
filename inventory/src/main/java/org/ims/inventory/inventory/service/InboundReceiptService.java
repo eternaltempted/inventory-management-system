@@ -207,7 +207,7 @@ public class InboundReceiptService {
                 dto.unitPrice()
         );
 
-        receipt.updateTotalSum(priceWithVat, priceWithoutVat, issuer);
+        receipt.addToTotalSum(priceWithoutVat, priceWithVat, issuer);
         return InboundReceiptItemResponse.toResponse(receiptItems.save(item), rate);
     }
 
@@ -258,12 +258,10 @@ public class InboundReceiptService {
         }
 
         ProductBatch batch = item.getBatch();
-        receipt.removeFromTotalSum(item.getPriceWithoutVat(), item.getPriceWithVat());
+        receipt.removeFromTotalSum(item.getPriceWithoutVat(), item.getPriceWithVat(), user);
 
         receiptItems.delete(item);
         batches.delete(batch);
-
-        receipt.setUserOnUpdate(user);
     }
 
     @Transactional
@@ -305,7 +303,7 @@ public class InboundReceiptService {
 
             if (batch.getExpiryDate() != null && batch.getExpiryDate().isBefore(LocalDate.now())) {
                 throw new InvalidDateException(
-                        String.format("Термін придатності товару #%s не має бути раніше за сьогоднішню.", item.getId())
+                        String.format("Термін придатності товару #%s не має бути раніше за сьогодні.", item.getBatch().getProduct().getSku())
                 );
             }
 
@@ -362,7 +360,7 @@ public class InboundReceiptService {
                 receipt.getDeliveredAt() == null
                         ? OffsetDateTime.now()
                         : receipt.getDeliveredAt(), issuer);
-        receipt.updateTotalSum(totalPriceWithoutVat, totalPriceWithVat, issuer);
+        receipt.updateTotalSum(totalPriceWithVat, totalPriceWithoutVat, issuer);
         receipt.markAsCompleted(issuer);
 
         return InboundReceiptResponse.toResponse(receipt);

@@ -91,6 +91,7 @@ public class InboundReceipt {
         this.counterparty = counterparty;
 
         setUserOnCreate(issuer);
+        setUserOnUpdate(issuer);
     }
 
     /**
@@ -142,9 +143,18 @@ public class InboundReceipt {
         this.setUserOnUpdate(issuer);
     }
 
-    public void removeFromTotalSum(BigDecimal priceWithoutVat, BigDecimal priceWithVat) {
+    public void addToTotalSum(BigDecimal priceWithoutVat,
+                              BigDecimal priceWithVat,
+                              Account issuer) {
+        this.totalSumWithoutVat = this.totalSumWithoutVat.add(priceWithoutVat);
+        this.totalSumWithVat = this.totalSumWithVat.add(priceWithVat);
+        setUserOnUpdate(issuer);
+    }
+
+    public void removeFromTotalSum(BigDecimal priceWithoutVat, BigDecimal priceWithVat, Account issuer) {
         this.totalSumWithoutVat = this.totalSumWithoutVat.subtract(priceWithoutVat);
-        this.totalSumWithVat = this.totalSumWithoutVat.subtract(priceWithVat);
+        this.totalSumWithVat = this.totalSumWithVat.subtract(priceWithVat);
+        this.setUserOnUpdate(issuer);
     }
 
     public void changeHeader(String title,
