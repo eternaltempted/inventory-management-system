@@ -62,7 +62,7 @@ public class InboundReceiptItem {
     @Column(name = "reason_of_deviation", length = 100)
     private String reasonOfDeviation;
 
-    @NotNull @PositiveOrZero
+    @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "vat_percentage", nullable = false)
     private VatRate vatPercentage;
@@ -73,7 +73,7 @@ public class InboundReceiptItem {
     @Embeddable
     @EqualsAndHashCode
     @NoArgsConstructor @AllArgsConstructor
-    static class InboundReceiptItemId implements Serializable {
+    public static class InboundReceiptItemId implements Serializable {
         private Long inboundReceiptId;
         private Long batchId;
     }
@@ -88,33 +88,25 @@ public class InboundReceiptItem {
     public InboundReceiptItem(
             InboundReceipt receipt,
             ProductBatch batch,
+            BigDecimal priceWithoutVat,
+            BigDecimal priceWithVat,
             VatRate rate,
             BigDecimal qtyAccepted,
             BigDecimal qtyDelivered,
+            BigDecimal qtyDeviation,
+            String reasonOfDeviation,
             BigDecimal unitPrice
     ) {
         this.inboundReceipt = receipt;
         this.batch = batch;
+        this.priceWithoutVat = priceWithoutVat;
+        this.priceWithVat = priceWithVat;
         this.vatPercentage = rate;
         this.qtyAccepted = qtyAccepted;
         this.qtyDelivered = qtyDelivered;
-        this.unitPrice = unitPrice;
-    }
-
-    /**
-     * Погодження відхилення від кількості прийнятих товарів підприємством та кількості доставлених товарів до підприємства.
-     * @param reasonOfDeviation причина відхилення.
-     * Зазвичай в причині вказується відхилення через механічне пошкодження товару під час його переміщення на території підприємства
-     * або під час доставлення партії товару.
-     */
-    public void approveQuantityDeviation (
-            String reasonOfDeviation
-    ) {
-        if (!Validator.hasDeviation(this.qtyAccepted, this.qtyDelivered)) {
-            throw new IllegalStateException("Помилка: Відсутнє відхилення між прийнятою та доставленою кількістю.");
-        }
-
+        this.qtyDeviation = qtyDeviation;
         this.reasonOfDeviation = reasonOfDeviation;
+        this.unitPrice = unitPrice;
     }
 
     /**

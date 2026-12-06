@@ -6,6 +6,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.ims.inventory.common.exception.BusinessRuleViolationException;
 
 import java.math.BigDecimal;
 
@@ -59,6 +60,18 @@ public class Inventory {
      * @param amount кількість товару, на які потрібно зменшити складські залишки
      */
     public void decreaseQty(BigDecimal amount) {
+
+        if (qty.subtract(amount).signum() < 0) {
+            throw new BusinessRuleViolationException(
+                    String.format(
+                            "Недостатньо товару на складі для скасування накладної. Партія #%d: доступно %s, потрібно %s.",
+                            batchId,
+                            qty,
+                            amount
+                    )
+            );
+        }
+
         this.qty = this.qty.subtract(amount);
     }
 }

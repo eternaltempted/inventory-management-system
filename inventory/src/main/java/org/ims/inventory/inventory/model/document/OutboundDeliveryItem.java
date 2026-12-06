@@ -60,7 +60,7 @@ public class OutboundDeliveryItem {
     @EqualsAndHashCode
     @NoArgsConstructor
     @AllArgsConstructor
-    static class OutboundDeliveryItemId implements Serializable {
+    public static class OutboundDeliveryItemId implements Serializable {
         private Long outboundDeliveryId;
         private Long batchId;
     }
@@ -75,15 +75,19 @@ public class OutboundDeliveryItem {
     public OutboundDeliveryItem(
             OutboundDelivery deliveryNote,
             ProductBatch batch,
-            VatRate rate,
             BigDecimal qty,
-            BigDecimal unitPrice
+            BigDecimal unitPrice,
+            BigDecimal priceWithoutVat,
+            BigDecimal priceWithVat,
+            VatRate rate
     ) {
         this.outboundDelivery = deliveryNote;
         this.batch = batch;
         this.qty = qty;
-        this.vatPercentage = rate;
         this.unitPrice = unitPrice;
+        this.priceWithoutVat = priceWithoutVat;
+        this.priceWithVat = priceWithVat;
+        this.vatPercentage = rate;
     }
 
     /**

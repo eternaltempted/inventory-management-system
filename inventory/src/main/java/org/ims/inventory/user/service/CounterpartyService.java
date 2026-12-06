@@ -9,6 +9,7 @@ import org.ims.inventory.user.dto.UserDTO.*;
 import org.ims.inventory.user.model.Counterparty;
 import org.ims.inventory.user.repository.CounterpartyRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
@@ -20,6 +21,7 @@ public class CounterpartyService {
 
     private final CounterpartyRepository counterpartyRepository;
 
+    @Transactional
     public CounterpartyResponse create(
             CounterpartyRequest dto
     ) {
@@ -54,6 +56,7 @@ public class CounterpartyService {
         return CounterpartyResponse.toResponse(counterparty);
     }
 
+    @Transactional(readOnly = true)
     public CounterpartyResponse getCounterpartyById(
             Integer id
     ) {
@@ -65,12 +68,14 @@ public class CounterpartyService {
                 ));
     }
 
+    @Transactional(readOnly = true)
     public List<CounterpartyResponse> getCounterparties() {
         return counterpartyRepository.findAll().stream()
                 .map(CounterpartyResponse::toResponse)
                 .toList();
     }
 
+    @Transactional
     public CounterpartyResponse updateCounterparty(
             Integer id,
             CounterpartyRequest dto
@@ -116,6 +121,7 @@ public class CounterpartyService {
         return CounterpartyResponse.toResponse(counterparty);
     }
 
+    @Transactional
     public void deleteCounterparty(
             Integer id
     ) {

@@ -6,7 +6,7 @@ import java.math.RoundingMode;
 /**
  * Допоміжний клас для розрахунку суми товару чи послуги з урахуванням ПДВ
  */
-public class VatCalculator {
+public class  VatCalculator {
 
     /**
      * Розрахунок суми товару/послуги з урахуванням ПДВ.

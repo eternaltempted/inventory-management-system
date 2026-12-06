@@ -1,10 +1,7 @@
 package org.ims.inventory.inventory.model.document;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PositiveOrZero;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -63,6 +60,7 @@ public class InboundReceipt {
     @JoinColumn(name = "counterparty_id", nullable = false)
     private Counterparty counterparty;
 
+    @PastOrPresent
     @Column(name = "delivered_at")
     private OffsetDateTime deliveredAt;
 
@@ -86,15 +84,11 @@ public class InboundReceipt {
             String title,
             DocumentStatus status,
             Counterparty counterparty,
-            BigDecimal totalSumWithoutVat,
-            BigDecimal totalSumWithVat,
             Account issuer
     ) {
         this.title = title;
         this.currentStatus = status;
         this.counterparty = counterparty;
-        this.totalSumWithoutVat = totalSumWithoutVat;
-        this.totalSumWithVat = totalSumWithVat;
 
         setUserOnCreate(issuer);
     }
@@ -105,6 +99,16 @@ public class InboundReceipt {
      */
     public void markAsCompleted(Account issuer) {
         this.currentStatus = DocumentStatus.COMPLETED;
+        setUserOnUpdate(issuer);
+    }
+
+    /**
+     * Змінює дату доставлення товарів за прибутковою накладною.
+     * Дата фактичного отримання товару за прибутковою накладною не має бути в майбутньому.
+     * @param deliveredAt дата доставлення товарів
+     */
+    public void setDeliveryDate(OffsetDateTime deliveredAt, Account issuer) {
+        this.deliveredAt = deliveredAt;
         setUserOnUpdate(issuer);
     }
 
@@ -138,49 +142,20 @@ public class InboundReceipt {
         this.setUserOnUpdate(issuer);
     }
 
-    /**
-     * Метод для підтвердження доставлення партії товарів прибуткової накладної.
-     * @param dateTime дата доставлення партії товарів прибуткової накладної постачальником
-     * @param supplier постачальник, що здійснює доставлення продукції
-     */
-//    public void confirmDelivery(
-//            OffsetDateTime dateTime,
-//            Counterparty supplier,
-//            Account issuer
-//    ) {
-//        Validator.validateObject(dateTime, "Дата та час доставки");
-//        Validator.validateObject(supplier, "Постачальник");
-//        Validator.validateObject(issuer, "Користувач системи");
-//
-//        if (!Validator.hasRole(issuer.getActor(), Role.MANAGER)) {
-//            throw new SecurityException(
-//                    "Помилка: Немає доступу для виконання цієї операції."
-//            );
-//        }
-//
-//        if (currentStatus == DocumentStatus.CANCELLED) {
-//            throw new IllegalStateException(
-//                    "Помилка: Прибуткова накладна не може бути зареєстрована знову, оскільки реєстрація була скасована."
-//            );
-//        }
-//
-//        if (deliveredAt != null && currentStatus == DocumentStatus.COMPLETED) {
-//            throw new IllegalStateException(
-//                    "Помилка: Прибуткова накладна вже зареєстрована."
-//            );
-//        }
-//
-//        if (dateTime.isAfter(OffsetDateTime.now())) {
-//            throw new IllegalArgumentException(
-//                    "Помилка: Дата доставки не може бути в майбутньому."
-//            );
-//        }
-//
-//        deliveredAt = dateTime;
-//        currentStatus = DocumentStatus.COMPLETED;
-//
-//        setUserOnUpdate(issuer);
-//    }
+    public void removeFromTotalSum(BigDecimal priceWithoutVat, BigDecimal priceWithVat) {
+        this.totalSumWithoutVat = this.totalSumWithoutVat.subtract(priceWithoutVat);
+        this.totalSumWithVat = this.totalSumWithoutVat.subtract(priceWithVat);
+    }
+
+    public void changeHeader(String title,
+                             Counterparty counterparty,
+                             OffsetDateTime deliveredAt,
+                             Account issuer) {
+        this.title = title;
+        this.counterparty = counterparty;
+        this.deliveredAt = deliveredAt;
+        setUserOnUpdate(issuer);
+    }
 
     /**
      * Встановлює користувача системи, що створює прибуткову накладну та час формування документа на поточний (з урахуванням часового поясу).

@@ -1,9 +1,6 @@
 package org.ims.inventory.inventory.dto;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PositiveOrZero;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import org.ims.inventory.common.model.UnitMeasure;
 import org.ims.inventory.inventory.model.Product;
 import org.ims.inventory.inventory.model.ProductBatch;
@@ -12,6 +9,7 @@ import org.ims.inventory.user.model.Account;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 
 public class ProductCatalogDTO {
@@ -75,9 +73,9 @@ public class ProductCatalogDTO {
             boolean isTemperatureSensitive,
             boolean requiresExpiryControl,
             OffsetDateTime createdAt,
-            Integer createdBy,
+            String createdByEmail,
             OffsetDateTime updatedAt,
-            Integer updatedBy
+            String updatedByEmail
     ) {
 
         public static ProductResponse toResponse(Product p) {
@@ -97,9 +95,9 @@ public class ProductCatalogDTO {
                     p.isTemperatureSensitive(),
                     p.requiresExpiryControl(),
                     p.getCreatedAt(),
-                    createdBy.getId(),
+                    createdBy.getActor().getEmailAddress(),
                     p.getUpdatedAt(),
-                    updatedBy.getId()
+                    updatedBy.getActor().getEmailAddress()
             );
         }
 
@@ -121,13 +119,13 @@ public class ProductCatalogDTO {
      * @param id
      * @param title
      * @param createdAt
-     * @param createdById
+     * @param createdByEmail
      */
     public record CategoryResponse(
             Integer id,
             String title,
             OffsetDateTime createdAt,
-            Integer createdById
+            String createdByEmail
     ) {
 
         /**
@@ -143,7 +141,7 @@ public class ProductCatalogDTO {
                     c.getId(),
                     c.getTitle().toUpperCase(),
                     c.getCreatedAt(),
-                    createdBy.getId()
+                    createdBy.getActor().getEmailAddress()
             );
         }
     }
@@ -170,26 +168,33 @@ public class ProductCatalogDTO {
     }
 
     public record BatchRequest(
-            @NotNull Product product,
-            LocalDate expiryDate
-    ){}
+            @NotNull Long productId,
+            @NotBlank @Size(max=50) String batchNumber,
+            @FutureOrPresent LocalDateTime expiryDate
+            ){}
 
     public record BatchResponse(
             Long id,
-            Product product,
+            Long productId,
+            String productSku,
+            String productName,
+            String batchNumber,
             LocalDate expiryDate,
             OffsetDateTime createdAt,
-            Integer createdBy
+            String createdByEmail
     ){
 
         public static BatchResponse toResponse(ProductBatch b) {
             Account user = b.getCreatedBy();
             return new BatchResponse(
                     b.getId(),
-                    b.getProduct(),
+                    b.getProduct().getId(),
+                    b.getProduct().getSku(),
+                    b.getProduct().getName(),
+                    b.getBatchNumber(),
                     b.getExpiryDate(),
                     b.getCreatedAt(),
-                    user.getId()
+                    user.getActor().getEmailAddress()
             );
         }
 

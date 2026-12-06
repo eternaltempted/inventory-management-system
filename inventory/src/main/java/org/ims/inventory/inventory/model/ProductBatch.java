@@ -1,7 +1,9 @@
 package org.ims.inventory.inventory.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -30,6 +32,11 @@ public class ProductBatch {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
+    @NotBlank
+    @Size(max=50)
+    @Column(name="batch_number")
+    private String batchNumber;
+
     @Column(name = "expiry_date")
     private LocalDate expiryDate;
 
@@ -49,9 +56,10 @@ public class ProductBatch {
      * @param expiryDate термін придатності товару в конкретній партії
      * @param actor актор, що проводить реєстрацію партії продукції
      */
-    public ProductBatch(Product product, LocalDate expiryDate, Account actor) {
+    public ProductBatch(Product product, String batchNumber, LocalDate expiryDate,  Account actor) {
         this.product = Objects.requireNonNull(product);
         this.expiryDate = expiryDate;
+        this.batchNumber = batchNumber;
 
         setUserOnCreate(actor);
     }
