@@ -2,8 +2,8 @@ package org.ims.inventory.security;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import org.ims.inventory.user.model.Account;
-import org.ims.inventory.user.model.Actor;
+import org.ims.inventory.user.domain.Account;
+import org.ims.inventory.user.domain.Actor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;

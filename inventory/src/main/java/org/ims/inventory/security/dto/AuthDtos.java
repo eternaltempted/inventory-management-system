@@ -4,7 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import org.ims.inventory.user.model.Account;
+import org.ims.inventory.user.domain.Account;
 
 /**
  * Централізований доступ до класів, відповідальних за передачу персональних даних користувача

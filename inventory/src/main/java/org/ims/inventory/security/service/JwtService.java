@@ -23,12 +23,10 @@ public class JwtService {
 
     private final JwtProperties properties;
     private final SecretKey KEY;
-    private final JwtProperties jwtProperties;
 
-    public JwtService(JwtProperties properties, JwtProperties jwtProperties) {
+    public JwtService(JwtProperties properties) {
         this.properties = properties;
         KEY = encryptSecretKey(properties.secret);
-        this.jwtProperties = jwtProperties;
     }
 
     /**
@@ -83,8 +81,8 @@ public class JwtService {
         return Keys.hmacShaKeyFor(secret.getBytes());
     }
 
-    public Duration getExpirationSeconds() {
-        return jwtProperties.expiration;
+    public Duration getExpirationTime() {
+        return properties.expiration;
     }
 
     /**

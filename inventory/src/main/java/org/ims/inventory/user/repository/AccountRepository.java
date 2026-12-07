@@ -1,6 +1,6 @@
 package org.ims.inventory.user.repository;
 
-import org.ims.inventory.user.model.Account;
+import org.ims.inventory.user.domain.Account;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -23,4 +23,6 @@ public interface AccountRepository extends JpaRepository<Account, Integer> {
     """)
     Optional<Account> findAccountByEmailAddress(
             @Param("email") String emailAddress);
+
+    Optional<Account> findByActor_Id(Integer id);
 }

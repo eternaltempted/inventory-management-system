@@ -1,14 +1,10 @@
 package org.ims.inventory.user.dto;
 
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
-import org.hibernate.annotations.JdbcType;
-import org.hibernate.dialect.type.PostgreSQLEnumJdbcType;
-import org.ims.inventory.user.Role;
-import org.ims.inventory.user.model.Actor;
-import org.ims.inventory.user.model.Counterparty;
+import org.ims.inventory.common.enums.Role;
+import org.ims.inventory.user.domain.Actor;
+import org.ims.inventory.user.domain.Counterparty;
 
 public class UserDTO {
         /**

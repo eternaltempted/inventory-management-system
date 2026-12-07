@@ -6,7 +6,7 @@ import org.ims.inventory.common.exception.ResourceNotFoundException;
 import org.ims.inventory.common.util.FieldNormalizer;
 import org.ims.inventory.common.util.Validator;
 import org.ims.inventory.user.dto.UserDTO.*;
-import org.ims.inventory.user.model.Counterparty;
+import org.ims.inventory.user.domain.Counterparty;
 import org.ims.inventory.user.repository.CounterpartyRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

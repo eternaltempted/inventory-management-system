@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
-    private final AccountService accountService;
 
     @PostMapping(
             value = "/login",
@@ -28,20 +27,6 @@ public class AuthController {
     @ResponseStatus(HttpStatus.OK)
     public TokenResponse authenticate(@RequestBody @Valid LoginRequest request) {
         return authService.login(request);
-    }
-
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMINISTRATOR')")
-    @PostMapping(
-            value = "/register",
-            consumes = MediaType.APPLICATION_JSON_VALUE
-    )
-    @ResponseStatus(HttpStatus.CREATED)
-    public ActorResponse register(
-            @RequestBody @Valid AccountRequest request,
-            @AuthenticationPrincipal AccountPrincipal issuer
-    ) {
-        ;
-        return accountService.register(request, issuer);
     }
 }
 

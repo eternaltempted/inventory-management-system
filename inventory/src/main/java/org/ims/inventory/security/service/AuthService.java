@@ -3,7 +3,7 @@ package org.ims.inventory.security.service;
 import lombok.RequiredArgsConstructor;
 import org.ims.inventory.security.AccountPrincipal;
 import org.ims.inventory.security.dto.AuthDtos.*;
-import org.ims.inventory.user.model.Account;
+import org.ims.inventory.user.domain.Account;
 import org.ims.inventory.user.repository.AccountRepository;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,7 +26,7 @@ public class AuthService {
                 .filter(a -> passwordEncoder.matches(request.password(), a.getPasswordHashed()))
                 .orElseThrow(() -> new BadCredentialsException("Неправильний логін або пароль."));
         String jwtToken = jwtService.generateToken(new AccountPrincipal(account));
-        return new TokenResponse(jwtToken, "Bearer", jwtService.getExpirationSeconds().toMillis());
+        return new TokenResponse(jwtToken, "Bearer", jwtService.getExpirationTime().toMinutes());
     }
 
 }
