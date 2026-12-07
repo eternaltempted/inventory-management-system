@@ -1,14 +1,10 @@
 package org.ims.inventory.catalog.domain;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PositiveOrZero;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.ims.inventory.common.domain.UnitMeasure;
 import org.ims.inventory.user.domain.Account;
 
 import java.math.BigDecimal;
@@ -30,11 +26,13 @@ public class Product {
 
     @Size(max = 50)
     @NotBlank
+    @Pattern(regexp = "[A-Za-z0-9-]+")
     @Column(name = "sku", updatable = false, unique = true, nullable = false, length = 50)
     private String sku;
 
     @Size(max = 100)
     @NotBlank
+    @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄєҐґ0-9,'`. -]+")
     @Column(name = "name", length = 100)
     private String name;
 

@@ -1,7 +1,8 @@
-package org.ims.inventory.common.domain;
+package org.ims.inventory.catalog.domain;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -22,11 +23,13 @@ public class UnitMeasure {
 
     @Size(max = 10)
     @NotBlank
+    @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ]+")
     @Column(name = "measure_name", nullable = false, length = 10)
     private String measureName;
 
     @Size(max = 10)
     @NotBlank
+    @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ.]+")
     @Column(name = "measure_symbol", nullable = false, length = 10)
     private String measureSymbol;
 

@@ -1,7 +1,7 @@
 package org.ims.inventory.catalog.dto;
 
 import jakarta.validation.constraints.*;
-import org.ims.inventory.common.domain.UnitMeasure;
+import org.ims.inventory.catalog.domain.UnitMeasure;
 import org.ims.inventory.catalog.domain.Product;
 import org.ims.inventory.stock.domain.ProductBatch;
 import org.ims.inventory.catalog.domain.ProductCategory;
@@ -30,8 +30,8 @@ public class ProductCatalogDTO {
      * @see Product
      */
     public record ProductRequest(
-            @NotBlank @Size(max = 50) String sku,
-            @NotBlank @Size(max = 100) String name,
+            @NotBlank @Pattern(regexp = "[A-Za-z0-9-]+") @Size(max = 50) String sku,
+            @NotBlank @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄєҐґ0-9,'`. -]+") @Size(max = 100) String name,
             @Size(max = 254) String description,
             @NotNull Short unitMeasureId,
             @NotNull Short categoryId,
@@ -108,7 +108,7 @@ public class ProductCatalogDTO {
      * @param title назва категорії товару
      */
     public record CategoryRequest(
-            @NotBlank @Size(max=60) String title
+            @NotBlank @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ ']+") @Size(max=60) String title
     ) {}
 
     /**
@@ -138,7 +138,7 @@ public class ProductCatalogDTO {
             Account createdBy = c.getCreatedBy();
             return new CategoryResponse(
                     c.getId(),
-                    c.getTitle().toUpperCase(),
+                    c.getTitle(),
                     c.getCreatedAt(),
                     createdBy.getActor().getEmailAddress()
             );
@@ -146,8 +146,8 @@ public class ProductCatalogDTO {
     }
 
     public record UnitMeasureRequest(
-            @NotBlank @Size(max=10) String measureName,
-            @NotBlank @Size(max=10) String measureSymbol
+            @NotBlank @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ]+") @Size(max=10) String measureName,
+            @NotBlank @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ.]+") @Size(max=10) String measureSymbol
     ) {}
 
     public record UnitMeasureResponse(

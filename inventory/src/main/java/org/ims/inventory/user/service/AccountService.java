@@ -35,7 +35,6 @@ public class AccountService {
         ActorRequest dto = request.actor();
         String email = dto.emailAddress().trim().toLowerCase(Locale.ROOT);
 
-
         if (actors.existsByEmailAddress(email)) {
             throw new ResourceAlreadyExistsException("Користувач з цією поштою вже існує");
         }
@@ -47,7 +46,6 @@ public class AccountService {
                 dto.phoneNumber(),
                 dto.role(),
                 user
-
         );
 
         actors.save(actor);
@@ -61,15 +59,15 @@ public class AccountService {
 
         accounts.save(account);
 
-        return ActorResponse.toResponse(actor);
+        return ActorResponse.toResponse(actor, true);
     }
 
     @Transactional(readOnly = true)
     public ActorResponse getUserById(
             Integer id
     ) {
-        return actors.findById(id)
-                .map(ActorResponse::toResponse)
+        return accounts.findByActor_Id(id)
+                .map(account -> ActorResponse.toResponse(account.getActor(), account.isActive()))
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Користувача не знайдено."
                 ));
@@ -77,8 +75,8 @@ public class AccountService {
 
     @Transactional(readOnly = true)
     public List<ActorResponse> getUsers() {
-        return actors.findAll()
-                .stream().map(ActorResponse::toResponse)
+        return accounts.findAll()
+                .stream().map(account -> ActorResponse.toResponse(account.getActor(), account.isActive()))
                 .toList();
     }
 
@@ -88,27 +86,27 @@ public class AccountService {
             ActorRequest dto
     ) {
 
-        Actor actor = actors.findById(id)
+        Account account = accounts.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Користувача не знайдено."
+                        "Акаунт користувача не знайдено."
                 ));
 
         Optional.ofNullable(FieldNormalizer.toSentenceCase(dto.firstName()))
-                .ifPresent(actor::setFirstName);
+                .ifPresent(account.getActor()::setFirstName);
 
         Optional.ofNullable(FieldNormalizer.toSentenceCase(dto.surname()))
-                .ifPresent(actor::setSurname);
+                .ifPresent(account.getActor()::setSurname);
 
         Optional.ofNullable(dto.emailAddress())
-                .ifPresent(actor::setEmailAddress);
+                .ifPresent(account.getActor()::setEmailAddress);
 
         Optional.ofNullable(dto.phoneNumber())
-                .ifPresent(actor::setPhoneNumber);
+                .ifPresent(account.getActor()::setPhoneNumber);
 
         Optional.ofNullable(dto.role())
-                .ifPresent(actor::setRole);
+                .ifPresent(account.getActor()::setRole);
 
-        return ActorResponse.toResponse(actor);
+        return ActorResponse.toResponse(account.getActor(), account.isActive());
     }
 
     @Transactional
@@ -127,7 +125,7 @@ public class AccountService {
         }
 
         account.updateStatus(false);
-        return ActorResponse.toResponse(account.getActor());
+        return ActorResponse.toResponse(account.getActor(), account.isActive());
     }
 
     @Transactional
@@ -146,8 +144,6 @@ public class AccountService {
         }
 
         account.updateStatus(true);
-        return ActorResponse.toResponse(account.getActor());
+        return ActorResponse.toResponse(account.getActor(), account.isActive());
     }
-
-
 }

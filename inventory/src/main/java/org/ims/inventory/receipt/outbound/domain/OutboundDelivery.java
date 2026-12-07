@@ -1,10 +1,7 @@
 package org.ims.inventory.receipt.outbound.domain;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PositiveOrZero;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -36,6 +33,7 @@ public class OutboundDelivery {
 
     @Size(max = 60)
     @NotNull @NotBlank
+    @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄєҐґ0-9#№' -]+")
     @Column(name = "title", nullable = false, unique = true, length = 60)
     private String title;
 

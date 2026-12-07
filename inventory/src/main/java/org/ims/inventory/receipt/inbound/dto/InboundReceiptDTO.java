@@ -14,7 +14,7 @@ import java.time.OffsetDateTime;
 public class InboundReceiptDTO {
 
     public record InboundReceiptRequest(
-            @NotBlank @Size(max=100) String title,
+            @NotBlank @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄєҐґ0-9#№ '-]+") @Size(max=100) String title,
             @NotNull @JdbcType(PostgreSQLEnumJdbcType.class) DocumentStatus currentStatus,
             Integer counterpartyId,
             @PastOrPresent OffsetDateTime deliveredAt,
@@ -23,7 +23,7 @@ public class InboundReceiptDTO {
     ) {}
 
     public record InboundReceiptUpdateRequest(
-            @NotBlank @Size(max=100) String title,
+            @NotBlank @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄєҐґ0-9#№ '-]+") @Size(max=100) String title,
             @NotNull Integer counterpartyId,
             @PastOrPresent OffsetDateTime deliveredAt
     ) {}

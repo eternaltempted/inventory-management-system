@@ -19,20 +19,23 @@ public class Counterparty {
     @Column(name = "id", nullable = false, updatable = false)
     private Integer id;
 
+    @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ']+")
     @Size(max = 60)
     @Column(name = "first_name", length = 60)
     private String firstName;
 
+    @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ']+")
     @Size(max = 60)
     @Column(name = "surname", length = 60)
     private String surname;
 
     @Size(max = 100)
+    @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄҐґ. '-]+")
     @Column(name = "company_name", length = 100)
     private String companyName;
 
     @Size(max = 20)
-    @NotBlank
+    @NotBlank @Pattern(regexp = "\\+380\\d{9}")
     @Column(name = "phone_number", length = 20)
     private String phoneNumber;
 
@@ -42,27 +45,27 @@ public class Counterparty {
     private String emailAddress;
 
     @Size(max = 60)
-    @NotBlank
+    @NotBlank @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄҐґ '-]+")
     @Column(name = "city", length = 60)
     private String city;
 
     @Size(max = 60)
-    @NotBlank
+    @NotBlank @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄҐґ' -]+")
     @Column(name = "region", length = 60)
     private String region;
 
     @Size(max = 60)
-    @NotBlank
+    @NotBlank @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄҐґ' -]+")
     @Column(name = "district", length = 60)
     private String district;
 
     @Size(max = 5)
-    @NotBlank
+    @NotBlank @Pattern(regexp = "[0-9]{5}")
     @Column(name = "postal_code", length = 5)
     private String postalCode;
 
     @Size(max = 100)
-    @NotBlank
+    @NotBlank @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄҐґ0-9., ']+")
     @Column(name = "street_address", length = 100)
     private String streetAddress;
 

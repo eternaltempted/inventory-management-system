@@ -1,6 +1,6 @@
 package org.ims.inventory.common.repository;
 
-import org.ims.inventory.common.domain.UnitMeasure;
+import org.ims.inventory.catalog.domain.UnitMeasure;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

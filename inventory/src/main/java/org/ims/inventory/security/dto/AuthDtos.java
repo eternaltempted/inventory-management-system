@@ -1,6 +1,7 @@
 package org.ims.inventory.security.dto;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -21,7 +22,7 @@ public final class AuthDtos {
      * @param password пароль користувача у відкритому вигляді, що використовується для створення облікового запису
      */
     public record LoginRequest(
-            @Valid String email,
+            @NotBlank @Email String email,
             @NotBlank String password
     ) {}
 

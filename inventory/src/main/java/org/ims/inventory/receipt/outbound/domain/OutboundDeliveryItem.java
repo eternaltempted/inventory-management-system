@@ -48,7 +48,7 @@ public class OutboundDeliveryItem {
     @Column(name = "price_with_vat", nullable = false, precision = 12, scale = 2)
     private BigDecimal priceWithVat;
 
-    @NotNull
+    @NotNull @PositiveOrZero
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "vat_percentage", nullable = false)
     private VatRate vatPercentage;

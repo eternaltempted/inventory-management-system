@@ -3,6 +3,7 @@ package org.ims.inventory.user.domain;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -34,11 +35,13 @@ public class Actor {
 
     @Size(max = 60)
     @NotNull
+    @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ']+")
     @Column(name = "first_name", nullable = false, length = 60)
     private String firstName;
 
     @Size(max = 60)
     @NotNull
+    @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ']+")
     @Column(name = "surname", nullable = false, length = 60)
     private String surname;
 
@@ -48,7 +51,7 @@ public class Actor {
     private String emailAddress;
 
     @Size(max = 20)
-    @NotNull
+    @NotNull @Pattern(regexp = "\\+380\\d{9}")
     @Column(name = "phone_number", nullable = false, unique = true, length = 20)
     private String phoneNumber;
 

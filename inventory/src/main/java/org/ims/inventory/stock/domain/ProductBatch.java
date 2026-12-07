@@ -1,9 +1,7 @@
 package org.ims.inventory.stock.domain;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -35,9 +33,11 @@ public class ProductBatch {
 
     @NotBlank
     @Size(max=50)
+    @Pattern(regexp="[A-Za-z0-9#№-]+")
     @Column(name="batch_number")
     private String batchNumber;
 
+    @FutureOrPresent
     @Column(name = "expiry_date")
     private LocalDate expiryDate;
 

@@ -32,10 +32,10 @@ public class UserDTO {
                 String emailAddress,
                 String phoneNumber,
                 Role role,
-                boolean isActive
+                boolean active
         ) {
 
-                public static ActorResponse toResponse(Actor actor) {
+                public static ActorResponse toResponse(Actor actor, boolean active) {
                         return new ActorResponse(
                                 actor.getId(),
                                 actor.getFirstName(),
@@ -43,7 +43,7 @@ public class UserDTO {
                                 actor.getEmailAddress(),
                                 actor.getPhoneNumber(),
                                 actor.getRole(),
-                                true
+                                active
                         );
                 }
 
@@ -55,7 +55,7 @@ public class UserDTO {
         ){}
 
         public record CounterpartyRequest(
-                @Size(max=60) String firstName,
+                @Size(max=60)  String firstName,
                 @Size(max=60) String surname,
                 @Size(max=60) String companyName,
                 @NotBlank @Pattern(regexp = "\\+380\\d{9}") String phoneNumber,

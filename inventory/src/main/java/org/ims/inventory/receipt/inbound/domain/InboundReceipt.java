@@ -30,6 +30,7 @@ public class InboundReceipt {
 
     @Size(max = 100)
     @NotNull @NotBlank
+    @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄєҐґ0-9#№ '-]+")
     @Column(name = "title", length = 100, unique = true, nullable = false)
     private String title;
 

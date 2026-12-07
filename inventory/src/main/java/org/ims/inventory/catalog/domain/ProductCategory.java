@@ -3,6 +3,7 @@ package org.ims.inventory.catalog.domain;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -30,6 +31,7 @@ public class ProductCategory {
 
     @Size(max = 60)
     @NotBlank
+    @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ']+")
     @Column(name = "title", nullable = false, length = 60)
     private String title;
 

@@ -2,7 +2,7 @@ package org.ims.inventory.catalog.service;
 
 import lombok.RequiredArgsConstructor;
 import org.ims.inventory.common.exception.*;
-import org.ims.inventory.common.domain.UnitMeasure;
+import org.ims.inventory.catalog.domain.UnitMeasure;
 import org.ims.inventory.common.util.FieldNormalizer;
 import org.ims.inventory.common.util.Validator;
 import org.ims.inventory.catalog.domain.Product;
