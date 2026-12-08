@@ -118,6 +118,14 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(errorDetails, HttpStatus.CONFLICT);
     }
 
+    /**
+     * Перехоплення винятку <code>BusinessRuleViolationException</code>.
+     * Цей метод повертає статус <code>409 Conflict</code>,
+     * що вказує на те, що стан об'єкта або вхідні дані, що передаються в методі порушують цілісність даних
+     * та можуть негативно вплинути на його стан та інформацію, що зберігається ним.
+     * @param ex виняток, що перехоплюється
+     * @return детальна інформація про помилку, час та HTTP-статус
+     */
     @ExceptionHandler
     public ResponseEntity<Map<String, Object>> handleBusinessRuleViolationException(
             BusinessRuleViolationException ex
@@ -130,6 +138,15 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(errorDetails, HttpStatus.CONFLICT);
     }
 
+    /**
+     * Перехоплення винятку <code>DataIntegrityViolationException</code>.
+     * Цей метод повертає статус <code>409 Conflict</code>,
+     * що вказує на те, що під час спроби виконати SQL-запит,
+     * якщо не вдається зіставити передані дані, зазвичай, але не виключно,
+     * під час операції вставки (<code>INSERT</code>) або оновлення (<code>UPDATE</code>).
+     * У результаті цього може бути порушено обмеження цілісності даних.
+     * @return детальна інформація про помилку, час та HTTP-статус
+     */
     @ExceptionHandler
     public ResponseEntity<Map<String, Object>> handleDataIntegrityViolationException(
             DataIntegrityViolationException ex
