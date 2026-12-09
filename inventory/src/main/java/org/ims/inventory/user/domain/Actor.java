@@ -35,13 +35,13 @@ public class Actor {
 
     @Size(max = 60)
     @NotNull
-    @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ']+")
+    @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄҐґ']+")
     @Column(name = "first_name", nullable = false, length = 60)
     private String firstName;
 
     @Size(max = 60)
     @NotNull
-    @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ']+")
+    @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄҐґ']+")
     @Column(name = "surname", nullable = false, length = 60)
     private String surname;
 
@@ -99,7 +99,7 @@ public class Actor {
      * @param user користувач системи, що створює запис про користувача. Використання параметра null забороняється.
      */
     private void setUserOnCreate(Account user) {
-        this.createdBy = Objects.requireNonNull(user);
+        this.createdBy = user;
         this.createdAt = OffsetDateTime.now();
     }
 }

@@ -23,7 +23,7 @@ public class Account {
     @Column(name = "id", nullable = false, updatable = false)
     private Integer id;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
     @JoinColumn(name = "actor_id", unique = true, nullable = false)
     private Actor actor;
 
@@ -38,7 +38,6 @@ public class Account {
     @Column(name = "created_at", updatable = false, nullable = false)
     private OffsetDateTime createdAt;
 
-    @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by", updatable = false)
     private Account createdBy;
@@ -71,7 +70,7 @@ public class Account {
      * @param actor користувач системи, що створює запис. Використання параметра null забороняється.
      */
     private void setActorOnCreate(Account actor) {
-        this.createdBy = Objects.requireNonNull(actor);
+        this.createdBy = actor;
         this.createdAt = OffsetDateTime.now();
     }
 }

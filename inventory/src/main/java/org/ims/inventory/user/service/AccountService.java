@@ -1,6 +1,7 @@
 package org.ims.inventory.user.service;
 
 import lombok.RequiredArgsConstructor;
+import org.ims.inventory.common.enums.Role;
 import org.ims.inventory.common.exception.BusinessRuleViolationException;
 import org.ims.inventory.common.exception.ResourceAlreadyExistsException;
 import org.ims.inventory.common.exception.ResourceNotFoundException;
@@ -182,5 +183,42 @@ public class AccountService {
 
         account.updateStatus(true);
         return ActorResponse.toResponse(account.getActor(), account.isActive());
+    }
+
+    /**
+     * Створення первинного адміністратора система для входу в IMS
+     * @return повертає пароль, якщо адміністратора не існує, або <code>null</code>, якщо існує.
+     */
+    @Transactional
+    public String createInitialAdmin() {
+
+        long records = accounts.count();
+
+        if (records < 1) {
+
+            Actor actor = new Actor(
+                    "Адміністратор",
+                    "Системи",
+                    "admin@example.com",
+                    "+380671234567",
+                    Role.ADMINISTRATOR,
+                    null
+            );
+
+            String password = UUID.randomUUID().toString();
+
+            Account account = new Account(
+                    actor,
+                    null,
+                    passwordEncoder.encode(password),
+                    true
+                    );
+
+            accounts.save(account);
+
+            return password;
+        }
+
+        return null;
     }
 }
