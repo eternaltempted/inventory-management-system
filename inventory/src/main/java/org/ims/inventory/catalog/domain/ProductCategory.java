@@ -15,7 +15,7 @@ import java.time.OffsetDateTime;
 import java.util.Objects;
 
 /**
- * Клас для створення екземпляра категорії товару та інформації про неї
+ * Клас для створення екземпляра категорії товару та інформації про неї.
  */
 @Entity
 @Table(name = "product_category")
@@ -31,7 +31,7 @@ public class ProductCategory {
 
     @Size(max = 60)
     @NotBlank
-    @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ']+")
+    @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ ']+")
     @Column(name = "title", nullable = false, length = 60)
     private String title;
 

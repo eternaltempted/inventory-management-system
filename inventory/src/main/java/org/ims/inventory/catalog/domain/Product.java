@@ -88,8 +88,7 @@ public class Product {
     private boolean requiresExpiryControl = false;
 
     /**
-     * Конструктор ініціалізації товару в системі
-     * Використання значення null забороняється при реєстрації товару, окрім параметра <code>description</code> та <code>abcClassification</code>
+     * Конструктор ініціалізації екземпляра товару
      * @param name назва товару, що реєструється в системі (Coca-Cola)
      * @param sku ідентифікатор товару, що реєструється в системі (SKU-001)
      * @param description опис товару, що реєструється в системі
@@ -98,10 +97,10 @@ public class Product {
      * @param unitPrice ціна одиниці товару (грн)
      * @param abcClassification класифікація ABC для позначення попиту товару
      * @param isFragile чи легко пошкодити місткість або матеріал продукту
-     * @param isTemperatureSensitive чутливість продукту до температур (рекомендації зберігання в діапазоні)
-     * @param containsToxicSubstance наявність токсичних або небезпечних компонентів, що негативно впливають на середовище
+     * @param isTemperatureSensitive чутливість продукту до температур (рекомендації зберігання в діапазоні).
+     * @param containsToxicSubstance наявність токсичних або небезпечних компонентів, що негативно впливають на середовище.
      * @param requiresExpiryControl потреба в відстеженні терміну придатності
-     * @param issuer користувач, що здійснює створення товару
+     * @param issuer користувач, що встановлює значення
      */
     public Product(
             String name,

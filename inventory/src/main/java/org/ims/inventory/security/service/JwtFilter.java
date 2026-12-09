@@ -27,6 +27,17 @@ public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
 
+    /**
+     * Перевірка JWT-токена під час обробки вхідного HTTP-запиту.
+     * У разі успішної перевірки токена формується об'єкт автентифікації
+     * та встановлюється в SecurityContext для подальшої авторизації запиту.
+     *
+     * @param request вхідний HTTP-запит
+     * @param response HTTP-відповідь
+     * @param filterChain ланцюг фільтрів
+     * @throws ServletException у разі помилки обробки фільтра
+     * @throws IOException у разі помилки введення-виведення
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,

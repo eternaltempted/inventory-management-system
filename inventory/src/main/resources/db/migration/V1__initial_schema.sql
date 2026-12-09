@@ -127,7 +127,7 @@ CREATE TABLE public.inbound_receipt_item(
     PRIMARY KEY (inbound_receipt_id, batch_id)
 );
 
-CREATE TABLE public.outbound_delivery(
+CREATE TABLE public.outbound_receipt(
     id BIGINT NOT NULL GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     title VARCHAR(60) UNIQUE NOT NULL,
     current_status document_status NOT NULL DEFAULT 'DRAFT',
@@ -143,8 +143,8 @@ CREATE TABLE public.outbound_delivery(
     total_sum_without_vat NUMERIC(12,2) NOT NULL CHECK(total_sum_without_vat>=0),
     total_sum_with_vat NUMERIC(12,2) NOT NULL CHECK(total_sum_with_vat>=0 AND total_sum_with_vat >= total_sum_without_vat)
 );
-CREATE TABLE public.outbound_delivery_item(
-    outbound_delivery_id BIGINT NOT NULL REFERENCES outbound_delivery(id) ON DELETE CASCADE,
+CREATE TABLE public.outbound_receipt_item(
+    outbound_receipt_id BIGINT NOT NULL REFERENCES outbound_receipt(id) ON DELETE CASCADE,
     batch_id BIGINT NOT NULL REFERENCES public.product_batch(id) ON DELETE RESTRICT,
     qty NUMERIC(12,3) NOT NULL CHECK ( qty>0 ),
     unit_price NUMERIC(12,2) NOT NULL CHECK (unit_price>=0),
@@ -152,7 +152,7 @@ CREATE TABLE public.outbound_delivery_item(
     price_with_vat NUMERIC(12,2) NOT NULL CHECK ( price_with_vat>=0 AND price_with_vat>=price_without_vat ),
     vat_percentage NUMERIC(5,2) NOT NULL REFERENCES public.vat_rate(vat_percentage) ON DELETE RESTRICT,
 
-    PRIMARY KEY(outbound_delivery_id, batch_id)
+    PRIMARY KEY(outbound_receipt_id, batch_id)
 );
 
 CREATE TABLE inventory (
@@ -161,3 +161,6 @@ CREATE TABLE inventory (
 
     PRIMARY KEY (batch_id)
 );
+
+INSERT INTO public.vat_rate(vat_percentage) VALUES (0), (7), (14), (20)
+

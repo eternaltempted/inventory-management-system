@@ -5,6 +5,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.math.BigDecimal;
 
+/**
+ * Інтерфейс, що надає доступ до відсотків ПДВ для операцій читання, збереження, редагування та видалення.
+ */
 public interface VatRateRepository extends JpaRepository<VatRate, BigDecimal> {
-    VatRate findByRate(BigDecimal rate);
 }

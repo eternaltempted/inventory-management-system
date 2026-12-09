@@ -18,6 +18,11 @@ import org.springframework.validation.annotation.Validated;
 
 import java.util.*;
 
+/**
+ * Клас-сервіс для керування записами акаунтів користувачів з визначеною бізнес-логікою, нормалізацією даних
+ * Використовується REST-контролером <code>AccountRepository</code> для доступу до бази даних для отримання інформації
+ * про акаунти користувачів з можливістю повноцінного керування записами БД.
+ */
 @Validated
 @Service
 @RequiredArgsConstructor
@@ -27,6 +32,13 @@ public class AccountService {
     private final AccountRepository accounts;
     private final PasswordEncoder passwordEncoder;
 
+    /**
+     * Здійснює реєстрацію (додавання) акаунта користувача із зазначенням персональної інформації користувача
+     * та задання пароля для входу до системи.
+     * @param request запит на формування акаунту користувача (його персональні дані, роль та пароль)
+     * @param principal користувач, що здійснює операцію реєстрації, лише надається доступ для <code>Role.ADMINISTRATOR</code>
+     * @return персональна інформація користувача без зазначення креденціалів
+     */
     @Transactional
     public ActorResponse register(AccountRequest request, AccountPrincipal principal) {
 
@@ -62,6 +74,11 @@ public class AccountService {
         return ActorResponse.toResponse(actor, true);
     }
 
+    /**
+     * Отримання акаунта користувача за його унікальним ідентифікатором.
+     * @param id унікальний ідентифікатор акаунта користувача
+     * @return персональна інформація користувача без зазначення креденціалів
+     */
     @Transactional(readOnly = true)
     public ActorResponse getUserById(
             Integer id
@@ -73,6 +90,10 @@ public class AccountService {
                 ));
     }
 
+    /**
+     * Отримання усіх наявних акаунтів користувачів за його унікальним ідентифікатором.
+     * @return персональна інформація користувачів без зазначення креденціалів
+     */
     @Transactional(readOnly = true)
     public List<ActorResponse> getUsers() {
         return accounts.findAll()
@@ -80,6 +101,12 @@ public class AccountService {
                 .toList();
     }
 
+    /**
+     * Оновлення інформації про користувача системи.
+     * @param id унікальний ідентифікатор акаунта користувача
+     * @param dto оновлена інформація (екземпляр) користувача
+     * @return персональна інформація користувача без зазначення креденціалів
+     */
     @Transactional
     public ActorResponse updateUser(
             Integer id,
@@ -109,6 +136,11 @@ public class AccountService {
         return ActorResponse.toResponse(account.getActor(), account.isActive());
     }
 
+    /**
+     * Деактивація акаунту користувача за його унікальним ідентифікатором.
+     * @param id унікальний ідентифікатор користувача
+     * @return персональна інформація користувача та статус
+     */
     @Transactional
     public ActorResponse deactivate(
             Integer id
@@ -128,6 +160,11 @@ public class AccountService {
         return ActorResponse.toResponse(account.getActor(), account.isActive());
     }
 
+    /**
+     * Активація акаунту користувача за його унікальним ідентифікатором.
+     * @param id унікальний ідентифікатор користувача
+     * @return персональна інформація користувача та статус
+     */
     @Transactional
     public ActorResponse activate(
             Integer id

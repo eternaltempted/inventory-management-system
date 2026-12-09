@@ -81,6 +81,7 @@ public class InboundReceipt {
      * @param title назва прибуткової накладної
      * @param status поточний статус формування документа (за замовчуванням - <code>DocumentStatus.DRAFT</code>)
      * @param counterparty контрагент, на основі якого реєструється прибуткова накладна (постачальник)
+     * @param issuer користувач, що здійснює ініціалізацію прибуткової накладної
      */
     public InboundReceipt(
             String title,
@@ -116,25 +117,7 @@ public class InboundReceipt {
     }
 
     /**
-     * Змінює статус прибуткової накладної на <code>DocumentStatus.DRAFT</code>
-     * @param issuer користувач, що проводить операцію зміни статусу.
-     */
-    public void markAsDraft(Account issuer) {
-        this.currentStatus = DocumentStatus.DRAFT;
-        setUserOnUpdate(issuer);
-    }
-
-    /**
-     * Змінює статус прибуткової накладної на <code>DocumentStatus.CANCELLED</code>
-     * @param issuer користувач, що проводить операцію зміни статусу.
-     */
-    public void markAsCancelled(Account issuer) {
-        this.currentStatus = DocumentStatus.CANCELLED;
-        setUserOnUpdate(issuer);
-    }
-
-    /**
-     * Оновлює загальні суми прибуткової накладної з та без урахування ПДВ
+     * Оновлює загальні суми прибуткової накладної з та без урахування ПДВ.
      * @param totalSumWithVat сума доставлення з урахуванням ПДВ
      * @param totalSumWithoutVat сума доставлення без урахування ПДВ
      * @param issuer користувач, що проводить операцію оновлення суми
@@ -145,6 +128,12 @@ public class InboundReceipt {
         this.setUserOnUpdate(issuer);
     }
 
+    /**
+     * Додає до загальної суми вартість товарної позиції з урахуванням та без урахування ПДВ.
+     * @param priceWithoutVat загальна сума товару без урахування ПДВ
+     * @param priceWithVat загальна сума товару з урахуванням ПДВ
+     * @param issuer користувач, що проводить операцію оновлення сум
+     */
     public void addToTotalSum(BigDecimal priceWithoutVat,
                               BigDecimal priceWithVat,
                               Account issuer) {
@@ -153,12 +142,25 @@ public class InboundReceipt {
         setUserOnUpdate(issuer);
     }
 
+    /**
+     * Видаляє з загальної суми вартість товарної позиції з урахуванням та без урахування ПДВ.
+     * @param priceWithoutVat загальна сума товару без урахування ПДВ
+     * @param priceWithVat загальна сума товару з урахуванням ПДВ
+     * @param issuer користувач, що проводить операцію оновлення сум
+     */
     public void removeFromTotalSum(BigDecimal priceWithoutVat, BigDecimal priceWithVat, Account issuer) {
         this.totalSumWithoutVat = this.totalSumWithoutVat.subtract(priceWithoutVat);
         this.totalSumWithVat = this.totalSumWithVat.subtract(priceWithVat);
         this.setUserOnUpdate(issuer);
     }
 
+    /**
+     * Змінює заголовок прибуткової накладної.
+     * @param title назва накладної
+     * @param counterparty контрагент
+     * @param deliveredAt дата та час доставлення
+     * @param issuer користувач, що проводить операцію зміни заголовка
+     */
     public void changeHeader(String title,
                              Counterparty counterparty,
                              OffsetDateTime deliveredAt,

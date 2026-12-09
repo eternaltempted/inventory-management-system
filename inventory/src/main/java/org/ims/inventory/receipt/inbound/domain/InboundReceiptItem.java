@@ -7,7 +7,6 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 import org.ims.inventory.common.domain.VatRate;
 import org.ims.inventory.stock.domain.ProductBatch;
-import org.ims.inventory.common.util.VatCalculator;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -80,9 +79,16 @@ public class InboundReceiptItem {
     /**
      * Реєстрація товару на підприємстві з розрахунком кількості, відхилення між кількістю фактично прийнятого товару
      * та кількістю доставленого товару, і загальною вартістю товару за одиницю, загальну суму з урахуванням ПДВ та без.
+     * @param receipt екземпляр прибуткової накладної
+     * @param batch екземпляр партії товару
+     * @param priceWithoutVat ціна без урахування ПДВ
+     * @param priceWithVat ціна з урахуванням ПДВ
+     * @param rate відсоток ПДВ
      * @param qtyAccepted кількість фактично прийнятого товару
      * @param qtyDelivered кількість доставленого товару
-     * @param unitPrice вартість товару за одиницю
+     * @param qtyDeviation відхилення
+     * @param reasonOfDeviation причина відхилення
+     * @param unitPrice ціна за одиницю товару
      */
     public InboundReceiptItem(
             InboundReceipt receipt,
@@ -106,35 +112,6 @@ public class InboundReceiptItem {
         this.qtyDeviation = qtyDeviation;
         this.reasonOfDeviation = reasonOfDeviation;
         this.unitPrice = unitPrice;
-    }
-
-    /**
-     * Оновлення фактичної кількості прийнятого товару на підприємство.
-     * Оновлення загальної вартості товару відбувається за формулою: <code>вартість за од. * кількість фактично прийнятого товару</code>.
-     * @param qtyAccepted фактична кількість товару, прийнята на підприємство
-     * @param unitPrice сума за одиницю товару
-     */
-    private void updateQtyAndPrice(BigDecimal qtyAccepted, BigDecimal unitPrice) {
-        this.qtyAccepted = qtyAccepted;
-        this.unitPrice = unitPrice;
-        this.priceWithoutVat = unitPrice.multiply(qtyAccepted);
-        this.priceWithVat = VatCalculator.calculate(priceWithoutVat, this.vatPercentage.getRate());
-    }
-
-    /**
-     * Оновлення ціни товару за одиницю.
-     * @param price ціна товару за одиницю
-     */
-    public void updateUnitPrice(BigDecimal price) {
-        updateQtyAndPrice(this.qtyAccepted, price);
-    }
-
-    /**
-     * Оновлення кількості товару.
-     * @param qtyAccepted фактична кількість прийнятого товару
-     */
-    private void updateQty(BigDecimal qtyAccepted) {
-        updateQtyAndPrice(qtyAccepted, this.unitPrice);
     }
 }
 

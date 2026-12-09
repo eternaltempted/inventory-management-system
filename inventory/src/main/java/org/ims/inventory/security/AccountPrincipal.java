@@ -26,6 +26,10 @@ public class AccountPrincipal implements UserDetails {
     private final Collection<? extends GrantedAuthority> authorities;
     private final boolean enabled;
 
+    /**
+     * Конструктор ініціалізації екземпляра користувача системи для Spring Security
+     * @param account акаунт користувача системи
+     */
     public AccountPrincipal(Account account) {
         this.accountId = account.getId();
         this.passwordHash = account.getPasswordHashed();

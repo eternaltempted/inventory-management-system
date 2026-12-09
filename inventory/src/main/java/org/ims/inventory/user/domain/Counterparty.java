@@ -19,12 +19,12 @@ public class Counterparty {
     @Column(name = "id", nullable = false, updatable = false)
     private Integer id;
 
-    @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ']+")
+    @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄҐґ']+")
     @Size(max = 60)
     @Column(name = "first_name", length = 60)
     private String firstName;
 
-    @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ']+")
+    @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄҐґ']+")
     @Size(max = 60)
     @Column(name = "surname", length = 60)
     private String surname;
@@ -121,32 +121,6 @@ public class Counterparty {
         this.firstName = firstName;
         this.surname = surname;
         this.companyName = companyName;
-    }
-
-    /**
-     * Метод для заповнення контактної інформації контрагента
-     * @param phoneNumber номер телефону контрагента
-     * @param emailAddress електронна пошта контрагента
-     */
-    private void setContactFields(String phoneNumber, String emailAddress) {
-       updatePhoneNumber(phoneNumber);
-       updateEmailAddress(emailAddress);
-    }
-
-    /**
-     * Метод для встановлення номера телефону контрагента.
-     * @param phoneNumber новий номер телефона контрагента
-     */
-    public void updatePhoneNumber(String phoneNumber) {
-        this.phoneNumber = phoneNumber;
-    }
-
-    /**
-     * Метод для встановлення електронної пошти контрагента.
-     * @param emailAddress нова електронна адреса контрагента
-     */
-    public void updateEmailAddress(String emailAddress) {
-        this.emailAddress = emailAddress;
     }
 
     /**

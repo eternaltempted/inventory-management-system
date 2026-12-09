@@ -12,29 +12,50 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Клас, що обробляє вхідні запити, які стосуються товарних позицій, категорій та одиниць виміру
+ */
 @RestController
-@RequestMapping("/api/inventory")
+@RequestMapping("/api")
 @RequiredArgsConstructor
 @PreAuthorize("hasAnyAuthority('ROLE_ADMINISTRATOR', 'ROLE_MANAGER')")
 public class ProductCatalogController {
 
     private final ProductCatalogService productCatalogService;
 
+    /**
+     * Запит на створення товару
+     * @param dto DTO екземпляр класу <code>ProductResponse.class</code>
+     * @param principal користувач, що надсилає запит для додавання інформації в поля аудиту <code>createdAt</code> / <code>createdBy</code>.
+     * @return відповідь на надісланий HTTP-запит клієнтом залежно від результату виконання методу сервісного шару (layer).
+     * @see ProductResponse
+     */
     @PostMapping("/products")
     @ResponseStatus(HttpStatus.CREATED)
     public ProductResponse createProduct(
             @Valid @RequestBody ProductRequest dto,
             @AuthenticationPrincipal AccountPrincipal principal
             ) {
-        return productCatalogService.createProduct(dto, principal.getAccountId());
+        return productCatalogService.createProduct(dto, principal);
     }
 
+    /**
+     * Запит на відображення списку товарів підприємства
+     * @return відповідь на надісланий HTTP-запит клієнтом залежно від результату виконання методу сервісного шару (layer).
+     * @see ProductResponse
+     */
     @GetMapping("/products")
     @ResponseStatus(HttpStatus.OK)
     public List<ProductResponse> getAllProducts() {
         return productCatalogService.getAllProducts();
     }
 
+    /**
+     * Запит на отримання товару за його унікальним ідентифікатором
+     * @param id ідентифікатор товару
+     * @return відповідь на надісланий HTTP-запит клієнтом залежно від результату виконання методу сервісного шару (layer).
+     * @see ProductResponse
+     */
     @GetMapping("/products/{id}")
     @ResponseStatus(HttpStatus.OK)
     public ProductResponse getProduct(
@@ -43,6 +64,13 @@ public class ProductCatalogController {
         return productCatalogService.getProductById(id);
     }
 
+    /**
+     * Запит на оновлення інформації про товар за його унікальним ідентифікатором
+     * @param id ідентифікатор товару
+     * @param dto DTO екземпляр класу <code>ProductResponse.class</code> з оновленою інформацією
+     * @return відповідь на надісланий HTTP-запит клієнтом залежно від результату виконання методу сервісного шару (layer).
+     * @see ProductResponse
+     */
     @PatchMapping("/products/{id}")
     @ResponseStatus(HttpStatus.OK)
     public ProductResponse updateProduct(
@@ -53,6 +81,11 @@ public class ProductCatalogController {
         return productCatalogService.updateProduct(id, dto, principal.getAccountId());
     }
 
+    /**
+     * Запит на видалення товару за його унікальним ідентифікатором
+     * @param id ідентифікатор товару
+     * @see ProductResponse
+     */
     @DeleteMapping("/products/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteProduct(
@@ -60,6 +93,13 @@ public class ProductCatalogController {
         productCatalogService.deleteProduct(id);
     }
 
+    /**
+     * Запит на створення категорії товару
+     * @param dto DTO екземпляр класу <code>CategoryResponse.class</code>
+     * @param principal користувач, що надсилає запит для додавання інформації в поля аудиту <code>createdAt</code> / <code>createdBy</code>.
+     * @return відповідь на надісланий HTTP-запит клієнтом залежно від результату виконання методу сервісного шару (layer).
+     * @see CategoryResponse
+     */
     @PostMapping("/categories")
     @ResponseStatus(HttpStatus.CREATED)
     public CategoryResponse createCategory(
@@ -67,10 +107,17 @@ public class ProductCatalogController {
             @AuthenticationPrincipal AccountPrincipal principal
             ) {
         return productCatalogService.createCategory(
-                dto.title(), principal.getAccountId()
+                dto.title(), principal
         );
     }
 
+    /**
+     * Запит на оновлення інформації про категорію товару за його унікальним ідентифікатором
+     * @param id унікальний ідентифікатор категорії
+     * @param dto DTO екземпляр класу <code>CategoryResponse.class</code>
+     * @return відповідь на надісланий HTTP-запит клієнтом залежно від результату виконання методу сервісного шару (layer).
+     * @see CategoryResponse
+     */
     @PatchMapping("/categories/{id}")
     @ResponseStatus(HttpStatus.OK)
     public CategoryResponse updateCategory(
@@ -80,12 +127,23 @@ public class ProductCatalogController {
         return productCatalogService.updateCategory(id, dto);
     }
 
+    /**
+     * Запит на отримання списку категорій товарів
+     * @return відповідь на надісланий HTTP-запит клієнтом залежно від результату виконання методу сервісного шару (layer).
+     * @see CategoryResponse
+     */
     @GetMapping("/categories")
     @ResponseStatus(HttpStatus.OK)
     public List<CategoryResponse> getAllCategories() {
-        return productCatalogService.getAlLCategories();
+        return productCatalogService.getAllCategories();
     }
 
+    /**
+     * Запит на отримання категорії товару за його унікальним ідентифікатором
+     * @param id унікальний ідентифікатор категорії товару
+     * @return відповідь на надісланий HTTP-запит клієнтом залежно від результату виконання методу сервісного шару (layer).
+     * @see CategoryResponse
+     */
     @GetMapping("/categories/{id}")
     @ResponseStatus(HttpStatus.OK)
     public CategoryResponse getCategoryById(
@@ -94,6 +152,11 @@ public class ProductCatalogController {
         return productCatalogService.getCategoryById(id);
     }
 
+    /**
+     * Запит на видалення категорії товару за його унікальним ідентифікатором
+     * @param id унікальний ідентифікатор категорії товару
+     * @see CategoryResponse
+     */
     @DeleteMapping("/categories/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCategory(
@@ -105,10 +168,7 @@ public class ProductCatalogController {
     /**
      * Запит на створення одиниці виміру
      * @param dto DTO екземпляр класу <code>UnitMeasure.class</code>
-     * @return відповідь на надісланий HTTP-запит клієнтом залежно від результату сервісного класу.
-     * <ul>
-     *     <li><code>HttpStatus.OK (200)</code>, якщо результат є успішним та одиницю виміру було створено</li>
-     * </ul>
+     * @return відповідь на надісланий HTTP-запит клієнтом залежно від результату сервісного шару (layer).
      * @see UnitMeasureResponse
      */
     @PostMapping("/measures")
@@ -119,6 +179,13 @@ public class ProductCatalogController {
         return productCatalogService.createUnitMeasure(dto);
     }
 
+    /**
+     * Запит на оновлення інформації про одиницю виміру за її унікальним ідентифікатором
+     * @param id унікальний ідентифікатор одиниці виміру
+     * @param dto DTO екземпляр класу <code>UnitMeasure.class</code>
+     * @return відповідь на надісланий HTTP-запит клієнтом залежно від результату сервісного шару (layer).
+     * @see UnitMeasureResponse
+     */
     @PatchMapping("/measures/{id}")
     @ResponseStatus(HttpStatus.OK)
     public UnitMeasureResponse updateUnitMeasure(
@@ -126,6 +193,12 @@ public class ProductCatalogController {
             @Valid @RequestBody UnitMeasureRequest dto
     ) { return productCatalogService.updateUnitMeasure(id, dto); }
 
+    /**
+     * Запит на отримання інформації про одиницю виміру за її унікальним ідентифікатором
+     * @param id унікальний ідентифікатор одиниці виміру
+     * @return відповідь на надісланий HTTP-запит клієнтом залежно від результату сервісного шару (layer).
+     * @see UnitMeasureResponse
+     */
     @GetMapping("/measures/{id}")
     @ResponseStatus(HttpStatus.OK)
     public UnitMeasureResponse getUnitMeasureById(
@@ -134,12 +207,22 @@ public class ProductCatalogController {
         return productCatalogService.getUnitMeasureById(id);
     }
 
+    /**
+     * Запит на отримання списку одиниць виміру
+     * @return відповідь на надісланий HTTP-запит клієнтом залежно від результату сервісного шару (layer).
+     * @see UnitMeasureResponse
+     */
     @GetMapping("/measures")
     @ResponseStatus(HttpStatus.OK)
     public List<UnitMeasureResponse> getAllUnitMeasures() {
         return productCatalogService.getAllUnitMeasures();
     }
 
+    /**
+     * Запит на видалення інформації про одиницю виміру за її унікальним ідентифікатором
+     * @param id унікальний ідентифікатор одиниці виміру
+     * @see UnitMeasureResponse
+     */
     @DeleteMapping("/measures/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteUnitMeasure(

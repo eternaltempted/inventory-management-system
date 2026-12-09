@@ -3,14 +3,16 @@ package org.ims.inventory.catalog.dto;
 import jakarta.validation.constraints.*;
 import org.ims.inventory.catalog.domain.UnitMeasure;
 import org.ims.inventory.catalog.domain.Product;
-import org.ims.inventory.stock.domain.ProductBatch;
 import org.ims.inventory.catalog.domain.ProductCategory;
 import org.ims.inventory.user.domain.Account;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
+/**
+ * Централізований доступ до класів, відповідальних за передачу даних про продукцію підприємства, категорій та одиниць виміру
+ * між клієнтом та сервером та поверненням відповідей з використанням необхідних полів екземплярів.
+ */
 public class ProductCatalogDTO {
 
     /**
@@ -30,22 +32,43 @@ public class ProductCatalogDTO {
      * @see Product
      */
     public record ProductRequest(
-            @NotBlank @Pattern(regexp = "[A-Za-z0-9-]+") @Size(max = 50) String sku,
-            @NotBlank @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄєҐґ0-9,'`. -]+") @Size(max = 100) String name,
-            @Size(max = 254) String description,
-            @NotNull Short unitMeasureId,
-            @NotNull Short categoryId,
-            @NotNull @PositiveOrZero BigDecimal unitPrice,
+            @NotBlank
+            @Pattern(regexp = "[A-Za-z0-9-]+", message = "SKU може містити лише англійські літери, цифри (0-9) та тире.")
+            @Size(max = 50, message = "SKU не може перевищувати 60 символів.")
+            String sku,
+
+            @NotBlank
+            @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄєҐґ0-9,'`. -]+",
+                    message = "Назва товару може містити лише англійські та українські літери, цифри (0-9) та символи (апостроф, крапка та тире).")
+            @Size(max = 100, message = "Назва товару не може перевищувати 100 символів.")
+            String name,
+
+            @Size(max = 254, message = "Опис товару не може перевищувати 254 символів.")
+            String description,
+
+            @NotNull(message = "Одиниця виміру не може містити неіснуюче значення.")
+            Short unitMeasureId,
+
+            @NotNull(message = "Категорія товару не може містити неіснуюче значення.")
+            Short categoryId,
+
+            @NotNull(message = "Ціна за одиницю не може містити неіснуюче значення.")
+            @PositiveOrZero(message = "Ціна за одиницю не може бути нижчою за нуль.")
+            BigDecimal unitPrice,
+
             Character abcClassification,
             boolean isFragile,
             boolean containsToxicSubstance,
             boolean isTemperatureSensitive,
-            boolean requiresExpiryControl) {}
+            boolean requiresExpiryControl
+    ) {}
 
     /**
-     * ProductResponse використовується для повернення клієнтові необхідної інформації про товар як відповідь (HTTP Response) на відправлений ним запит до серверної частини застосунку (HTTP Request),
+     * ProductResponse використовується для повернення клієнтові необхідної інформації про товар як відповідь
+     * (HTTP Response) на відправлений ним запит до серверної частини застосунку (HTTP Request),
      * обмежуючи доступ до полів, що змінюються бізнес-правилами.
-     * @param sku унікальний ідентифікатор товару
+     * @param id унікальний ідентифікатор товару
+     * @param sku унікальний ідентифікатор товару (текстове значення)
      * @param name назва товару
      * @param description опис товару (не є обов'язковим полем, може бути <code>NULL</code>)
      * @param unitMeasureName назва одиниці виміру
@@ -53,9 +76,13 @@ public class ProductCatalogDTO {
      * @param unitPrice ціна за одиницю товару
      * @param abcClassification класифікація ABC для визначення попиту товару та вплив на прибуток компанії (не є обов'язковим полем, може бути <code>NULL</code>)
      * @param isFragile чи легко пошкодити місткість або матеріал продукту
-     * @param isTemperatureSensitive чутливість продукту до температур (рекомендації зберігання в діапазоні).
-     * @param containsToxicSubstance наявність токсичних або небезпечних компонентів, що негативно впливають на середовище.
+     * @param isTemperatureSensitive чутливість продукту до температур (рекомендації зберігання в діапазоні)
+     * @param containsToxicSubstance наявність токсичних або небезпечних компонентів, що негативно впливають на середовище
      * @param requiresExpiryControl потреба в відстеженні терміну придатності
+     * @param createdAt дата та час створення товару
+     * @param createdByEmail електронна пошта користувача, хто здійснив операцію створення товару в системі
+     * @param updatedAt дата та час оновлення товару
+     * @param updatedByEmail електронна пошта користувача, хто здійснив операцію редагування товару в системі
      * @see Product
      */
     public record ProductResponse(
@@ -77,6 +104,13 @@ public class ProductCatalogDTO {
             String updatedByEmail
     ) {
 
+        /**
+         * Фабричний метод, що дозволяє перетворювати екземпляр товару
+         * як відповідь на HTTP-запити для отримання відомостей про товар.
+         * Метод забезпечує інкапсуляцію стану об'єкта, обмежуючи доступ до нього.
+         * @param p екземпляр товару
+         * @return сформована відповідь від сервера на HTTP-запит
+         */
         public static ProductResponse toResponse(Product p) {
             Account createdBy = p.getCreatedBy();
             Account updatedBy = p.getUpdatedBy();
@@ -108,17 +142,20 @@ public class ProductCatalogDTO {
      * @param title назва категорії товару
      */
     public record CategoryRequest(
-            @NotBlank @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ ']+") @Size(max=60) String title
+            @NotBlank(message = "Назва категорії товару обов'язкова.")
+            @Pattern(regexp = "[А-Яа-яІіЇїЄєҐґ ']+", message = "Назва може містити лише українські літери, пробіли та апостроф.")
+            @Size(max=60, message = "Назва не може перевищувати 60 символів.")
+            String title
     ) {}
 
     /**
      * CategoryResponse використовується для отримання екземпляра категорії товару
      * та перетворення сутності <code>ProductCategory</code> на екземпляр класу,
      * що забезпечує інкапсуляцію стану та несанкційований доступ до стану екземпляра.
-     * @param id
-     * @param title
-     * @param createdAt
-     * @param createdByEmail
+     * @param id унікальний ідентифікатор категорії
+     * @param title назва категорії
+     * @param createdAt час та дата створення категорії для аудиту
+     * @param createdByEmail електронна пошта користувача, що здійснив операцію створення категорії
      */
     public record CategoryResponse(
             Integer id,
@@ -145,55 +182,49 @@ public class ProductCatalogDTO {
         }
     }
 
+    /**
+     * UnitMeasureRequest використовується для створення одиниці виміру,
+     * обмежуючи доступ до полів екземпляра класу одиниці виміру для заборони коригування налаштуваннями аудиту.
+     * @param measureName назва одиниці виміру
+     * @param measureSymbol символ одиниці виміру
+     */
     public record UnitMeasureRequest(
-            @NotBlank @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ]+") @Size(max=10) String measureName,
-            @NotBlank @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ.]+") @Size(max=10) String measureSymbol
+            @NotBlank(message = "Назва одиниці виміру обов'язкова.")
+            @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ]+", message = "Назва може містити лише українські літери.")
+            @Size(max=10, message = "Назва одиниці виміру не повинна перевищувати 10 символів.")
+            String measureName,
+
+            @NotBlank(message = "Назва символу одиниці виміру обов'язкова.")
+            @Pattern(regexp = "[А-Яа-яІіЇїЄҐґ.]+", message = "Назва може містити лише українські літери та крапку.")
+            @Size(max=10, message = "Назва символу одиниці виміру не повинна перевищувати 10 символів.")
+            String measureSymbol
     ) {}
 
+    /**
+     * UnitMeasureResponse використовується для повернення відповіді клієнтові
+     * під час відправлення HTTP-запитів через доступні API ендпоїнти, відображаючи інформацію про одиницю виміру.
+     * @param id унікальний ідентифікатор одиниці виміру
+     * @param measureName назва одиниці виміру
+     * @param measureSymbol символ одиниці виміру
+     */
     public record UnitMeasureResponse(
             Short id,
             String measureName,
             String measureSymbol
     ) {
 
+        /**
+         * Фабричний метод, що дозволяє перетворювати одиницю виміру товару
+         * як відповідь на HTTP-запити для отримання відомостей про одиницю виміру.
+         * Метод забезпечує інкапсуляцію стану об'єкта, обмежуючи доступ до нього.
+         * @param m екземпляр одиниці виміру товару
+         * @return сформована відповідь від сервера на HTTP-запит
+         */
         public static UnitMeasureResponse toResponse(UnitMeasure m) {
             return new UnitMeasureResponse(
                     m.getId(),
                     m.getMeasureName(),
                     m.getMeasureSymbol()
-            );
-        }
-
-    }
-
-    public record BatchRequest(
-            @NotNull Long productId,
-            @NotBlank @Size(max=50) String batchNumber,
-            @FutureOrPresent LocalDate expiryDate
-            ){}
-
-    public record BatchResponse(
-            Long id,
-            Long productId,
-            String productSku,
-            String productName,
-            String batchNumber,
-            LocalDate expiryDate,
-            OffsetDateTime createdAt,
-            String createdByEmail
-    ){
-
-        public static BatchResponse toResponse(ProductBatch b) {
-            Account user = b.getCreatedBy();
-            return new BatchResponse(
-                    b.getId(),
-                    b.getProduct().getId(),
-                    b.getProduct().getSku(),
-                    b.getProduct().getName(),
-                    b.getBatchNumber(),
-                    b.getExpiryDate(),
-                    b.getCreatedAt(),
-                    user.getActor().getEmailAddress()
             );
         }
 

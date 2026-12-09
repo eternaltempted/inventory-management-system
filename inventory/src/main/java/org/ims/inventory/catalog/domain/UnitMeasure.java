@@ -9,7 +9,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
- * Клас для створення екземпляра одиниці вимірювання в системі
+ * Клас для створення екземпляра одиниці вимірювання в системі.
  */
 @Entity
 @Table(name = "unit_measure")
@@ -34,7 +34,7 @@ public class UnitMeasure {
     private String measureSymbol;
 
     /**
-     * Конструктор ініціалізації екземпляра одиниці виміру для товару підприємства
+     * Конструктор ініціалізації екземпляра одиниці виміру для товару підприємства.
      * @param measureName назва одиниці виміру (наприклад, кілограм)
      * @param measureSymbol символ одиниці виміру (наприклад, кг)
      */
@@ -43,6 +43,11 @@ public class UnitMeasure {
         this.measureSymbol = measureSymbol;
     }
 
+    /**
+     * Оновлення інформації наявної одиниці виміру.
+     * @param measureName назва одиниці виміру (наприклад, кілограм)
+     * @param measureSymbol символ одиниці виміру (наприклад, кг)
+     */
     public void updateUnitMeasure(String measureName, String measureSymbol) {
         this.measureName = measureName;
         this.measureSymbol = measureSymbol;

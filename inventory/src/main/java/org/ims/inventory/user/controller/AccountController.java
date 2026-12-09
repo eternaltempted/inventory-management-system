@@ -13,6 +13,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Клас, що обробляє вхідні запити, які стосуються
+ * користувачів системи та виконання операцій над їхніми записами.
+ */
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
@@ -21,6 +25,12 @@ public class AccountController {
 
     private final AccountService accountService;
 
+    /**
+     * Запит на реєстрацію користувача в системі IMS
+     * @param request екземпляр користувача
+     * @param issuer користувач, що виконує операцію реєстрації
+     * @return екземпляр користувача з даними, що зберігаються в базі даних
+     */
     @PostMapping(
             value = "/users",
             consumes = MediaType.APPLICATION_JSON_VALUE
@@ -33,6 +43,11 @@ public class AccountController {
         return accountService.register(request, issuer);
     }
 
+    /**
+     * Запит на деактивацію акаунта користувача в системі IMS
+     * @param id унікальний ідентифікатор акаунта користувача
+     * @return екземпляр користувача з даними, що зберігаються в базі даних
+     */
     @PatchMapping("/users/{id}/deactivate")
     @ResponseStatus(HttpStatus.OK)
     public UserDTO.ActorResponse deactivate(
@@ -41,6 +56,11 @@ public class AccountController {
         return accountService.deactivate(id);
     }
 
+    /**
+     * Запит на активацію акаунта користувача в системі IMS
+     * @param id унікальний ідентифікатор акаунта користувача
+     * @return екземпляр користувача з даними, що зберігаються в базі даних
+     */
     @PatchMapping("/users/{id}/activate")
     @ResponseStatus(HttpStatus.OK)
     public UserDTO.ActorResponse activate(
@@ -49,6 +69,11 @@ public class AccountController {
         return accountService.activate(id);
     }
 
+    /**
+     * Запит на отримання акаунта користувача в системі IMS
+     * @param id унікальний ідентифікатор акаунта користувача
+     * @return екземпляр користувача з даними, що зберігаються в базі даних
+     */
     @GetMapping("/users/{id}")
     @ResponseStatus(HttpStatus.OK)
     public UserDTO.ActorResponse getUserById(
@@ -57,12 +82,22 @@ public class AccountController {
         return accountService.getUserById(id);
     }
 
+    /**
+     * Запит на отримання акаунтів користувачів в системі IMS
+     * @return список користувачів з даними, що зберігаються в базі даних
+     */
     @GetMapping("/users")
     @ResponseStatus(HttpStatus.OK)
     public List<UserDTO.ActorResponse> getUsers() {
         return accountService.getUsers();
     }
 
+    /**
+     * Запит на оновлення інформації акаунта користувача в системі IMS
+     * @param id унікальний ідентифікатор акаунта користувача
+     * @param dto оновлений екземпляр користувача
+     * @return оновлений екземпляр користувача з даними, що зберігаються в базі даних
+     */
     @PatchMapping("/users/{id}")
     @ResponseStatus(HttpStatus.OK)
     public UserDTO.ActorResponse updateUser(

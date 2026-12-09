@@ -31,6 +31,11 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 
+/**
+ * Клас-сервіс для керування прибутковими накладними підприємства.
+ * Використовується REST-контролером <code>InboundReceiptController</code> для доступу до бази даних
+ * для отримання інформації з попередньою реалізацією бізнес-логіки у сервісному шарі застосунку.
+ */
 @Service
 @Validated
 @RequiredArgsConstructor
@@ -42,6 +47,12 @@ public class InboundReceiptService {
     private final InboundReceiptItemRepository receiptItems;
     private final InventoryRepository inventory;
 
+    /**
+     * Створення чернетки прибуткової накладної.
+     * @param dto екземпляр прибуткової накладної
+     * @param principal користувач, що здійснює операцію створення чернетки
+     * @return екземпляр створеної чернетки прибуткової накладної з даними, що збережені у базі даних
+     */
     @Transactional
     public InboundReceiptResponse createReceipt(
             InboundReceiptRequest dto,
@@ -52,6 +63,7 @@ public class InboundReceiptService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Контрагента не знайдено."
                 ));
+
         String title = FieldNormalizer.toSentenceCase(dto.title());
 
         if (receipts.existsByTitle(title)) {
@@ -70,6 +82,13 @@ public class InboundReceiptService {
         return InboundReceiptResponse.toResponse(receipts.save(receipt));
     }
 
+    /**
+     * Оновлення заголовка чернетки прибуткової накладної.
+     * @param id унікальний ідентифікатор накладної
+     * @param dto екземпляр прибуткової накладної
+     * @param principal користувач, що здійснює операцію оновлення чернетки
+     * @return екземпляр оновленої чернетки прибуткової накладної з даними, що збережені у базі даних
+     */
     @Transactional
     public InboundReceiptResponse updateHeader(
             Long id,
@@ -110,6 +129,11 @@ public class InboundReceiptService {
         return InboundReceiptResponse.toResponse(receipt);
     }
 
+    /**
+     * Отримання прибуткової накладної.
+     * @param id унікальний ідентифікатор накладної
+     * @return екземпляр прибуткової накладної з даними, що збережені у базі даних
+     */
     @Transactional(readOnly = true)
     public InboundReceiptResponse getReceipt(Long id) {
         return receipts.findById(id)
@@ -119,6 +143,10 @@ public class InboundReceiptService {
                 ));
     }
 
+    /**
+     * Видалення прибуткової накладної.
+     * @param id унікальний ідентифікатор накладної
+     */
     @Transactional
     public void deleteDraft(Long id) {
         InboundReceipt receipt = receipts.findById(id)
@@ -134,6 +162,12 @@ public class InboundReceiptService {
         receipts.delete(receipt);
     }
 
+    /**
+     * Проведення прибуткової накладної.
+     * @param id унікальний ідентифікатор накладної
+     * @param principal користувач, що здійснює операцію проведення прибуткової накладної
+     * @return екземпляр прибуткової накладної з даними, що збережені у базі даних
+     */
     @Transactional
     public InboundReceiptResponse post(
             Long id,

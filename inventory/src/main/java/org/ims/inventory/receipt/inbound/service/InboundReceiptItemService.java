@@ -26,6 +26,11 @@ import org.springframework.validation.annotation.Validated;
 import java.math.BigDecimal;
 import java.util.List;
 
+/**
+ * Клас-сервіс для керування товарними позиціями прибуткових накладних підприємства.
+ * Використовується REST-контролером <code>InboundReceiptItemController</code> для доступу до бази даних
+ * для отримання інформації з попередньою реалізацією бізнес-логіки у сервісному шарі застосунку.
+ */
 @Service
 @Validated
 @RequiredArgsConstructor
@@ -38,6 +43,13 @@ public class InboundReceiptItemService {
     private final VatRateRepository rates;
     private final InboundReceiptItemRepository receiptItems;
 
+    /**
+     * Додавання товарної позиції до прибуткової накладної.
+     * @param receiptId унікальний ідентифікатор прибуткової накладної
+     * @param dto екземпляр товарної позиції
+     * @param principal користувач, що здійснює операцію створення прибуткової накладної
+     * @return екземпляр товарної позиції з даними, що зберігаються в базі даних
+     */
     @Transactional
     public InboundReceiptDTO.InboundReceiptItemResponse addItem(
             Long receiptId,
@@ -92,7 +104,7 @@ public class InboundReceiptItemService {
             );
         }
 
-        BigDecimal price = dto.unitPrice();
+        BigDecimal price = product.getUnitPrice();
         BigDecimal priceWithoutVat = price.multiply(dto.qtyAccepted());
         BigDecimal priceWithVat = VatCalculator.calculate(priceWithoutVat, rate);
 
@@ -106,13 +118,18 @@ public class InboundReceiptItemService {
                 dto.qtyDelivered(),
                 deviation,
                 reason,
-                dto.unitPrice()
+                price
         );
 
         receipt.addToTotalSum(priceWithoutVat, priceWithVat, issuer);
         return InboundReceiptDTO.InboundReceiptItemResponse.toResponse(receiptItems.save(item), rate);
     }
 
+    /**
+     * Отримання товарної позиції прибуткової накладної.
+     * @param id унікальний ідентифікатор товарної позиції
+     * @return екземпляр товарної позиції з даними, що зберігаються в базі даних
+     */
     @Transactional(readOnly = true)
     public InboundReceiptDTO.InboundReceiptItemResponse getItem(InboundReceiptItem.InboundReceiptItemId id) {
         return receiptItems.findById(id)
@@ -122,6 +139,11 @@ public class InboundReceiptItemService {
                 ));
     }
 
+    /**
+     * Отримання товарних позицій прибуткової накладної.
+     * @param receiptId унікальний ідентифікатор накладної
+     * @return список товарних позицій з даними, що зберігаються в базі даних
+     */
     @Transactional(readOnly = true)
     public List<InboundReceiptDTO.InboundReceiptItemResponse> getItems(
             Long receiptId
@@ -133,6 +155,12 @@ public class InboundReceiptItemService {
                 .toList();
     }
 
+    /**
+     * Видалення товарної позиції прибуткової накладної
+     * @param receiptId унікальний ідентифікатор накладної
+     * @param batchId унікальний ідентифікатор партії товарної позиції
+     * @param principal користувач, що здійснює операцію створення прибуткової накладної
+     */
     @Transactional
     public void removeItem(
             Long receiptId, Long batchId,

@@ -11,6 +11,10 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Клас, що обробляє вхідні запити, які стосуються
+ * проведення операцій над прибутковими накладними.
+ */
 @RestController
 @RequestMapping("/api")
 @PreAuthorize("hasAnyAuthority('ROLE_ADMINISTRATOR', 'ROLE_MANAGER')")
@@ -19,6 +23,13 @@ public class InboundReceiptController {
 
     private final InboundReceiptService receiptService;
 
+    /**
+     * Запит на створення прибуткової накладної зі статусом
+     * <code>DRAFT</code>.
+     * @param dto екземпляр накладної
+     * @param principal користувач, що надсилає запит на створення
+     * @return екземпляр накладної з даними, що зберігаються у базі даних
+     */
     @PostMapping("/inbound-receipts")
     @ResponseStatus(HttpStatus.CREATED)
     public InboundReceiptResponse createReceipt(
@@ -28,6 +39,13 @@ public class InboundReceiptController {
         return receiptService.createReceipt(dto, principal);
     }
 
+    /**
+     * Запит на оновлення заголовка прибуткової накладної.
+     * @param id унікальний ідентифікатор накладної
+     * @param dto оновлений екземпляр накладної
+     * @param principal користувач, що оновлює заголовок накладної
+     * @return екземпляр накладної з даними, що зберігаються у базі даних
+     */
     @PatchMapping("/inbound-receipts/{id}")
     @ResponseStatus(HttpStatus.OK)
     public InboundReceiptResponse updateHeader(
@@ -38,6 +56,11 @@ public class InboundReceiptController {
         return receiptService.updateHeader(id, dto, principal);
     }
 
+    /**
+     * Отримання прибуткової накладної за унікальним ідентифікатором
+     * @param id унікальний ідентифікатор накладної
+     * @return екземпляр накладної з даними, що зберігаються у базі даних
+     */
     @GetMapping("/inbound-receipts/{id}")
     @ResponseStatus(HttpStatus.OK)
     public InboundReceiptResponse getReceipt(
@@ -46,6 +69,10 @@ public class InboundReceiptController {
         return receiptService.getReceipt(id);
     }
 
+    /**
+     * Видалення чернетки прибуткової накладної за унікальним ідентифікатором
+     * @param id унікальний ідентифікатор накладної
+     */
     @DeleteMapping("/inbound-receipts/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteDraft(
@@ -54,7 +81,13 @@ public class InboundReceiptController {
         receiptService.deleteDraft(id);
     }
 
-    @PostMapping("/{id}/post")
+    /**
+     * Проведення прибуткової накладної за унікальним ідентифікатором
+     * @param id унікальний ідентифікатор накладної
+     * @param principal користувач, що здійснює операцію проведення
+     * @return екземпляр накладної з даними та оновленим статусом, що зберігаються у базі даних
+     */
+    @PostMapping("/inbound-receipts/{id}/post")
     @ResponseStatus(HttpStatus.CREATED)
     public InboundReceiptDTO.InboundReceiptResponse post(
             @PathVariable Long id,

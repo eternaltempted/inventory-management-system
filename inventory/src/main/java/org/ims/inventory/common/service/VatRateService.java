@@ -6,7 +6,7 @@ import org.ims.inventory.common.exception.BusinessRuleViolationException;
 import org.ims.inventory.common.exception.ResourceNotFoundException;
 import org.ims.inventory.common.repository.VatRateRepository;
 import org.ims.inventory.receipt.inbound.repository.InboundReceiptItemRepository;
-import org.ims.inventory.receipt.outbound.repository.OutboundDeliveryItemRepository;
+import org.ims.inventory.receipt.outbound.repository.OutboundReceiptItemRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.EnableCaching;
@@ -37,10 +37,11 @@ public class VatRateService {
 
     private final VatRateRepository rateRepository;
     private final InboundReceiptItemRepository inboundItems;
-//    private final OutboundDeliveryItemRepository outboundItems;
+    private final OutboundReceiptItemRepository outboundItems;
 
     /**
-     * Створює запис про відсоток ПДВ у базі даних застосунку. <p>
+     * Створює запис про відсоток ПДВ у базі даних застосунку.
+     * <p>
      * У разі наявності схожого запису у таблиці, метод ігнорує збереження запису та викидає помилку-виняток про наявний дублікат в базі даних.
      * <p>
      * При створенні нового запису, попередньо створений контейнер кешу очищається з використанням анотації <code>@CacheEvict</code>,
@@ -54,7 +55,7 @@ public class VatRateService {
             BigDecimal rate
     ) {
 
-        if (rate.signum() < 0 || rate.compareTo(BigDecimal.valueOf(100)) < 0) {
+        if (rate.signum() < 0 || rate.compareTo(BigDecimal.valueOf(100)) > 0) {
             throw new BusinessRuleViolationException(
                     "Значення відсотку ПДВ має бути у діапазоні від 0 до 100."
             );
@@ -97,6 +98,7 @@ public class VatRateService {
      * @param rate відсоток ПДВ
      */
     @Transactional
+    @CacheEvict(value = "rates", allEntries = true)
     public void delete(
             BigDecimal rate
     ) {
@@ -106,13 +108,13 @@ public class VatRateService {
                 ));
 
         // todo: add outbound items!!!!
-        if (inboundItems.existsByVatPercentage_Rate(rate)) {
+        if (inboundItems.existsByVatPercentage_Rate(rate) || outboundItems.existsByVatPercentage_Rate(rate)) {
             throw new BusinessRuleViolationException(
                     "Відсоток ПДВ не може бути видалено, оскільки він використовується іншими документами."
             );
         }
 
-        rateRepository.deleteById(rate);
+        rateRepository.delete(r);
     }
 
 

@@ -20,6 +20,12 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
+    /**
+     * Здійснення операції входу користувача в акаунт системи IMS з генеруванням токена,
+     * перевіркою правильності креденціалів.
+     * @param request запит на вхід користувача (пошта та пароль)
+     * @return згенерований JWT токен
+     */
     public TokenResponse login(LoginRequest request) {
         Account account = accounts.findAccountByEmailAddress(request.email())
                 .filter(Account::isActive)

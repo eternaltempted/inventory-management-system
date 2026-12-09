@@ -30,11 +30,9 @@ public class SecurityConfig {
      * @param http HTTP-об'єкт конфігурації безпеки запитів
      * @param jwtFilter клас фільтра, який гарантує одне виконання на кожне відправлення запиту
      * @return ланцюжок фільтрів безпеки
-     * @throws Exception якщо конфігурацію не вдалося побудувати
      */
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtFilter jwtFilter)
-            throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtFilter jwtFilter) {
 
         return http
                 .csrf(AbstractHttpConfigurer::disable)

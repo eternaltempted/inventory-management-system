@@ -1,19 +1,24 @@
 package org.ims.inventory.catalog.service;
 
 import lombok.RequiredArgsConstructor;
+import org.ims.inventory.catalog.repository.UnitMeasureRepository;
+import org.ims.inventory.catalog.controller.ProductCatalogController;
 import org.ims.inventory.common.exception.*;
 import org.ims.inventory.catalog.domain.UnitMeasure;
 import org.ims.inventory.common.util.FieldNormalizer;
 import org.ims.inventory.common.util.Validator;
 import org.ims.inventory.catalog.domain.Product;
 import org.ims.inventory.catalog.domain.ProductCategory;
+import org.ims.inventory.security.AccountPrincipal;
 import org.ims.inventory.stock.repository.ProductBatchRepository;
 import org.ims.inventory.user.domain.Account;
 import org.ims.inventory.catalog.dto.ProductCatalogDTO.*;
 import org.ims.inventory.catalog.repository.ProductCategoryRepository;
 import org.ims.inventory.catalog.repository.ProductRepository;
-import org.ims.inventory.common.repository.UnitMeasureRepository;
 import org.ims.inventory.user.repository.AccountRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -21,9 +26,27 @@ import org.springframework.validation.annotation.Validated;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Клас-сервіс для керування товарними позиціями, категоріями та одиницями виміру підприємства.
+ * Використовується REST-контролером <code>ProductCatalogController</code> для доступу до бази даних для отримання інформації
+ * з попередньою реалізацією бізнес-логіки у сервісному шарі застосунку.
+ * <p>
+ * Сервіс використовує <code>@Cacheable</code> та <code>@EnableCaching</code> для реалізації кешу та зменшення кількості запитів безпосередньо до БД,
+ * проте при додаванні нового запису до таблиці бази даних,
+ * кеш очищається і записується при наступному запиті на отримання записів через відповідні методи після збереження запису.
+ * @see Product Сутність товару
+ * @see ProductCategory Сутність категорії товару
+ * @see UnitMeasure Сутність одиниці виміру
+ * @see ProductCatalogController REST-контролер, що використовує поточний шар сервісу
+ * @see ProductRepository інтерфейс взаємодії сутностей товарів з базою даних
+ * @see UnitMeasureRepository інтерфейс взаємодії сутностей одиницю виміру з базою даних
+ * @see ProductCategoryRepository інтерфейс взаємодії сутностей категорій товарів з базою даних
+
+ */
 @Service
 @RequiredArgsConstructor
 @Validated
+@EnableCaching
 public class ProductCatalogService {
 
     private final ProductRepository products;
@@ -33,17 +56,18 @@ public class ProductCatalogService {
     private final ProductBatchRepository batches;
 
     /**
-     * Створення товару в базі даних застосунку з перевіркою категорії та одиниці вимірювання на існування в записах таблиць бази даних.
-     * У разі, якщо одиниця вимірювання або категорія товару не існує в системі, запис для них створюється автоматично.
-     *
-     * @param dto товар, що реєструється в системі (DTO-модель)
+     * Створення товару в базі даних застосунку з перевіркою категорії
+     * та одиниці вимірювання на існування в записах таблиць бази даних.
+     * @param dto DTO створеного товару з даними, збереженими в базі даних
+     * @param principal користувач, що проводить операцію створення товару
+     * @return DTO створеного товару з даними, збереженими в базі даних
      */
     @Transactional
     public ProductResponse createProduct(
             ProductRequest dto,
-            Integer accountId
+            AccountPrincipal principal
     ) {
-        Account issuer = accounts.getReferenceById(accountId);
+        Account issuer = accounts.getReferenceById(principal.getAccountId());
         String sku = FieldNormalizer.toUpperCase(dto.sku());
 
         ProductCategory category = categories.findById(dto.categoryId())
@@ -83,11 +107,12 @@ public class ProductCatalogService {
     }
 
     /**
-     * Оновлення інформації про товар у підприємстві.
+     * Оновлення інформації про товар у підприємстві та оновлення даних
+     * про аудит конкретного товару (атрибути <code>createdBy</code> / <code>updatedBy</code>)
      *
      * @param dto оновлена інформація про товар
      * @param accountId користувач, що вносить зміни до інформації
-     * @return відповідь сервера клієнту на запит <code>HTTP</code>
+     * @return DTO оновленого товару з даними, збереженими в базі даних
      */
     @Transactional
     public ProductResponse updateProduct(
@@ -138,6 +163,10 @@ public class ProductCatalogService {
         return ProductResponse.toResponse(product);
     }
 
+    /**
+     * Отримання усіх товарів підприємства.
+     * @return DTO усіх товарів з даними, збереженими в базі даних
+     */
     @Transactional(readOnly = true)
     public List<ProductResponse> getAllProducts() {
         return products.findAll().stream()
@@ -145,6 +174,11 @@ public class ProductCatalogService {
                 .toList();
     }
 
+    /**
+     * Отримання конкретного товару підприємства за його унікальним ідентифікатором.
+     * @param id унікальний ідентифікатор товару
+     * @return DTO конкретного товару з даними, збереженими в базі даних
+     */
     @Transactional(readOnly = true)
     public ProductResponse getProductById(Long id) {
         Validator.validateObject(id, "Ідентифікатор товару");
@@ -155,6 +189,10 @@ public class ProductCatalogService {
                 ));
     }
 
+    /**
+     * Видалення товару з системи, якщо він не має історій надходжень за його унікальним ідентифікатором
+     * @param id унікальний ідентифікатор товару
+     */
     @Transactional
     public void deleteProduct(Long id) {
         Product product = products.findById(id)
@@ -171,14 +209,23 @@ public class ProductCatalogService {
         products.delete(product);
     }
 
+    /**
+     * Створення категорії товару. <p>
+     * Знищує попередньо створений кеш для категорій товарів для забезпечення відображення
+     * актуальної інформації користувачам застосунку через <code>@CacheEvict</code>
+     * @param categoryTitle назва категорії
+     * @param principal користувач, що виконує операцію створення категорії
+     * @return DTO створеної категорії товару з даними, збереженими в базі даних
+     */
     @Transactional
+    @CacheEvict(value="categories", allEntries = true)
     public CategoryResponse createCategory(
             String categoryTitle,
-            Integer accountId
+            AccountPrincipal principal
     ) {
         Validator.validateString(categoryTitle, "Категорія товару");
 
-        Account issuer = accounts.getReferenceById(accountId);
+        Account issuer = accounts.getReferenceById(principal.getAccountId());
         String normalizedTitle = FieldNormalizer.toSentenceCase(categoryTitle);
 
         Optional<ProductCategory> category = categories.findByTitle(normalizedTitle);
@@ -195,7 +242,16 @@ public class ProductCatalogService {
         return CategoryResponse.toResponse(newCategory);
     }
 
+    /**
+     * Оновлює інформацію про категорію товару за унікальним ідентифікатором.<p>
+     * Знищує попередньо створений кеш для категорій товарів для забезпечення відображення
+     * актуальної інформації користувачам застосунку через <code>@CacheEvict</code>
+     * @param id унікальний ідентифікатор категорії
+     * @param dto оновлена інформація про категорію товару
+     * @return DTO оновленої категорії товару з даними, збереженими в базі даних
+     */
     @Transactional
+    @CacheEvict(value="categories", allEntries = true)
     public CategoryResponse updateCategory(
             Short id,
             CategoryRequest dto
@@ -219,6 +275,11 @@ public class ProductCatalogService {
         return CategoryResponse.toResponse(category);
     }
 
+    /**
+     * Здійснює пошук категорії товару за унікальним ідентифікатором.
+     * @param id унікальний ідентифікатор категорії
+     * @return відповідь сервера клієнту на запит <code>HTTP</code> (екземпляр категорії)
+     */
     @Transactional(readOnly = true)
     public CategoryResponse getCategoryById(Short id) {
         Validator.validateNumber(id);
@@ -229,15 +290,29 @@ public class ProductCatalogService {
                 ));
     }
 
+    /**
+     * Здійснює пошук усіх категорій товару.<p>
+     * Створює контейнер кешу для категорій товарів задля забезпечення відображення
+     * актуальної інформації користувачам застосунку через <code>@Cacheable</code>,
+     * зменшуючи кількість викликів до бази даних.
+     * @return відповідь сервера клієнту на запит <code>HTTP</code> (список категорій)
+     */
     @Transactional(readOnly = true)
-    public List<CategoryResponse> getAlLCategories() {
+    @Cacheable(value="categories")
+    public List<CategoryResponse> getAllCategories() {
         return categories.findAll().stream()
                 .map(CategoryResponse::toResponse)
                 .toList();
     }
 
-
+    /**
+     * Видалення категорії товару, якщо вона не використовується іншими товарами.<p>
+     * Знищує попередньо створений кеш для категорій товарів для забезпечення відображення
+     * актуальної інформації користувачам застосунку через <code>@CacheEvict</code>
+     * @param id унікальний ідентифікатор категорії
+     */
     @Transactional
+    @CacheEvict(value="categories")
     public void deleteCategory(Short id) {
         ProductCategory category = categories.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -253,7 +328,15 @@ public class ProductCatalogService {
         categories.delete(category);
     }
 
+    /**
+     * Створення одиниці виміру.<p>
+     * Знищує попередньо створений кеш для одиниць виміру для забезпечення відображення
+     * актуальної інформації користувачам застосунку через <code>@CacheEvict</code>
+     * @param dto екземпляр одиниці виміру (назва та символ)
+     * @return DTO створеної одиниці виміру з даними, збереженими в базі даних
+     */
     @Transactional
+    @CacheEvict(value="measures", allEntries = true)
     public UnitMeasureResponse createUnitMeasure(
             UnitMeasureRequest dto
     ) {
@@ -278,7 +361,16 @@ public class ProductCatalogService {
         return UnitMeasureResponse.toResponse(measure);
     }
 
+    /**
+     * Оновлення інформації про одиницю виміру, якщо вона не використовується товарами.<p>
+     * Знищує попередньо створений кеш для одиниць виміру для забезпечення відображення
+     * актуальної інформації користувачам застосунку через <code>@CacheEvict</code>.
+     * @param id унікальний ідентифікатор одиниці виміру
+     * @param dto оновлений екземпляр одиниці виміру (назва та символ)
+     * @return DTO оновленої одиниці виміру з даними, збереженими в базі даних
+     */
     @Transactional
+    @CacheEvict(value="measures", allEntries = true)
     public UnitMeasureResponse updateUnitMeasure(
             Short id,
             UnitMeasureRequest dto
@@ -306,13 +398,27 @@ public class ProductCatalogService {
         return UnitMeasureResponse.toResponse(unitMeasure);
     }
 
+
+    /**
+     * Здійснює пошук усіх одиниць виміру в системі.
+     * Створює контейнер кешу для одиниць виміру товарів задля забезпечення відображення
+     * актуальної інформації користувачам застосунку через <code>@Cacheable</code>,
+     * зменшуючи кількість викликів до бази даних.
+     * @return DTO одиниць виміру з даними, збереженими в базі даних
+     */
     @Transactional(readOnly = true)
+    @Cacheable(value = "measures")
     public List<UnitMeasureResponse> getAllUnitMeasures() {
         return measures.findAll().stream()
                 .map(UnitMeasureResponse::toResponse)
                 .toList();
     }
 
+    /**
+     * Здійснює пошук одиниці виміру за унікальним ідентифікатором.
+     * @param id унікальний ідентифікатор одиниці виміру
+     * @return DTO конкретної одиниці виміру з даними, збереженими в базі даних
+     */
     @Transactional(readOnly = true)
     public UnitMeasureResponse getUnitMeasureById(Short id) {
         Validator.validateNumber(id);
@@ -323,7 +429,14 @@ public class ProductCatalogService {
                 ));
     }
 
+    /**
+     * Видалення інформації про одиницю виміру, якщо вона не використовується товарами.<p>
+     * Знищує попередньо створений кеш для одиниць виміру для забезпечення відображення
+     * актуальної інформації користувачам застосунку через <code>@CacheEvict</code>ґ
+     * @param id унікальний ідентифікатор одиниці виміру
+     */
     @Transactional
+    @CacheEvict(value="measures", allEntries = true)
     public void deleteUnitMeasure(Short id) {
         Validator.validateNumber(id);
         UnitMeasure measure = measures.findById(id)
