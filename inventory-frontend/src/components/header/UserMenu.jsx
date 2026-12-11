@@ -1,0 +1,69 @@
+import { useNavigate } from "react-router-dom";
+import AuthService from "../../services/AuthService";
+import { IconSettings, IconUser } from "@tabler/icons-react";
+import { useState } from "react";
+import ConfirmModal from "../modals/ConfirmModal";
+import Notification from "../toasts/Notification";
+
+export default function UserMenu({onOpenSettings}) {
+
+    const [showModal, setShowModal] = useState(false);
+    const [notification, setNotification] = useState(null);
+    const navigate = useNavigate();
+    
+    const handleLogout = () => {
+        AuthService.logout();
+        setShowModal(false);
+
+        setNotification({
+            message: "Ви завершили сеанс",
+            type: "success"
+        });
+
+        navigate("/login", {
+            replace: true
+        });
+    }
+
+    return <>
+
+        {notification && (
+            <Notification message={notification.message}
+                type={notification.type}
+                onClose={() => setNotification(null)}
+            />
+        )}
+        
+        <ConfirmModal
+            isOpen={showModal}
+            title="Вихід із системи"
+            description="Ви впевнені, що хочете завершити сеанс?"
+            onClose={() => setShowModal(false)}
+            onSubmit={handleLogout}
+        />
+
+        <div className="navbar-end flex flex-row gap-2">
+
+            <button
+                type="button"
+                className="btn btn-ghost btn-circle"
+                onClick={onOpenSettings}
+                aria-label="Налаштування"
+            >
+                <IconSettings stroke={2} />
+            </button>
+
+                <div className="dropdown dropdown-end">
+                    <div tabIndex={0} role="button" className="cursor-pointer">
+                        <IconUser stroke={2} />
+                    </div>
+
+                    <ul className="menu menu-sm dropdown-content bg-base-100 rounded-box z-10 mt-3 w-52 p-2 shadow-lg">
+                        <li><a>Профіль</a></li>
+                        <li><button onClick={() => setShowModal(true)}>Вихід</button></li>
+                    </ul> 
+                </div>
+        </div>
+    </>
+
+}
