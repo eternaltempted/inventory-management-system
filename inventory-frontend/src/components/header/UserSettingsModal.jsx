@@ -46,7 +46,7 @@ export default function UserSettingsModal({isOpen, onClose}) {
             isOpen={isOpen}
             onSubmit={async () => {
                 try {
-                    await UserService.editUser(formData);
+                    await UserService.editCurrentUser(formData);
                     setNotification({
                         type: "success",
                         message: "Дані успішно оновлено"

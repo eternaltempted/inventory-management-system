@@ -35,7 +35,13 @@ export default function Header() {
                         <li><Link to="/inventory">Інвентар</Link></li>
                         <li><Link to="/inbound-receipts">Надходження</Link></li>
                         <li><Link to="/outbound-receipts">Відвантаження</Link></li>
-                        <li><Link to="/products">Товари</Link></li>
+                        <li>
+                            <a>Товари</a>
+                            <ul className="p-2">
+                                <li><a>Submenu 1</a></li>
+                                <li><a>Submenu 2</a></li>
+                            </ul>
+                        </li>
                     </ul>
                 </div>
             </div>
@@ -46,7 +52,16 @@ export default function Header() {
                     <li><Link to="/inventory">Інвентар</Link></li>
                     <li><Link to="/inbound-receipts">Надходження</Link></li>
                     <li><Link to="/outbound-receipts">Відвантаження</Link></li>
-                    <li><Link to="/products">Товари</Link></li>
+                    <li>
+                        <details>
+                            <summary>Товари</summary>
+                            <ul className="p-2 bg-base-100 w-40 z-1">
+                                <li><Link to="/products">Товарні позиції</Link></li>
+                                <li><Link to="/categories">Категорії товарів</Link></li>
+                                <li><Link to="/categories">Одиниці виміру</Link></li>
+                            </ul>
+                        </details>
+                    </li>
                 </ul>
             </div>
             <UserMenu onOpenSettings={() => setShowSettings(true)}/>

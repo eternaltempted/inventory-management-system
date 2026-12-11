@@ -1,6 +1,6 @@
 import { useState } from "react";
 import AuthService from "../services/AuthService";
-import DeveloperCard from "../components/cards/DeveloperCard";
+import DeveloperCard from "../components/ui/DeveloperCard";
 import { useNavigate } from "react-router-dom";
 import Notification from "../components/toasts/Notification";
 import UserService from "../services/UserService";
@@ -36,11 +36,13 @@ export default function LoginPage() {
                 onClose={() => setNotification(null)}/>
         )}
 
-        <section className="bg-primary">
+        <section className="bg-gray-200">
             <div className="flex flex-col items-center justify-center min-h-screen">
                 <form onSubmit={handleLogin} className="fieldset flex flex-col bg-white border-base-200 rounded-xl w-xs  border p-8">
                     <div className="py-2">
-                        <legend className="font-bold text-lg text-primary">Вхід до IMS</legend>
+                        <fieldset>
+                            <legend className="font-bold text-lg text-primary">Вхід до IMS</legend>
+                        </fieldset>
                         <p className="text-gray-500">Система управління складськими залишками</p>
                     </div>
 
@@ -49,6 +51,7 @@ export default function LoginPage() {
                             className="input" 
                             placeholder="Введіть електронну пошту"
                             value={email}
+                            required
                             onChange={(e) => setEmail(e.target.value)}
                     />
 
@@ -57,6 +60,7 @@ export default function LoginPage() {
                             className="input" 
                             placeholder="Введіть ваш пароль" 
                             value={password} 
+                            required
                             onChange={(e) => setPassword(e.target.value)} 
                     />
 
@@ -64,7 +68,7 @@ export default function LoginPage() {
                 </form>
                 <div className="p-4">
                     <a onClick={() => setShowModal(true)} className="cursor-pointer">
-                        <p className="text-sm text-white">Про продукт</p>
+                        <p className="text-sm text-gray-800">Про продукт</p>
                     </a>
                     <DeveloperCard isOpen={showModal} onClose={() => setShowModal(false)}/>
                 </div>

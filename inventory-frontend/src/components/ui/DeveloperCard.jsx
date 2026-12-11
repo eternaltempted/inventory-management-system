@@ -1,5 +1,8 @@
 import Modal from "../modals/Modal"
 
+/**
+ * Картка про розробника та продукт
+ */
 export default function DeveloperCard({isOpen, onClose}) {
    return <>
     <Modal

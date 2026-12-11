@@ -21,8 +21,20 @@ class UserService {
     return ApiService.get();
   }
 
-  async editUser(body) {
+  async deactivateUser(userId) {
+    return ApiService.patch(`${this.#endpoint}/${userId}/deactivate`);
+  }
+
+  async activateUser(userId) {
+    return ApiService.patch(`${this.#endpoint}/${userId}/deactivate`);
+  }
+
+  async editCurrentUser(body) {
     const userId = this.#getUserId();
+    return ApiService.patch(`${this.#endpoint}/${userId}`, body);
+  }
+
+  async editUser(userId, body) {
     return ApiService.patch(`${this.#endpoint}/${userId}`, body);
   }
 }

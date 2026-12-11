@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 import ProtectedRoute from "./components/ProtectedRoute";
+import ProductPage from "./pages/ProductPage";
 
 export default function App() {
     return (
@@ -12,7 +13,7 @@ export default function App() {
 
             <Route element={<ProtectedRoute/>}>
                 <Route path="/" element={<DashboardPage/>}/>
-                <Route path="/products" element={<DashboardPage/>}/>
+                <Route path="/products" element={<ProductPage/>}/>
             </Route>
 
 
