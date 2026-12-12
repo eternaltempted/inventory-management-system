@@ -2,6 +2,7 @@ package org.ims.inventory.receipt.inbound.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.ims.inventory.receipt.inbound.domain.InboundReceipt;
 import org.ims.inventory.receipt.inbound.dto.InboundReceiptDTO;
 import org.ims.inventory.receipt.inbound.dto.InboundReceiptDTO.*;
 import org.ims.inventory.receipt.inbound.service.InboundReceiptService;
@@ -10,6 +11,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * Клас, що обробляє вхідні запити, які стосуються
@@ -37,6 +40,12 @@ public class InboundReceiptController {
             @AuthenticationPrincipal AccountPrincipal principal
             ) {
         return receiptService.createReceipt(dto, principal);
+    }
+
+    @GetMapping("/inbound-receipts")
+    @ResponseStatus(HttpStatus.OK)
+    public List<InboundReceiptResponse> getReceiptList() {
+        return receiptService.getReceiptList();
     }
 
     /**

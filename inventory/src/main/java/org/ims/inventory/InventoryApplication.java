@@ -23,11 +23,14 @@ public class InventoryApplication {
 	@Bean
 	CommandLineRunner init(AccountService accountService) {
 		return args -> {
-			if (accountService.createInitialAdmin() == null) {
+
+			String pwd = accountService.createInitialAdmin();
+
+			if (pwd == null) {
 				return;
 			}
 
-			log.info("Ваш профіль було створено! Будь ласка, скористайтесь паролем: {}", accountService.createInitialAdmin());
+			log.info("Ваш профіль було створено! Будь ласка, скористайтесь паролем: {}", pwd);
 		};
 	}
 

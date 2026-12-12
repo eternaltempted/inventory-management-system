@@ -191,12 +191,13 @@ public class AccountService {
      */
     @Transactional
     public String createInitialAdmin() {
+        if (accounts.count() > 0) {
+            return null;
+        }
 
-        long records = accounts.count();
+        String password = UUID.randomUUID().toString();
 
-        if (records < 1) {
-
-            Actor actor = new Actor(
+        Actor actor = new Actor(
                     "Адміністратор",
                     "Системи",
                     "admin@example.com",
@@ -204,8 +205,6 @@ public class AccountService {
                     Role.ADMINISTRATOR,
                     null
             );
-
-            String password = UUID.randomUUID().toString();
 
             Account account = new Account(
                     actor,
@@ -217,8 +216,5 @@ public class AccountService {
             accounts.save(account);
 
             return password;
-        }
-
-        return null;
     }
 }

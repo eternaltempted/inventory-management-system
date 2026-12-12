@@ -130,6 +130,17 @@ public class InboundReceiptService {
     }
 
     /**
+     * Отримання списку усіх прибуткових накладних підприємства.
+     * @return список прибуткових накладних з даними, що збережені у базі даних
+     */
+    @Transactional(readOnly = true)
+    public List<InboundReceiptResponse> getReceiptList() {
+        return receipts.findAll().stream()
+                .map(InboundReceiptResponse::toResponse)
+                .toList();
+    }
+
+    /**
      * Отримання прибуткової накладної.
      * @param id унікальний ідентифікатор накладної
      * @return екземпляр прибуткової накладної з даними, що збережені у базі даних

@@ -102,7 +102,7 @@ public class AccountController {
     @ResponseStatus(HttpStatus.OK)
     public UserDTO.ActorResponse updateUser(
             @PathVariable Integer id,
-            @RequestBody UserDTO.ActorRequest dto
+            @RequestBody @Valid UserDTO.ActorRequest dto
     ) {
         return accountService.updateUser(id, dto);
     }

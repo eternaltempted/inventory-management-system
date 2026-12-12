@@ -32,12 +32,12 @@ public class ProductCatalogDTO {
      * @see Product
      */
     public record ProductRequest(
-            @NotBlank
+            @NotBlank(message = "Код товару обов'язковий.")
             @Pattern(regexp = "[A-Za-z0-9-]+", message = "SKU може містити лише англійські літери, цифри (0-9) та тире.")
             @Size(max = 50, message = "SKU не може перевищувати 60 символів.")
             String sku,
 
-            @NotBlank
+            @NotBlank(message = "Назва товару обов'язкова.")
             @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄєҐґ0-9,'`. -]+",
                     message = "Назва товару може містити лише англійські та українські літери, цифри (0-9) та символи (апостроф, крапка та тире).")
             @Size(max = 100, message = "Назва товару не може перевищувати 100 символів.")

@@ -7,7 +7,11 @@ import org.ims.inventory.security.dto.AuthDtos.*;
 import org.ims.inventory.user.dto.UserDTO.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 /**
  * Клас, що обробляє вхідні запити, які стосуються авторизації користувачів в IMS
@@ -29,8 +33,14 @@ public class AuthController {
             consumes = MediaType.APPLICATION_JSON_VALUE
     )
     @ResponseStatus(HttpStatus.OK)
-    public TokenResponse authenticate(@RequestBody @Valid LoginRequest request) {
-        return authService.login(request);
+    public ResponseEntity<?> authenticate(
+            @RequestBody @Valid LoginRequest request) {
+        try {
+            return ResponseEntity.ok(authService.login(request));
+        } catch (BadCredentialsException ex) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "Неправильний логін або пароль"));
+        }
     }
 }
 

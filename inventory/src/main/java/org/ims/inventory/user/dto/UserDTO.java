@@ -41,7 +41,6 @@ public class UserDTO {
                 @Pattern(regexp = "\\+380\\d{9}", message = "Номер телефону не відповідає українському формату або містить більше ніж 10 символів.")
                 String phoneNumber,
 
-                @NotNull(message = "Роль користувача не має бути порожньою.")
                 Role role
         ) {}
 

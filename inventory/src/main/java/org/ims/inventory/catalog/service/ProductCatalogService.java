@@ -312,7 +312,7 @@ public class ProductCatalogService {
      * @param id унікальний ідентифікатор категорії
      */
     @Transactional
-    @CacheEvict(value="categories")
+    @CacheEvict(value="categories", allEntries = true)
     public void deleteCategory(Short id) {
         ProductCategory category = categories.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
