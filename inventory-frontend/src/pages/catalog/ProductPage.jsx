@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import Header from "../../components/header/Header";
 import Table from "../../components/ui/Table";
 import ProductService from "../../services/ProductService";
 import ProductMapper from "../../mappers/catalog/ProductMapper";
@@ -221,8 +220,6 @@ export default function ProductPage() {
             }}
             onClose={() => setShowConfirmModal(false)}>
         </ConfirmModal>
-
-        <Header/>
             <div className="p-12 flex flex-col flex-wrap gap-12">
                 <div className="flex flex-row justify-between ">
                     <div className="flex flex-col">

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import ProductService from "../../services/ProductService";
 import MeasureMapper from "../../mappers/catalog/MeasureMapper";
 import Table from "../../components/ui/Table";
-import Header from "../../components/header/Header";
 import useMeasureEventHandler from "../../hooks/catalog/useMeasureEventHandler";
 import Notification from "../../components/ui/Notification";
 import FormModal from "../../components/modals/FormModal";
@@ -193,7 +192,6 @@ export default function MeasurePage() {
         }}
         onClose={() => setShowConfirmModal(false)}
       ></ConfirmModal>
-      <Header />
       <div className="p-12 flex flex-col flex-wrap gap-12">
         <div className="flex flex-row justify-between">
           <div className="flex flex-col">

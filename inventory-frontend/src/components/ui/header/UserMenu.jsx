@@ -1,9 +1,9 @@
 import { useNavigate } from "react-router-dom";
-import AuthService from "../../services/AuthService";
+import AuthService from "../../../services/AuthService";
 import { IconSettings, IconUser } from "@tabler/icons-react";
 import { useState } from "react";
-import ConfirmModal from "../modals/ConfirmModal";
-import Notification from "../ui/Notification";
+import ConfirmModal from "../../modals/ConfirmModal";
+import Notification from "../Notification";
 
 export default function UserMenu({onOpenSettings}) {
 
