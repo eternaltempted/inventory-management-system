@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import Header from "../../components/header/Header";
 import Table from "../../components/ui/Table";
 import ProductService from "../../services/ProductService";
-import ProductMapper from "../../components/mappers/catalog/ProductMapper";
+import ProductMapper from "../../mappers/catalog/ProductMapper";
 import FormModal from "../../components/modals/FormModal";
 import ConfirmModal from "../../components/modals/ConfirmModal";
-import CategoryMapper from "../../components/mappers/catalog/CategoryMapper";
-import MeasureMapper from "../../components/mappers/catalog/MeasureMapper";
-import Notification from "../../components/toasts/Notification";
+import CategoryMapper from "../../mappers/catalog/CategoryMapper";
+import MeasureMapper from "../../mappers/catalog/MeasureMapper";
+import Notification from "../../components/ui/Notification";
 
 import useProductEventHandler from "../../hooks/catalog/useProductEventHandler";
 import ProductForm from "../../components/forms/catalog/ProductForm";
@@ -115,27 +115,20 @@ export default function ProductPage() {
         const pages = [];
         const delta = 2;
 
-        const start = Math.max(1, currentPage - delta);
-        const end = Math.min(totalPages, currentPage + delta);
-
-        if (start > 1) {
-            pages.push(1);
-
-            if (start > 2) {
-                pages.push("...");
-            }
+        if (currentPage > delta + 1) {
+            pages.push(1, "...");
         }
 
-        for (let page = start; page <= end; page++) {
+        for (
+            let page = Math.max(1, currentPage - delta);
+            page <= Math.min(totalPages, currentPage + delta);
+            page++
+        ) {
             pages.push(page);
         }
 
-        if (end < totalPages) {
-            if (end < totalPages - 1) {
-                pages.push("...");
-            }
-
-            pages.push(totalPages);
+        if (currentPage < totalPages - delta) {
+            pages.push("...", totalPages);
         }
 
         return pages;
@@ -231,12 +224,12 @@ export default function ProductPage() {
 
         <Header/>
             <div className="p-12 flex flex-col flex-wrap gap-12">
-                <div className="flex flex-row justify-between">
+                <div className="flex flex-row justify-between ">
                     <div className="flex flex-col">
                         <h2 className="text-xl font-bold">Товари</h2>
                         <p>Облік товарних позицій підприємства</p>
                     </div>
-                    <div className="flex flex-row flex-wrap gap-4">
+                    <div className="flex flex-row flex-wrap gap-4  items-center">
                         <button type="button" onClick={handleOpenCreateModal} className="btn btn-primary">Додати товар</button>
                     </div>
                 </div>

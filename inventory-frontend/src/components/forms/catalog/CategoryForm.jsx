@@ -1,3 +1,10 @@
+/**
+ * Форма для керування існуючою категорією товару
+ * @param categoryData дані категорії (назва)
+ * @param setCategoryData значення, на яке необхідно встановити дані категорії
+ * @param isEdit чи редагується ця категорія наразі (за замовчуванням - ```false```)
+ * @param isCreate чи створюється ця категорія наразі (за замовчуванням - ```false```)
+ */
 export default function CategoryForm({
     categoryData,
     setCategoryData,

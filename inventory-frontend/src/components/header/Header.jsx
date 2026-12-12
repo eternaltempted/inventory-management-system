@@ -58,7 +58,7 @@ export default function Header() {
                             <ul className="p-2 bg-base-100 w-40 z-1">
                                 <li><Link to="/products">Товарні позиції</Link></li>
                                 <li><Link to="/categories">Категорії товарів</Link></li>
-                                <li><Link to="/categories">Одиниці виміру</Link></li>
+                                <li><Link to="/measures">Одиниці виміру</Link></li>
                             </ul>
                         </details>
                     </li>

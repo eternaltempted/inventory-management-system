@@ -1,5 +1,5 @@
-import CategoryMapper from "../../components/mappers/catalog/CategoryMapper";
-import ProductMapper from "../../components/mappers/catalog/ProductMapper";
+import CategoryMapper from "../../mappers/catalog/CategoryMapper";
+import ProductMapper from "../../mappers/catalog/ProductMapper";
 import ProductService from "../../services/ProductService";
 
 /**

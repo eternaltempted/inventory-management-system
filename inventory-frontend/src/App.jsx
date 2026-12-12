@@ -5,6 +5,7 @@ import DashboardPage from "./pages/DashboardPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ProductPage from "./pages/catalog/ProductPage";
 import CategoryPage from "./pages/catalog/CategoryPage";
+import MeasurePage from "./pages/catalog/MeasurePage";
 
 export default function App() {
     return (
@@ -16,6 +17,7 @@ export default function App() {
                 <Route path="/" element={<DashboardPage/>}/>
                 <Route path="/products" element={<ProductPage/>}/>
                 <Route path="/categories" element={<CategoryPage/>}/>
+                <Route path="/measures" element={<MeasurePage/>}/>
             </Route>
 
 

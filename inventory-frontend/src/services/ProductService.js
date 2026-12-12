@@ -45,8 +45,24 @@ class ProductService {
     return ApiService.delete(`${this.#categoryEndpoint}/${categoryId}`);
   }
 
+  createUnitMeasure(body) {
+    return ApiService.post(this.#measuresEndpoint, body);
+  }
+
+  getUnitMeasure(measureId) {
+    return ApiService.get(`${this.#measuresEndpoint}/${measureId}`);
+  }
+
+  editUnitMeasure(measureId, body) {
+    return ApiService.patch(`${this.#measuresEndpoint}/${measureId}`, body);
+  }
+
   getUnitMeasures() {
     return ApiService.get(this.#measuresEndpoint);
+  }
+
+  deleteUnitMeasure(measureId) {
+    return ApiService.delete(`${this.#measuresEndpoint}/${measureId}`);
   }
 }
 

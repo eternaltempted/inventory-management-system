@@ -1,4 +1,4 @@
-import ProductMapper from "../../components/mappers/catalog/ProductMapper";
+import ProductMapper from "../../mappers/catalog/ProductMapper";
 import ProductService from "../../services/ProductService";
 
 /**

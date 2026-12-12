@@ -5,3 +5,25 @@
     dark --prefersdark,
     winter;
 }
+
+@theme {
+  --font-sans: "Inter", sans-serif;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: #fcfcfd;
+  color: #1f2937;
+  font-family: "Inter", sans-serif;
+}
+
+#root {
+  min-height: 100vh;
+  background-color: #fcfcfd;
+}

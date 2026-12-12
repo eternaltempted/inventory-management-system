@@ -1,7 +1,8 @@
 import {
     IconPencil,
     IconTrash,
-    IconEye
+    IconEye,
+    IconSearch
 } from "@tabler/icons-react";
 
 export default function Table({
@@ -11,6 +12,7 @@ export default function Table({
     onEdit,
     onDelete
 }) {
+
     return (
         <table className="table">
             <thead>
@@ -18,54 +20,72 @@ export default function Table({
                     {cols.map((col, index) => (
                         <th key={index}>{col}</th>
                     ))}
-                    <th className="text-center">Дії</th>
+                    <th className="text-right">Дії</th>
                 </tr>
             </thead>
 
             <tbody>
-                {rows.map((row, rowIndex) => (
-                    <tr key={rowIndex}>
-                        {row.map((cell, cellIndex) => (
-                            <td key={cellIndex}>
-                                {cell ?? "-"}
-                            </td>
-                        ))}
+                {rows.length === 0 ? (
+                    <tr>
+                        <td
+                            colSpan={cols.length + 1}
+                            className="h-20 p-0"
+                        >
+                            <div className="flex h-40 flex-col items-center justify-center gap-2 text-base-content/50">
+                                <IconSearch
+                                    size={28}
+                                    stroke={1.5}
+                                    className="opacity-50"
+                                />
 
-                        <td>
-                            <div className="flex justify-end gap-0.5">
-                                {/* Перегляд */}
-                                <button
-                                    type="button"
-                                    className="btn btn-ghost btn-sm px-1"
-                                    title="Переглянути"
-                                    onClick={() => onView?.(row[0])}
-                                >
-                                    <IconEye size={18} stroke={1.8} />
-                                </button>
-
-                                {/* Редагування */}
-                                <button
-                                    type="button"
-                                    className="btn btn-ghost btn-sm px-1"
-                                    title="Редагувати"
-                                    onClick={() => onEdit?.(row[0])}
-                                >
-                                    <IconPencil size={18} stroke={1.8} />
-                                </button>
-
-                                {/* Видалення */}
-                                <button
-                                    type="button"
-                                    className="btn btn-ghost btn-sm text-error px-1"
-                                    title="Видалити"
-                                    onClick={() => onDelete?.(row[0])}
-                                >
-                                    <IconTrash size={18} stroke={1.8} />
-                                </button>
+                                <span className="font-medium">
+                                    Результатів не знайдено
+                                </span>
                             </div>
                         </td>
                     </tr>
-                ))}
+                ) : (
+                    rows.map((row, rowIndex) => (
+                        <tr key={rowIndex}>
+                            {row.map((cell, cellIndex) => (
+                                <td key={cellIndex}>
+                                    {cell ?? "—"}
+                                </td>
+                            ))}
+
+                            <td>
+                                <div className="flex justify-end gap-0.5">
+                                    <button
+                                        type="button"
+                                        className="btn btn-ghost btn-sm px-1"
+                                        title="Переглянути"
+                                        onClick={() => onView?.(row[0])}
+                                    >
+                                        <IconEye size={18} stroke={1.8} />
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="btn btn-ghost btn-sm px-1"
+                                        title="Редагувати"
+                                        onClick={() => onEdit?.(row[0])}
+                                    >
+                                        <IconPencil size={18} stroke={1.8} />
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="btn btn-ghost btn-sm text-error px-1"
+                                        title="Видалити"
+                                        onClick={() => onDelete?.(row[0])}
+                                    >
+                                        <IconTrash size={18} stroke={1.8} />
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    ))
+                )}
             </tbody>
         </table>
     );

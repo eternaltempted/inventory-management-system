@@ -2,7 +2,7 @@ import { useState } from "react";
 import AuthService from "../services/AuthService";
 import DeveloperCard from "../components/ui/DeveloperCard";
 import { useNavigate } from "react-router-dom";
-import Notification from "../components/toasts/Notification";
+import Notification from "../components/ui/Notification";
 import UserService from "../services/UserService";
 
 export default function LoginPage() {

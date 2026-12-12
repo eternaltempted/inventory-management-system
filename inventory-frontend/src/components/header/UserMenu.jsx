@@ -3,7 +3,7 @@ import AuthService from "../../services/AuthService";
 import { IconSettings, IconUser } from "@tabler/icons-react";
 import { useState } from "react";
 import ConfirmModal from "../modals/ConfirmModal";
-import Notification from "../toasts/Notification";
+import Notification from "../ui/Notification";
 
 export default function UserMenu({onOpenSettings}) {
 

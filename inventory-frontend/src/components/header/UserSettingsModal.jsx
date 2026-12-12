@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import FormModal from "../modals/FormModal";
 import UserService from "../../services/UserService";
-import Notification from "../toasts/Notification";
+import Notification from "../ui/Notification";
 
 export default function UserSettingsModal({isOpen, onClose}) {
     const [formData, setFormData] = useState({
