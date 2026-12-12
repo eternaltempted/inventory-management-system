@@ -13,6 +13,15 @@ class ApiService {
             }
         });
 
+        if (response.status === 401 || response.status === 403) {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+
+            window.location.href="/login";
+
+            throw new Error("Сесія завершилася. Авторизуйтеся повторно.")
+        }
+
         if (!response.ok) {
             const errorData = await response.json();
 
@@ -25,7 +34,15 @@ class ApiService {
             throw error;
         }
 
-        return response.json();
+
+
+        if (response.status === 204) {
+            return null;
+        }
+
+        const text = await response.text();
+
+        return text ? JSON.parse(text) : null;
     }
 
     get(endpoint) {

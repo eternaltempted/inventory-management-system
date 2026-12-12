@@ -42,4 +42,41 @@ export default class ProductMapper {
       requiresExpiryControl: data.requiresExpiryControl,
     };
   }
+
+  static toEditRequest(data) {
+    return {
+      sku: data.sku,
+      name: data.name,
+      description: data.description || null,
+      unitMeasureId: Number(data.unitMeasureId),
+      categoryId: Number(data.categoryId),
+      unitPrice: Number(data.unitPrice),
+      abcClassification: data.abcClassification,
+      isFragile: data.isFragile,
+      containsToxicSubstance: data.containsToxicSubstance,
+      isTemperatureSensitive: data.isTemperatureSensitive,
+      requiresExpiryControl: data.requiresExpiryControl,
+    };
+  }
+
+  static toViewRequest(data) {
+    return {
+      id: data.id,
+      name: data.name,
+      sku: data.sku,
+      description: data.description,
+      unitMeasureName: data.unitMeasureName,
+      categoryTitle: data.categoryTitle,
+      unitPrice: data.unitPrice,
+      abcClassification: data.abcClassification,
+      isFragile: data.isFragile,
+      containsToxicSubstance: data.containsToxicSubstance,
+      isTemperatureSensitive: data.isTemperatureSensitive,
+      requiresExpiryControl: data.requiresExpiryControl,
+      createdAt: data.createdAt,
+      createdBy: data.createdByEmail,
+      updatedAt: data.createdAt,
+      updatedBy: data.updatedByEmail,
+    };
+  }
 }
