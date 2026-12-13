@@ -75,6 +75,7 @@ public class OutboundReceiptDTO {
      * @param updatedAt дата та час оновлення видаткової накладної
      * @param updatedByEmail електронна пошта користувача, що здійснив оновлення накладної
      * @param counterpartyEmail електронна пошта контрагента
+     * @param counterpartyId унікальний ідентифікатор контрагента
      * @param courierEmail електронна пошта кур'єра
      * @param deliveredAt дата та час доставлення продукції
      * @param deliveryStatus статус доставки
@@ -91,6 +92,7 @@ public class OutboundReceiptDTO {
             OffsetDateTime updatedAt,
             String updatedByEmail,
             String counterpartyEmail,
+            Integer counterpartyId,
             String courierEmail,
             OffsetDateTime deliveredAt,
             DeliveryStatus deliveryStatus,
@@ -121,6 +123,7 @@ public class OutboundReceiptDTO {
                     note.getUpdatedAt(),
                     updatedBy.getEmailAddress(),
                     counterparty.getEmailAddress(),
+                    counterparty.getId(),
                     note.getCourier() == null
                             ? null : note.getCourier().getActor().getEmailAddress(),
                     note.getDeliveredAt(),
@@ -164,6 +167,7 @@ public class OutboundReceiptDTO {
      * обмежуючи доступ до полів, що змінюються бізнес-правилами.
      * @param outboundDeliveryId ідентифікатор накладної
      * @param batchId номер партії
+     * @param batchNumber код партії
      * @param qty кількість товару для доставки
      * @param unitPrice ціна за одиницю товару
      * @param priceWithoutVat ціна без урахування ПДВ
@@ -173,6 +177,7 @@ public class OutboundReceiptDTO {
     public record OutboundReceiptItemResponse(
             Long outboundDeliveryId,
             Long batchId,
+            String batchNumber,
             BigDecimal qty,
             BigDecimal unitPrice,
             BigDecimal priceWithoutVat,
@@ -193,6 +198,7 @@ public class OutboundReceiptDTO {
             return new OutboundReceiptItemResponse(
                     item.getOutboundReceipt().getId(),
                     item.getBatch().getId(),
+                    item.getBatch().getBatchNumber(),
                     item.getQty(),
                     item.getUnitPrice(),
                     item.getPriceWithoutVat(),

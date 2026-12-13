@@ -72,6 +72,8 @@ public class ProductCatalogDTO {
      * @param name назва товару
      * @param description опис товару (не є обов'язковим полем, може бути <code>NULL</code>)
      * @param unitMeasureName назва одиниці виміру
+     * @param categoryId ідентифікатор категорії товару
+     * @param unitMeasureId ідентифікатор одиниці виміру
      * @param categoryTitle назва категорії товару
      * @param unitPrice ціна за одиницю товару
      * @param abcClassification класифікація ABC для визначення попиту товару та вплив на прибуток компанії (не є обов'язковим полем, може бути <code>NULL</code>)
@@ -90,7 +92,9 @@ public class ProductCatalogDTO {
             String sku,
             String name,
             String description,
+            Integer categoryId,
             String unitMeasureName,
+            Short unitMeasureId,
             String categoryTitle,
             BigDecimal unitPrice,
             Character abcClassification,
@@ -119,7 +123,9 @@ public class ProductCatalogDTO {
                     p.getSku().toUpperCase(),
                     p.getName(),
                     p.getDescription(),
+                    p.getCategory().getId(),
                     p.getUnitMeasure().getMeasureName(),
+                    p.getUnitMeasure().getId(),
                     p.getCategory().getTitle(),
                     p.getUnitPrice(),
                     p.getAbcClassification(),

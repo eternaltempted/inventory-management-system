@@ -4,6 +4,7 @@ import jakarta.validation.constraints.*;
 import org.ims.inventory.common.enums.DocumentStatus;
 import org.ims.inventory.receipt.inbound.domain.InboundReceipt;
 import org.ims.inventory.receipt.inbound.domain.InboundReceiptItem;
+import org.ims.inventory.user.domain.Counterparty;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -67,6 +68,7 @@ public class InboundReceiptDTO {
      * @param updatedAt дата та час оновлення прибуткової накладної
      * @param updatedByEmail електронна пошта користувача, що здійснив оновлення накладної
      * @param counterpartyEmail електронна пошта контрагента
+     * @param counterpartyId унікальний ідентифікатор контрагента
      * @param deliveredAt дата та час доставлення продукції
      * @param totalSumWithoutVat загальна вартість продукції за прибутковою накладною без урахування ПДВ
      * @param totalSumWithVat загальна вартість продукції за прибутковою накладною з урахуванням ПДВ
@@ -80,6 +82,7 @@ public class InboundReceiptDTO {
             OffsetDateTime updatedAt,
             String updatedByEmail,
             String counterpartyEmail,
+            Integer counterpartyId,
             OffsetDateTime deliveredAt,
             BigDecimal totalSumWithoutVat,
             BigDecimal totalSumWithVat
@@ -96,7 +99,7 @@ public class InboundReceiptDTO {
 
             String userOnCreateEmail = receipt.getCreatedBy().getActor().getEmailAddress();
             String userOnUpdateEmail = receipt.getUpdatedBy().getActor().getEmailAddress();
-            String counterpartyEmail = receipt.getCounterparty().getEmailAddress();
+            Counterparty counterparty = receipt.getCounterparty();
 
             return new InboundReceiptResponse(
                     receipt.getId(),
@@ -106,7 +109,8 @@ public class InboundReceiptDTO {
                     userOnCreateEmail,
                     receipt.getUpdatedAt(),
                     userOnUpdateEmail,
-                    counterpartyEmail,
+                    counterparty.getEmailAddress(),
+                    counterparty.getId(),
                     receipt.getDeliveredAt(),
                     receipt.getTotalSumWithoutVat(),
                     receipt.getTotalSumWithVat()
@@ -159,6 +163,7 @@ public class InboundReceiptDTO {
      * обмежуючи доступ до полів, що змінюються бізнес-правилами.
      * @param inboundReceiptId ідентифікатор прибуткової накладної
      * @param batchId ідентифікатор партії товару
+     * @param batchNumber код партії товару
      * @param unitPrice ціна за одиницю товару
      * @param priceWithoutVat ціна без урахування ПДВ
      * @param priceWithVat ціна з урахуванням ПДВ
@@ -170,6 +175,7 @@ public class InboundReceiptDTO {
     public record InboundReceiptItemResponse(
             Long inboundReceiptId,
             Long batchId,
+            String batchNumber,
             BigDecimal unitPrice,
             BigDecimal priceWithoutVat,
             BigDecimal priceWithVat,
@@ -192,6 +198,7 @@ public class InboundReceiptDTO {
             return new InboundReceiptItemResponse(
                     item.getInboundReceipt().getId(),
                     item.getBatch().getId(),
+                    item.getBatch().getBatchNumber(),
                     item.getUnitPrice(),
                     item.getPriceWithoutVat(),
                     item.getPriceWithVat(),
