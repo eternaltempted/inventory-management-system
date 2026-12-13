@@ -1,5 +1,6 @@
 export default function FormModal({
     isOpen,
+    size = "lg",
     isSubmitDisabled = false,
     showSubmit = true,
     submitText = "Зберегти",
@@ -9,6 +10,15 @@ export default function FormModal({
     onClose = () => {},
     children
 }) {
+
+    const modalSizes = {
+        sm: "max-w-md",
+        md: "max-w-xl",
+        lg: "max-w-2xl",
+        xl: "max-w-4xl",
+        full: "max-w-5xl"
+    }
+    
     if (!isOpen) return null;
 
     const handleSubmit = (e) => {
@@ -18,7 +28,7 @@ export default function FormModal({
 
     return (
         <dialog className="modal modal-open">
-            <div className="modal-box w-8/12 max-w-3xl rounded-xl p-5">
+            <div className={`modal-box w-11/12 ${modalSizes[size] ?? modalSizes.lg}  rounded-xl p-5`}>
                 <div className="flex flex-col gap-1">
                     <h3 className="font-bold text-lg">{title}</h3>
                     <p className="text-gray-400 text-sm">{description}</p>

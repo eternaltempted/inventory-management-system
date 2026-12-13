@@ -1,0 +1,25 @@
+export default class StockMapper {
+  static toTableRows(data) {
+    return data.map((stock) => [
+      stock.batchId,
+      stock.productId,
+      stock.productSku,
+      stock.productName,
+      stock.batchNumber,
+      stock.expiryDate,
+      stock.qty,
+    ]);
+  }
+
+  static toViewData(data) {
+    return {
+      id: data.id,
+      productId: data.productId,
+      productSku: data.productSku,
+      productName: data.productName,
+      batchNumber: data.batchNumber,
+      expiryDate: data.expiryDate,
+      qty: data.qty,
+    };
+  }
+}

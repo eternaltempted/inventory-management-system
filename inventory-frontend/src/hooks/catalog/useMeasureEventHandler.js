@@ -1,5 +1,5 @@
 import MeasureMapper from "../../mappers/catalog/MeasureMapper";
-import ProductService from "../../services/ProductService";
+import ProductService from "../../services/catalog/ProductService";
 
 /**
  * Хук, що використовується для керування подіями та

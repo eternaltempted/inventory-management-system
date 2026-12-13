@@ -1,4 +1,4 @@
-import ApiService from "./ApiService";
+import ApiService from "../core/ApiService";
 
 class ProductService {
   #productEndpoint = "/api/products";

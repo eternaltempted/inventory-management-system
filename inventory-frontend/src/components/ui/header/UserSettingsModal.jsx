@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import FormModal from "../../modals/FormModal";
-import UserService from "../../../services/UserService";
+import UserService from "../../../services/user/UserService";
 import Notification from "../Notification";
 
 export default function UserSettingsModal({isOpen, onClose}) {
@@ -44,6 +44,7 @@ export default function UserSettingsModal({isOpen, onClose}) {
 
         <FormModal 
             isOpen={isOpen}
+            size="md"
             onSubmit={async () => {
                 try {
                     await UserService.editCurrentUser(formData);
@@ -65,11 +66,11 @@ export default function UserSettingsModal({isOpen, onClose}) {
             title="Налаштування користувача"
             description="Зміна даних користувача"
         >
-            <div className="flex flex-col-2 flex-wrap gap-3">
-                <fieldset className="fieldset">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <fieldset className="fieldset min-w-0">
                     <legend className="fieldset-legend">Ім'я</legend>
                     <input type="text" 
-                    className="input"
+                    className="input w-full"
                     required
                     placeholder="Введіть ім'я"
                     value={formData.firstName}
@@ -82,10 +83,10 @@ export default function UserSettingsModal({isOpen, onClose}) {
                     }} maxLength={60} />
                 </fieldset>
 
-                <fieldset className="fieldset">
+                <fieldset className="fieldset min-w-0">
                     <legend className="fieldset-legend">Прізвище</legend>
                     <input type="text" 
-                    className="input" 
+                    className="input w-full" 
                     required 
                     placeholder="Введіть прізвище" 
                     value={formData.surname}
@@ -99,10 +100,10 @@ export default function UserSettingsModal({isOpen, onClose}) {
                     maxLength={60} />
                 </fieldset>
 
-                <fieldset className="fieldset">
+                <fieldset className="fieldset min-w-0">
                     <legend className="fieldset-legend">Електронна пошта</legend>
                     <input type="email" 
-                    className="input" 
+                    className="input w-full" 
                     required
                     placeholder="Введіть пошту"
                     value={formData.emailAddress}
@@ -118,10 +119,10 @@ export default function UserSettingsModal({isOpen, onClose}) {
                     title="Формат пошти: xxx@xxx.xxx" />
                 </fieldset>
 
-                <fieldset className="fieldset">
+                <fieldset className="fieldset min-w-0">
                     <legend className="fieldset-legend">Номер телефону</legend>
                     <input type="tel" 
-                    className="input" 
+                    className="input w-full" 
                     required  
                     placeholder="Введіть номер телефону"
                     onChange={(e) => setFormData(prev => ({

@@ -1,4 +1,4 @@
-import ApiService from "./ApiService";
+import ApiService from "../core/ApiService";
 import { jwtDecode } from "jwt-decode";
 
 class UserService {

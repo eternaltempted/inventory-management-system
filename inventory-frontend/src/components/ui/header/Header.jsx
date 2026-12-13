@@ -9,7 +9,6 @@ export default function Header() {
     const [showSettings, setShowSettings] = useState(false);
 
     return <>
-
         <UserSettingsModal
                 isOpen={showSettings}
                 onClose={() => setShowSettings(false)}
@@ -38,10 +37,12 @@ export default function Header() {
                         <li>
                             <a>Товари</a>
                             <ul className="p-2">
-                                <li><a>Submenu 1</a></li>
-                                <li><a>Submenu 2</a></li>
+                                <li><Link to="/products">Товарні позиції</Link></li>
+                                <li><Link to="/categories">Категорії товарів</Link></li>
+                                <li><Link to="/measures">Одиниці виміру</Link></li>
                             </ul>
                         </li>
+                        <li><Link to="/counterparties">Контрагенти</Link></li>
                     </ul>
                 </div>
             </div>
@@ -62,6 +63,7 @@ export default function Header() {
                             </ul>
                         </details>
                     </li>
+                    <li><Link to="/counterparties">Контрагенти</Link></li>
                 </ul>
             </div>
             <UserMenu onOpenSettings={() => setShowSettings(true)}/>

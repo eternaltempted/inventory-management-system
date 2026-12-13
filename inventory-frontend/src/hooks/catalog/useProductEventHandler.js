@@ -1,40 +1,55 @@
 import ProductMapper from "../../mappers/catalog/ProductMapper";
-import ProductService from "../../services/ProductService";
+import ProductService from "../../services/catalog/ProductService";
 
-/**
- * Хук, що використовується для керування подіями та
- * повторного використання логіки роботи з модальними вікнами, сповіщеннями
- */
 export default function useProductEventHandler({
   productData,
   setProductData,
-  setRows,
+  setTableState,
   setNotification,
-  setModalMode,
-  setInitialProductData = () => {},
-  setSelectedProductId,
+  modalState,
+  setModalState,
 }) {
-  const handleOpenCreateModal = async () => {
+  const resetModal = () => {
+    setModalState({
+      mode: null,
+      selectedId: null,
+      initialData: null,
+      showConfirm: false,
+    });
+  };
+
+  const refreshProducts = async () => {
+    const products = await ProductService.getProducts();
+    const sorted = [...products].sort((a, b) => a.id - b.id);
+
+    setTableState((prev) => ({
+      ...prev,
+      rows: ProductMapper.toTableRows(sorted),
+    }));
+  };
+
+  const handleOpenCreateModal = () => {
     const emptyData = ProductMapper.toFormData();
 
     setProductData(emptyData);
-    setInitialProductData(emptyData);
-    setModalMode("create");
+
+    setModalState({
+      mode: "create",
+      selectedId: null,
+      initialData: emptyData,
+      showConfirm: false,
+    });
   };
 
   const handleCreateProduct = async () => {
     try {
-      const req = ProductMapper.toCreateRequest(productData);
-      await ProductService.createProduct(req);
+      const request = ProductMapper.toCreateRequest(productData);
 
-      setModalMode(null);
+      await ProductService.createProduct(request);
+      await refreshProducts();
+
       setProductData(ProductMapper.toFormData());
-
-      const products = await ProductService.getProducts();
-      const sorted = [...products].sort((a, b) => a.id - b.id);
-      setRows(ProductMapper.toTableRows(sorted));
-
-      setInitialProductData(null);
+      resetModal();
 
       setNotification({
         type: "success",
@@ -52,14 +67,21 @@ export default function useProductEventHandler({
   const handleOpenViewModal = async (productId) => {
     try {
       const product = await ProductService.getProduct(productId);
+      const mappedData = ProductMapper.toViewRequest(product);
 
-      setSelectedProductId(productId);
-      setProductData(ProductMapper.toViewRequest(product));
-      setModalMode("view");
+      setProductData(mappedData);
+
+      setModalState({
+        mode: "view",
+        selectedId: productId,
+        initialData: null,
+        showConfirm: false,
+      });
     } catch (error) {
       setNotification({
         type: "error",
         message: error.message,
+        errors: error.errors,
       });
     }
   };
@@ -70,30 +92,31 @@ export default function useProductEventHandler({
       const mappedData = ProductMapper.toFormData(product);
 
       setProductData(mappedData);
-      setInitialProductData(mappedData);
-      setSelectedProductId(productId);
 
-      setModalMode("edit");
+      setModalState({
+        mode: "edit",
+        selectedId: productId,
+        initialData: mappedData,
+        showConfirm: false,
+      });
     } catch (error) {
       setNotification({
         type: "error",
         message: error.message,
+        errors: error.errors,
       });
     }
   };
 
-  const handleEditProduct = async (productId) => {
+  const handleEditProduct = async (productId = modalState.selectedId) => {
     try {
-      const req = ProductMapper.toEditRequest(productData);
-      await ProductService.editProduct(productId, req);
+      const request = ProductMapper.toEditRequest(productData);
 
-      setModalMode(null);
+      await ProductService.editProduct(productId, request);
+      await refreshProducts();
+
       setProductData(ProductMapper.toFormData());
-      setInitialProductData(null);
-
-      const products = await ProductService.getProducts();
-      const sorted = [...products].sort((a, b) => a.id - b.id);
-      setRows(ProductMapper.toTableRows(sorted));
+      resetModal();
 
       setNotification({
         type: "success",
@@ -112,36 +135,39 @@ export default function useProductEventHandler({
     try {
       const product = await ProductService.getProduct(productId);
 
-      if (product != null) {
-        setSelectedProductId(productId);
-        setModalMode("delete");
+      if (!product) {
+        setNotification({
+          type: "error",
+          message: "Товару не існує в системі.",
+        });
         return;
       }
 
-      setNotification({
-        type: "error",
-        message: "Товару не існує в системі.",
+      setModalState({
+        mode: "delete",
+        selectedId: productId,
+        initialData: null,
+        showConfirm: false,
       });
     } catch (error) {
       setNotification({
         type: "error",
         message: error.message,
+        errors: error.errors,
       });
     }
   };
 
-  const handleDeleteProduct = async (productId) => {
+  const handleDeleteProduct = async (productId = modalState.selectedId) => {
     try {
       await ProductService.deleteProduct(productId);
-      setModalMode(null);
+      await refreshProducts();
 
-      const products = await ProductService.getProducts();
-      const sorted = [...products].sort((a, b) => a.id - b.id);
-      setRows(ProductMapper.toTableRows(sorted));
+      resetModal();
 
       setNotification({
         type: "success",
-        message: `Товар ${productData.sku} було видалено з бази підприємства.`,
+        message: `Товар №${productId} було видалено з бази підприємства.`,
       });
     } catch (error) {
       setNotification({
@@ -153,6 +179,7 @@ export default function useProductEventHandler({
   };
 
   return {
+    resetModal,
     handleOpenCreateModal,
     handleCreateProduct,
     handleOpenViewModal,

@@ -1,45 +1,57 @@
 import CategoryMapper from "../../mappers/catalog/CategoryMapper";
-import ProductMapper from "../../mappers/catalog/ProductMapper";
-import ProductService from "../../services/ProductService";
+import ProductService from "../../services/catalog/ProductService";
 
-/**
- * Хук, що використовується для керування подіями та
- * повторного використання логіки роботи з модальними вікнами, сповіщеннями
- */
 export default function useCategoryEventHandler({
   categoryData,
   setCategoryData,
-  setRows,
+  setTableState,
   setNotification,
-  setModalMode,
-  setInitialCategoryData = () => {},
-  setSelectedCategoryId,
+  modalState,
+  setModalState,
 }) {
-  const handleOpenCreateModal = async () => {
+  const refreshCategories = async () => {
+    const categories = await ProductService.getCategories();
+    const sorted = [...categories].sort((a, b) => a.id - b.id);
+
+    setTableState((prev) => ({
+      ...prev,
+      rows: CategoryMapper.toTableRows(sorted),
+    }));
+  };
+
+  const handleOpenCreateModal = () => {
     const emptyData = CategoryMapper.toFormData();
 
     setCategoryData(emptyData);
-    setInitialCategoryData(emptyData);
-    setModalMode("create");
+
+    setModalState((prev) => ({
+      ...prev,
+      mode: "create",
+      selectedId: null,
+      initialData: emptyData,
+      showConfirm: false,
+    }));
   };
 
   const handleCreateCategory = async () => {
     try {
       const request = CategoryMapper.toCreateRequest(categoryData);
+
       await ProductService.createCategory(request);
+      await refreshCategories();
 
-      setModalMode(null);
-      setCategoryData(ProductMapper.toFormData());
+      setCategoryData(CategoryMapper.toFormData());
 
-      const categories = await ProductService.getCategories();
-      const sorted = [...categories].sort((a, b) => a.id - b.id);
-      setRows(CategoryMapper.toTableRows(sorted));
-
-      setInitialCategoryData(null);
+      setModalState({
+        mode: null,
+        selectedId: null,
+        initialData: null,
+        showConfirm: false,
+      });
 
       setNotification({
         type: "success",
-        message: `Категорію успішно створено.`,
+        message: "Категорію успішно створено.",
       });
     } catch (error) {
       setNotification({
@@ -54,9 +66,15 @@ export default function useCategoryEventHandler({
     try {
       const category = await ProductService.getCategory(categoryId);
 
-      setSelectedCategoryId(categoryId);
       setCategoryData(CategoryMapper.toViewRequest(category));
-      setModalMode("view");
+
+      setModalState((prev) => ({
+        ...prev,
+        mode: "view",
+        selectedId: categoryId,
+        initialData: null,
+        showConfirm: false,
+      }));
     } catch (error) {
       setNotification({
         type: "error",
@@ -71,10 +89,14 @@ export default function useCategoryEventHandler({
       const mappedData = CategoryMapper.toFormData(category);
 
       setCategoryData(mappedData);
-      setInitialCategoryData(mappedData);
-      setSelectedCategoryId(categoryId);
 
-      setModalMode("edit");
+      setModalState((prev) => ({
+        ...prev,
+        mode: "edit",
+        selectedId: categoryId,
+        initialData: mappedData,
+        showConfirm: false,
+      }));
     } catch (error) {
       setNotification({
         type: "error",
@@ -83,22 +105,25 @@ export default function useCategoryEventHandler({
     }
   };
 
-  const handleEditCategory = async (categoryId) => {
+  const handleEditCategory = async (categoryId = modalState.selectedId) => {
     try {
-      const req = CategoryMapper.toEditRequest(categoryData);
-      await ProductService.editCategory(categoryId, req);
+      const request = CategoryMapper.toEditRequest(categoryData);
 
-      setModalMode(null);
-      setCategoryData(ProductMapper.toFormData());
-      setInitialCategoryData(null);
+      await ProductService.editCategory(categoryId, request);
+      await refreshCategories();
 
-      const categories = await ProductService.getCategories();
-      const sorted = [...categories].sort((a, b) => a.id - b.id);
-      setRows(CategoryMapper.toTableRows(sorted));
+      setCategoryData(CategoryMapper.toFormData());
+
+      setModalState({
+        mode: null,
+        selectedId: null,
+        initialData: null,
+        showConfirm: false,
+      });
 
       setNotification({
         type: "success",
-        message: `Деталі категорії успішно змінено.`,
+        message: "Деталі категорії успішно змінено.",
       });
     } catch (error) {
       setNotification({
@@ -113,16 +138,23 @@ export default function useCategoryEventHandler({
     try {
       const category = await ProductService.getCategory(categoryId);
 
-      if (category != null) {
-        setSelectedCategoryId(categoryId);
-        setModalMode("delete");
+      if (!category) {
+        setNotification({
+          type: "error",
+          message: "Категорії не існує в системі.",
+        });
         return;
       }
 
-      setNotification({
-        type: "error",
-        message: "Категорії не існує в системі.",
-      });
+      setCategoryData(CategoryMapper.toViewRequest(category));
+
+      setModalState((prev) => ({
+        ...prev,
+        mode: "delete",
+        selectedId: categoryId,
+        initialData: null,
+        showConfirm: false,
+      }));
     } catch (error) {
       setNotification({
         type: "error",
@@ -131,18 +163,21 @@ export default function useCategoryEventHandler({
     }
   };
 
-  const handleDeleteCategory = async (categoryId) => {
+  const handleDeleteCategory = async (categoryId = modalState.selectedId) => {
     try {
       await ProductService.deleteCategory(categoryId);
-      setModalMode(null);
+      await refreshCategories();
 
-      const categories = await ProductService.getCategories();
-      const sorted = [...categories].sort((a, b) => a.id - b.id);
-      setRows(CategoryMapper.toTableRows(sorted));
+      setModalState({
+        mode: null,
+        selectedId: null,
+        initialData: null,
+        showConfirm: false,
+      });
 
       setNotification({
         type: "success",
-        message: `Категорію було видалено з бази підприємства.`,
+        message: "Категорію було видалено з бази підприємства.",
       });
     } catch (error) {
       setNotification({

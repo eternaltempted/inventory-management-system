@@ -23,7 +23,7 @@ export default function CategoryForm({
             {(isEdit || isCreate) && (
             <div className="flex flex-col gap-6">
                 <section>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4">
                     <fieldset className="fieldset">
                         <legend className="fieldset-legend">Категорія товару</legend>
                         <input

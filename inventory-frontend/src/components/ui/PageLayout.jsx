@@ -1,0 +1,100 @@
+import Pagination from "./Pagination";
+import Table from "./Table";
+
+export default function PageLayout({
+    title,
+    description,
+    buttons = {
+        create: ""
+    },
+    displayButtons = {
+        view: false,
+        edit: false,
+        post: false,
+        delete: false,
+        registerItem: false
+    },
+    onAction = {
+        create: () => {},
+        edit: () => {},
+        view: () => {},
+        post: () => {},
+        delete: () => {},
+        registerItem: () => {}
+    },
+    tableState,
+    setTableState,
+    cols,
+    rows
+}) {
+    
+    return (<>
+          <div className="p-12 flex flex-col flex-wrap gap-12">
+        <div className="flex flex-row justify-between">
+          <div className="flex flex-col">
+            <h2 className="text-xl font-bold">{title}</h2>
+            <p>{description}</p>
+          </div>
+
+          <div className="flex flex-row flex-wrap gap-4 items-center">
+            {buttons.create && (<button
+              type="button"
+              onClick={onAction.create}
+              className="btn btn-primary"
+            >
+              {buttons.create}
+            </button>)}
+          </div>
+        </div>
+
+        <div className="py-4 bg-white rounded-sm px-8 border-solid border border-gray-300">
+          <div className="flex flex-row gap-4 py-4">
+            <label className="input">
+              <svg
+                className="h-[1em] opacity-50"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+              >
+                <g
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                  strokeWidth="2.5"
+                  fill="none"
+                  stroke="currentColor"
+                >
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="m21 21-4.3-4.3"></path>
+                </g>
+              </svg>
+
+              <input
+                onChange={(e) =>
+                  setTableState((prev) => ({
+                    ...prev,
+                    search: e.target.value,
+                    currentPage: 1,
+                  }))
+                }
+                type="search"
+                placeholder="Пошук"
+              />
+            </label>
+          </div>
+
+          <Table
+            cols={cols}
+            rows={rows}
+            onEdit={onAction.edit}
+            onView={onAction.view}
+            onDelete={onAction.delete}
+            onItemAdd={onAction.registerItem}
+            onPost={onAction.post}
+            showButtons={displayButtons}
+          />
+
+          <Pagination tableState={tableState} 
+                      setTableState={setTableState} />
+        </div>
+      </div>
+    </>)
+}

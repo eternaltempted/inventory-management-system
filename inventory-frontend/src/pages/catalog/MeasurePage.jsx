@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import ProductService from "../../services/ProductService";
+import ProductService from "../../services/catalog/ProductService";
 import MeasureMapper from "../../mappers/catalog/MeasureMapper";
 import Table from "../../components/ui/Table";
 import useMeasureEventHandler from "../../hooks/catalog/useMeasureEventHandler";

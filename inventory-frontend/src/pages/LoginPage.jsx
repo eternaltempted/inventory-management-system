@@ -1,9 +1,9 @@
 import { useState } from "react";
-import AuthService from "../services/AuthService";
-import DeveloperCard from "../components/ui/DeveloperCard";
+import AuthService from "../services/core/AuthService";
+import DeveloperCard from "../components/ui/cards/DeveloperCard";
 import { useNavigate } from "react-router-dom";
 import Notification from "../components/ui/Notification";
-import UserService from "../services/UserService";
+import UserService from "../services/user/UserService";
 
 export default function LoginPage() {
     const [email, setEmail] = useState("");

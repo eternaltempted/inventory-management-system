@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import AuthService from "../../../services/AuthService";
+import AuthService from "../../../services/core/AuthService";
 import { IconSettings, IconUser } from "@tabler/icons-react";
 import { useState } from "react";
 import ConfirmModal from "../../modals/ConfirmModal";
@@ -23,6 +23,13 @@ export default function UserMenu({onOpenSettings}) {
         navigate("/login", {
             replace: true
         });
+    }
+
+    const handleOpenProfile =()=>{
+        setNotification({
+            message:"Ця функція на етапі розробки.",
+            type: "info"
+        })
     }
 
     return <>
@@ -59,7 +66,7 @@ export default function UserMenu({onOpenSettings}) {
                     </div>
 
                     <ul className="menu menu-sm dropdown-content bg-base-100 rounded-box z-10 mt-3 w-52 p-2 shadow-lg">
-                        <li><a>Профіль</a></li>
+                        <li><button onClick={() => handleOpenProfile()}>Профіль</button></li>
                         <li><button onClick={() => setShowModal(true)}>Вихід</button></li>
                     </ul> 
                 </div>

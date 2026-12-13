@@ -2,7 +2,9 @@ import {
     IconPencil,
     IconTrash,
     IconEye,
-    IconSearch
+    IconSearch,
+    IconPackageExport,
+    IconTagPlus
 } from "@tabler/icons-react";
 
 export default function Table({
@@ -10,17 +12,22 @@ export default function Table({
     rows = [],
     onView,
     onEdit,
-    onDelete
+    onDelete,
+    onPost,
+    onItemAdd,
+    showButtons = {}
 }) {
 
-    return (
-        <table className="table">
+    return (<>
+    <table className="table">
             <thead>
                 <tr>
                     {cols.map((col, index) => (
                         <th key={index}>{col}</th>
                     ))}
-                    <th className="text-right">Дії</th>
+                    {Object.values(showButtons).some(Boolean) && (
+                        <th className="text-right">Дії</th>
+                    )}
                 </tr>
             </thead>
 
@@ -55,6 +62,30 @@ export default function Table({
 
                             <td>
                                 <div className="flex justify-end gap-0.5">
+
+                                    {showButtons.post && (
+                                        <button
+                                            type="button"
+                                            className="btn btn-ghost text-[#4b9a49] btn-sm px-1"
+                                            title="Провести"
+                                            onClick={() => onPost?.(row[0])}
+                                        >
+                                            <IconPackageExport size={18} stroke={1.8} />
+                                        </button>
+                                    )}
+
+                                    {showButtons.registerItem && (
+                                        <button
+                                            type="button"
+                                            className="btn btn-ghost text-[#316ebe] btn-sm px-1"
+                                            title="Зареєструвати товари"
+                                            onClick={() => onItemAdd?.(row[0])}
+                                        >
+                                            <IconTagPlus size={18} stroke={1.8} />
+                                        </button>
+                                    )}
+                                    
+                                    {showButtons.view && (
                                     <button
                                         type="button"
                                         className="btn btn-ghost btn-sm px-1"
@@ -63,7 +94,9 @@ export default function Table({
                                     >
                                         <IconEye size={18} stroke={1.8} />
                                     </button>
+                                    )}
 
+                                    {showButtons.edit && (
                                     <button
                                         type="button"
                                         className="btn btn-ghost btn-sm px-1"
@@ -72,7 +105,9 @@ export default function Table({
                                     >
                                         <IconPencil size={18} stroke={1.8} />
                                     </button>
+                                    )}
 
+                                    {showButtons.delete && (
                                     <button
                                         type="button"
                                         className="btn btn-ghost btn-sm text-error px-1"
@@ -81,6 +116,7 @@ export default function Table({
                                     >
                                         <IconTrash size={18} stroke={1.8} />
                                     </button>
+                                    )}
                                 </div>
                             </td>
                         </tr>
@@ -88,5 +124,7 @@ export default function Table({
                 )}
             </tbody>
         </table>
+    </>
+        
     );
 }
