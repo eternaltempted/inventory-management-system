@@ -240,6 +240,8 @@ export default function useInboundReceiptEventHandler({
         type: "success",
         message: "Товар успішно додано до накладної.",
       });
+
+      refreshReceipts();
     } catch (error) {
       setNotification({
         type: "error",

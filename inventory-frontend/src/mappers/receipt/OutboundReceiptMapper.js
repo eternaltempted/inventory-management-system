@@ -30,10 +30,10 @@ export default class OutboundReceiptMapper {
     };
   }
 
-  static toAssignCourierData(data) {
+  static toAssignCourierData(data = {}) {
     return {
-        courierId: Number(data.courierId)
-    }
+      courierId: data.courierId ?? "",
+    };
   }
 
   static toFormData(receipt = {}) {

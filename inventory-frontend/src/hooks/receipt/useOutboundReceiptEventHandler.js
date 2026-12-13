@@ -1,9 +1,10 @@
+import OutboundReceiptItemMapper from "../../mappers/receipt/OutboundReceiptItemMapper";
 import OutboundReceiptMapper from "../../mappers/receipt/OutboundReceiptMapper";
 import OutboundReceiptService from "../../services/receipt/OutboundReceiptService";
 
 export default function useOutboundReceiptEventHandler({
-  inboundReceiptData,
-  setInboundReceiptData,
+  outboundReceiptData,
+  setOutboundReceiptData,
   setRows,
   setNotification,
   modalState,
@@ -31,7 +32,7 @@ export default function useOutboundReceiptEventHandler({
   const handleOpenCreateModal = () => {
     const emptyData = OutboundReceiptMapper.toFormData();
 
-    setInboundReceiptData(emptyData);
+    setOutboundReceiptData(emptyData);
     setModalState({
       mode: "register",
       selectedId: null,
@@ -45,7 +46,7 @@ export default function useOutboundReceiptEventHandler({
       const receipt = await OutboundReceiptService.getReceipt(receiptId);
       const mappedData = OutboundReceiptMapper.toViewData(receipt);
 
-      setInboundReceiptData(mappedData);
+      setOutboundReceiptData(mappedData);
 
       setModalState({
         mode: "view",
@@ -64,17 +65,17 @@ export default function useOutboundReceiptEventHandler({
 
   const handleSaveNewReceipt = async () => {
     try {
-      const request = OutboundReceiptMapper.toCreateRequest(inboundReceiptData);
+      const request = OutboundReceiptMapper.toCreateRequest(outboundReceiptData);
       await OutboundReceiptService.createReceipt(request);
 
       await refreshReceipts();
 
-      setInboundReceiptData(OutboundReceiptMapper.toFormData());
+      setOutboundReceiptData(OutboundReceiptMapper.toFormData());
       resetModal();
 
       setNotification({
         type: "success",
-        message: `Чернетку видаткової накладної "${inboundReceiptData.title}" створено.`,
+        message: `Чернетку видаткової накладної "${outboundReceiptData.title}" створено.`,
       });
     } catch (error) {
       setNotification({
@@ -95,7 +96,7 @@ export default function useOutboundReceiptEventHandler({
         counterpartyId: String(mappedData.counterpartyId ?? ""),
       };
 
-      setInboundReceiptData(formData);
+      setOutboundReceiptData(formData);
       setModalState({
         mode: "edit",
         selectedId: receiptId,
@@ -115,12 +116,12 @@ export default function useOutboundReceiptEventHandler({
     receiptId = modalState.selectedId,
   ) => {
     try {
-      const request = OutboundReceiptMapper.toEditRequest(inboundReceiptData);
+      const request = OutboundReceiptMapper.toEditRequest(outboundReceiptData);
 
       await OutboundReceiptService.editReceipt(receiptId, request);
       await refreshReceipts();
 
-      setInboundReceiptData(OutboundReceiptMapper.toFormData());
+      setOutboundReceiptData(OutboundReceiptMapper.toFormData());
       resetModal();
 
       setNotification({
@@ -208,7 +209,7 @@ export default function useOutboundReceiptEventHandler({
       const items = await OutboundReceiptService.getItems(receiptId);
 
       setReceiptItems(items);
-      setItemData(OutboundReceiptMapper.toFormData());
+      setItemData(OutboundReceiptItemMapper.toFormData());
 
       setModalState({
         mode: "items",
@@ -225,49 +226,68 @@ export default function useOutboundReceiptEventHandler({
     }
   };
 
-    const handleOpenCourierModal = async (receiptId) => {
-        try {
-            const receipt = await OutboundReceiptService.getReceipt(receiptId);
+  const handleOpenCourierModal = async (receiptId) => {
+    try {
+      const receipt = await OutboundReceiptService.getReceipt(receiptId);
 
-            if (!receipt) {
-                setNotification({
-                type: "error",
-                message: "Видаткової накладної не існує в системі.",
-                });
-                return;
-            }
-
-        setItemData(OutboundReceiptMapper.toAssignCourierData());
-
-        setModalState({
-            mode: "courier",
-            selectedId: receiptId,
-            initialData: null,
-            showConfirm: false,
-        });
-        } catch (error) {
+      if (!receipt) {
         setNotification({
-            type: "error",
-            message: error.message,
-            errors: error.errors,
+          type: "error",
+          message: "Видаткової накладної не існує в системі.",
         });
-        }
-    };
-
-    const handleAssignCourier = async () => {
-        // todo: todo....... todo...............
+        return;
     }
+
+      setItemData(OutboundReceiptMapper.toAssignCourierData());
+
+      setModalState({
+        mode: "assign",
+        selectedId: receiptId,
+        initialData: null,
+        showConfirm: false,
+      });
+    } catch (error) {
+      setNotification({
+        type: "error",
+        message: error.message,
+        errors: error.errors,
+      });
+    }
+  };
+
+  const handleAssignCourier = async (receiptId, courierId) => {
+    try {
+      await OutboundReceiptService.assignCourier(receiptId, courierId);
+      await refreshReceipts();
+
+      resetModal();
+
+      setNotification({
+        type: "success",
+        message: "Кур'єра було призначено на видаткову накладну.",
+      });
+    } catch (error) {
+      setNotification({
+        type: "error",
+        message: error.message,
+        errors: error.errors,
+      });
+    }
+  };
 
   const handleAddItem = async () => {
     try {
-      const request = OutboundReceiptMapper.toCreateRequest(itemData);
+      const request = OutboundReceiptItemMapper.toCreateRequest(
+        itemData,
+        modalState.selectedId
+      );
       await OutboundReceiptService.addItem(modalState.selectedId, request);
       const items = await OutboundReceiptService.getItems(
         modalState.selectedId,
       );
 
       setReceiptItems(items);
-      setItemData(OutboundReceiptMapper.toFormData());
+      setItemData(OutboundReceiptItemMapper.toFormData());
 
       setNotification({
         type: "success",
@@ -293,6 +313,7 @@ export default function useOutboundReceiptEventHandler({
     handleOpenViewModal,
     handleAddItem,
     handleOpenCourierModal,
+    handleAssignCourier,
     handleOpenItemsModal,
   };
 }

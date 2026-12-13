@@ -4,17 +4,21 @@ import {
     IconEye,
     IconSearch,
     IconPackageExport,
-    IconTagPlus
+    IconTagPlus,
+    IconTruckDeliveryPin
 } from "@tabler/icons-react";
 
 export default function Table({
     cols = [],
     rows = [],
-    onView,
-    onEdit,
-    onDelete,
-    onPost,
-    onItemAdd,
+    actions = {
+        onView: () => {},
+        onEdit: () => {},
+        onDelete: () => {},
+        onPost: () => {},
+        onAssign: () => {},
+        onItemAdd: () => {}
+    },
     showButtons = {}
 }) {
 
@@ -63,12 +67,23 @@ export default function Table({
                             <td>
                                 <div className="flex justify-end gap-0.5">
 
+                                    {showButtons.assign && (
+                                        <button
+                                            type="button"
+                                            className="btn btn-ghost text-[#9a4999] btn-sm px-1"
+                                            title="Призначити кур'єра на доставку"
+                                            onClick={() => actions.onAssign?.(row[0])}
+                                        >
+                                            <IconTruckDeliveryPin size={18} stroke={1.8} />
+                                        </button>
+                                    )}
+
                                     {showButtons.post && (
                                         <button
                                             type="button"
                                             className="btn btn-ghost text-[#4b9a49] btn-sm px-1"
                                             title="Провести"
-                                            onClick={() => onPost?.(row[0])}
+                                            onClick={() => actions.onPost?.(row[0])}
                                         >
                                             <IconPackageExport size={18} stroke={1.8} />
                                         </button>
@@ -79,7 +94,7 @@ export default function Table({
                                             type="button"
                                             className="btn btn-ghost text-[#316ebe] btn-sm px-1"
                                             title="Зареєструвати товари"
-                                            onClick={() => onItemAdd?.(row[0])}
+                                            onClick={() => actions.onItemAdd?.(row[0])}
                                         >
                                             <IconTagPlus size={18} stroke={1.8} />
                                         </button>
@@ -90,7 +105,7 @@ export default function Table({
                                         type="button"
                                         className="btn btn-ghost btn-sm px-1"
                                         title="Переглянути"
-                                        onClick={() => onView?.(row[0])}
+                                        onClick={() => actions.onView?.(row[0])}
                                     >
                                         <IconEye size={18} stroke={1.8} />
                                     </button>
@@ -101,7 +116,7 @@ export default function Table({
                                         type="button"
                                         className="btn btn-ghost btn-sm px-1"
                                         title="Редагувати"
-                                        onClick={() => onEdit?.(row[0])}
+                                        onClick={() => actions.onEdit?.(row[0])}
                                     >
                                         <IconPencil size={18} stroke={1.8} />
                                     </button>
@@ -112,7 +127,7 @@ export default function Table({
                                         type="button"
                                         className="btn btn-ghost btn-sm text-error px-1"
                                         title="Видалити"
-                                        onClick={() => onDelete?.(row[0])}
+                                        onClick={() => actions.onDelete?.(row[0])}
                                     >
                                         <IconTrash size={18} stroke={1.8} />
                                     </button>

@@ -43,6 +43,9 @@ class OutboundReceiptService {
     return ApiService.delete(`${this.#endpoint}/${receiptId}/items/${batchId}`);
   }
 
+  assignCourier(receiptId, courierId) {
+    return ApiService.patch(`${this.#endpoint}/${receiptId}/courier?courierId=${courierId}`);
+  }
 }
 
 export default new OutboundReceiptService();

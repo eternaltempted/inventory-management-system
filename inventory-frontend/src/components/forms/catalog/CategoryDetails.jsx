@@ -1,7 +1,4 @@
-/**
- * Форма для перегляду деталей конкретної категорії товару
- * @param categoryData дані категорії
- */
+
 export default function CategoryDetails({ categoryData }) {
     const sections = [
         {

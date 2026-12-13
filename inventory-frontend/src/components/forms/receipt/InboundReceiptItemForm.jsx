@@ -333,7 +333,7 @@ export default function InboundReceiptItemForm({
                                                 Кількість
                                             </p>
                                             <p className="font-semibold">
-                                                {item.qty}
+                                                {item.qtyAccepted}
                                             </p>
                                         </div>
 

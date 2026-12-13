@@ -18,7 +18,11 @@ class UserService {
   }
 
   async getAllUsers() {
-    return ApiService.get();
+    return ApiService.get(`${this.#endpoint}`);
+  }
+
+  async getUser(userId) {
+    return ApiService.get(`${this.#endpoint}/${userId}`);
   }
 
   async deactivateUser(userId) {

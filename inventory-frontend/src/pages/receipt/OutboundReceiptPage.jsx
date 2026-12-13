@@ -6,14 +6,15 @@ import FormModal from "../../components/modals/FormModal";
 import ConfirmModal from "../../components/modals/ConfirmModal";
 import Notification from "../../components/ui/Notification";
 
-import InboundReceiptService from "../../services/receipt/InboundReceiptService";
 import CounterpartyService from "../../services/user/CounterpartyService";
-
-import InboundReceiptMapper from "../../mappers/receipt/InboundReceiptMapper";
-import useInboundReceiptEventHandler from "../../hooks/receipt/useInboundReceiptEventHandler";
-import InboundReceiptForm from "../../components/forms/receipt/InboundReceiptForm";
-import InboundReceiptItemForm from "../../components/forms/receipt/InboundReceiptItemForm";
-import InboundReceiptItemMapper from "../../mappers/receipt/InboundReceiptItemMapper";
+import OutboundReceiptMapper from "../../mappers/receipt/OutboundReceiptMapper";
+import OutboundReceiptService from "../../services/receipt/OutboundReceiptService";
+import useOutboundReceiptEventHandler from "../../hooks/receipt/useOutboundReceiptEventHandler";
+import OutboundReceiptItemForm from "../../components/forms/receipt/OutboundReceiptItemForm";
+import OutboundReceiptForm from "../../components/forms/receipt/OutboundReceiptForm";
+import OutboundReceiptItemMapper from "../../mappers/receipt/OutboundReceiptItemMapper";
+import UserService from "../../services/user/UserService";
+import UserMapper from "../../mappers/user/UserMapper";
 
 export default function OutboundReceiptPage() {
   const cols = [
@@ -41,15 +42,16 @@ export default function OutboundReceiptPage() {
     showConfirm: false,
   });
 
-  const [inboundReceiptData, setInboundReceiptData] = useState(
-    InboundReceiptMapper.toFormData()
+  const [outboundReceiptData, setOutboundReceiptData] = useState(
+    OutboundReceiptMapper.toFormData()
   );
 
   const [counterparties, setCounterparties] = useState([]);
+  const [couriers, setCouriers] = useState([]);
   const [notification, setNotification] = useState(null);
 
     const [itemData, setItemData] = useState(
-        InboundReceiptItemMapper.toFormData()
+        OutboundReceiptItemMapper.toFormData()
     );
   const [receiptItems, setReceiptItems] = useState([]);
 
@@ -57,7 +59,7 @@ export default function OutboundReceiptPage() {
     async function loadData() {
       try {
         const [receipts, counterpartiesData] = await Promise.all([
-          InboundReceiptService.getReceipts(),
+          OutboundReceiptService.getReceipts(),
           CounterpartyService.getCounterparties(),
         ]);
 
@@ -65,7 +67,7 @@ export default function OutboundReceiptPage() {
 
         setTableState((prev) => ({
           ...prev,
-          rows: InboundReceiptMapper.toTableRows(sorted),
+          rows: OutboundReceiptMapper.toTableRows(sorted),
         }));
 
         setCounterparties(counterpartiesData);
@@ -81,20 +83,41 @@ export default function OutboundReceiptPage() {
     loadData();
   }, []);
 
+  useEffect(() => {
+    async function loadCouriers() {
+        try {
+            const users = await UserService.getAllUsers();
+            const sorted = users.filter((user) => user.role === "COURIER");
+            const mapped = sorted.map((user) => UserMapper.toViewData(user));
+
+            setCouriers(mapped)
+        } catch (error) {
+            setNotification({
+                type: "error",
+                message: error.message,
+                errors: error.errors
+            })
+        }
+    }
+    loadCouriers();
+  }, [])
+
   const {
-    handleOpenCreateModal,
-    handleSaveNewReceipt,
-    handleOpenEditModal,
-    handlePostReceipt,
-    handleSaveReceiptChanges,
-    handleOpenDeleteModal,
-    handleOpenViewModal,
-    handleDeleteReceipt,
     handleAddItem,
-    handleOpenItemsModal
-  } = useInboundReceiptEventHandler({
-    inboundReceiptData,
-    setInboundReceiptData,
+    handleDeleteReceipt,
+    handleOpenCreateModal,
+    handleOpenDeleteModal,
+    handleAssignCourier,
+    handleOpenCourierModal,
+    handleOpenEditModal,
+    handleOpenItemsModal,
+    handleOpenViewModal,
+    handlePostReceipt,
+    handleSaveNewReceipt,
+    handleSaveReceiptChanges
+  } = useOutboundReceiptEventHandler({
+    outboundReceiptData,
+    setOutboundReceiptData,
     setRows: (rows) =>
       setTableState((prev) => ({
         ...prev,
@@ -103,18 +126,18 @@ export default function OutboundReceiptPage() {
     setNotification,
     modalState,
     setModalState,
-    setItemData,
     itemData,
+    setItemData,
     setReceiptItems
-  });
+  })
 
   const isFormValid =
-    (inboundReceiptData.title ?? "").trim() !== "" &&
-    Boolean(inboundReceiptData.counterpartyId);
+    (outboundReceiptData.title ?? "").trim() !== "" &&
+    Boolean(outboundReceiptData.counterpartyId);
 
   const hasChanges =
     modalState.initialData !== null &&
-    JSON.stringify(inboundReceiptData) !==
+    JSON.stringify(outboundReceiptData) !==
       JSON.stringify(modalState.initialData);
 
   const resetModal = () => {
@@ -155,25 +178,26 @@ export default function OutboundReceiptPage() {
 
       <FormModal
         isOpen={
-            ["register", "edit", "view", "delete"]
+            ["register", "edit", "view", "delete", "assign"]
                 .includes(modalState.mode)
         }
         size="lg"
         title={{
           register: "Реєстрація документа відвантаження матеріалів зі складу",
           edit: "Редагування документа відвантаження матеріалів зі складу",
+          assign: "Призначення водія для доставки товарів за накладною",
           delete: "Видалення документа відвантаження матеріалів зі складу",
-          view: "Документ відвантаження матеріалів до складу",
         }[modalState.mode]}
         description={{
           register: "Вкажіть дані для реєстрації відвантаження матеріалів зі складу",
           edit: "Заповніть нові дані документа",
-          view: `Перегляд документа відвантаження №${modalState.selectedId}`,
+          assign: "Оберіть водія для доставки товарів за накладною",
           delete: `Ви дійсно бажаєте видалити документ №${modalState.selectedId}?`,
         }[modalState.mode]}
         showSubmit={modalState.mode !== "view"}
         submitText={{
           register: "Створити чернетку",
+          assign: "Призначити",
           edit: "Зберегти",
           delete: "Видалити",
         }[modalState.mode]}
@@ -186,6 +210,7 @@ export default function OutboundReceiptPage() {
           register: handleSaveNewReceipt,
           edit: () => handleSaveReceiptChanges(modalState.selectedId),
           delete: () => handleDeleteReceipt(modalState.selectedId),
+          assign: () => handleAssignCourier(modalState.selectedId, outboundReceiptData.courierId)
         }[modalState.mode]}
         onClose={() => {
           if (
@@ -208,18 +233,27 @@ export default function OutboundReceiptPage() {
       >
         {(modalState.mode === "register" ||
           modalState.mode === "edit") && (
-          <InboundReceiptForm
-            inboundReceiptData={inboundReceiptData}
-            setInboundReceiptData={setInboundReceiptData}
+          <OutboundReceiptForm
+            outboundReceiptData={outboundReceiptData}
+            setOutboundReceiptData={setOutboundReceiptData}
             counterparties={counterparties}
             isEdit={modalState.mode === "edit"}
             isCreate={modalState.mode === "register"}
           />
         )}
 
+        {(modalState.mode === "assign") && (
+            <OutboundReceiptForm
+                outboundReceiptData={outboundReceiptData}
+                setOutboundReceiptData={setCounterparties}
+                couriers={couriers}
+                isAssign={true}
+            />
+        )}
+
         {modalState.mode === "view" && (
-          <InboundReceiptForm
-            inboundReceiptData={inboundReceiptData}
+          <OutboundReceiptForm
+            outboundReceiptData={outboundReceiptData}
             counterparties={counterparties}
           />
         )}
@@ -235,7 +269,11 @@ export default function OutboundReceiptPage() {
         title={`Товари видаткової накладної №${modalState.selectedId}`}
         description="Додайте товарні позиції до накладної."
         showSubmit={true}
-        isSubmitDisabled={false}
+        isSubmitDisabled={
+            !itemData.batchId ||
+            !itemData.qty ||
+            !itemData.vatPercentage
+        }
         submitText="Додати товар"
         onSubmit={() => {
             handleAddItem();
@@ -243,7 +281,7 @@ export default function OutboundReceiptPage() {
         onClose={resetModal}
         >
         <div className="min-w-0 flex flex-col gap-4">
-            <InboundReceiptItemForm
+            <OutboundReceiptItemForm
                 itemData={itemData}
                 setItemData={setItemData}
                 receiptItems={receiptItems}
@@ -256,7 +294,7 @@ export default function OutboundReceiptPage() {
         title="Скасування змін"
         description="Усі зміни, внесені до цієї форми, буде втрачено. Чи бажаєте продовжити?"
         onConfirm={() => {
-          setInboundReceiptData(InboundReceiptMapper.toFormData());
+          setOutboundReceiptData(OutboundReceiptMapper.toFormData());
           resetModal();
         }}
         onCancel={() =>
@@ -298,13 +336,15 @@ export default function OutboundReceiptPage() {
                 showConfirm: false,
             });
         },
-          registerItem: handleOpenItemsModal
+        assign: handleOpenCourierModal,
+        registerItem: handleOpenItemsModal
         }}
         displayButtons={{
             edit: true,
             delete: true,
             post: true,
-            registerItem: true
+            registerItem: true,
+            assign: true,
         }}
         tableState={tableState}
         setTableState={setTableState}

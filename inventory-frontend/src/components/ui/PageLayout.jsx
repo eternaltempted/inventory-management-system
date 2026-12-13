@@ -20,7 +20,8 @@ export default function PageLayout({
         view: () => {},
         post: () => {},
         delete: () => {},
-        registerItem: () => {}
+        registerItem: () => {},
+        assign: () => {}
     },
     tableState,
     setTableState,
@@ -84,11 +85,14 @@ export default function PageLayout({
           <Table
             cols={cols}
             rows={rows}
-            onEdit={onAction.edit}
-            onView={onAction.view}
-            onDelete={onAction.delete}
-            onItemAdd={onAction.registerItem}
-            onPost={onAction.post}
+            actions={{
+                onEdit: onAction.edit,
+                onView: onAction.view,
+                onDelete: onAction.delete,
+                onItemAdd: onAction.registerItem,
+                onPost: onAction.post,
+                onAssign: onAction.assign,
+            }}
             showButtons={displayButtons}
           />
 
