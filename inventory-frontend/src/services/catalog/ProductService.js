@@ -1,5 +1,8 @@
 import ApiService from "../core/ApiService";
 
+/**
+ * Клас для централізованого виконання HTTP-запитів до серверної частини.
+ */
 class ProductService {
   #productEndpoint = "/api/products";
   #categoryEndpoint = "/api/categories";

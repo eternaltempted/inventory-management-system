@@ -1,3 +1,7 @@
+
+/**
+ * Клас для перетворення отриманих даних з серверної частини в різні формати
+ */
 class CounterpartyMapper {
   static toTableRows(counterparties) {
     return counterparties.map((counterparty) => [

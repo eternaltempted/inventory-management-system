@@ -1,10 +1,15 @@
+import DateFormatter from "../../util/DateFormatter";
+
+/**
+ * Клас для перетворення отриманих даних з серверної частини в різні формати
+ */
 export default class OutboundReceiptMapper {
   static toTableRows(receipts) {
     return receipts.map((receipt) => [
       receipt.id,
       receipt.title,
       receipt.currentStatus,
-      receipt.deliveredAt,
+      DateFormatter.formatDate(receipt.deliveredAt),
       receipt.deliveryStatus,
       receipt.reasonOfFailedDelivery,
       receipt.totalSumWithoutVat,

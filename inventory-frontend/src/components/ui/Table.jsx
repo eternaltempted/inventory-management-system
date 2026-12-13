@@ -66,7 +66,7 @@ export default function Table({
                     rows.map((row, rowIndex) => (
                         <tr key={rowIndex}>
                             {row.map((cell, cellIndex) => (
-                                <td key={cellIndex}>
+                                <td className="max-w-40 truncate" key={cellIndex}>
                                     {cell ?? "—"}
                                 </td>
                             ))}

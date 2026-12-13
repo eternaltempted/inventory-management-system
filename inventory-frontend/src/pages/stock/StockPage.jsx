@@ -4,6 +4,9 @@ import StockMapper from "../../mappers/inventory/StockMapper";
 import Notification from "../../components/ui/Notification";
 import PageLayout from "../../components/ui/PageLayout";
 
+/**
+ * Сторінка обліку інвентаризаційних записів та залишків підприємства
+ */
 export default function StockPage() {
 
     const cols = [
@@ -26,13 +29,11 @@ export default function StockPage() {
         async function loadInventory() {
             try {
                 const inventory = await StockService.getInventory();
-                console.log(inventory);
-                console.log(inventory[0]?.qty);
-                const sortedById = [...inventory].sort((a,b) => a.id - b.id);
+                const sorted = [...inventory].sort((a, b) => new Date(a.expiryDate) - new Date(b.expiryDate));
 
                 setTableState(prev => ({
                     ...prev,
-                    rows: StockMapper.toTableRows(sortedById, "inventory")
+                    rows: StockMapper.toTableRows(sorted, "inventory")
                 }));
 
             } catch (error) {

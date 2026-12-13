@@ -1,6 +1,9 @@
 import ApiService from "../core/ApiService";
 import { jwtDecode } from "jwt-decode";
 
+/**
+ * Клас для централізованого виконання HTTP-запитів до серверної частини.
+ */
 class UserService {
   #endpoint = "/api/users";
 

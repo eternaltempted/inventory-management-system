@@ -12,6 +12,9 @@ import InboundReceiptPage from "./pages/receipt/InboundReceiptPage";
 import CounterpartyPage from "./pages/user/CounterpartyPage";
 import OutboundReceiptPage from "./pages/receipt/OutboundReceiptPage";
 
+/**
+ * Маршрутизація між сторінками застосунку
+ */
 export default function App() {
     return (
         <Routes>

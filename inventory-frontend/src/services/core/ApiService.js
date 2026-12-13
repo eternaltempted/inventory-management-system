@@ -1,3 +1,7 @@
+
+/**
+ * Сервіс для формування HTTP-запитів до серверноїх частини
+ */
 class ApiService {
   #baseURL = "http://localhost:8080";
 

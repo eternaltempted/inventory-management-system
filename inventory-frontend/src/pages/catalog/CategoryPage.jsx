@@ -9,6 +9,9 @@ import CategoryForm from "../../components/forms/catalog/CategoryForm";
 import CategoryDetails from "../../components/forms/catalog/CategoryDetails";
 import PageLayout from "../../components/ui/PageLayout";
 
+/**
+ * Сторінка обліку категорій товарних позицій підприємства
+ */
 export default function CategoryPage() {
   const cols = [
     "Ідентифікатор категорії",
@@ -184,11 +187,11 @@ export default function CategoryPage() {
         isOpen={modalState.showConfirm}
         title="Скасування змін"
         description="Усі зміни, що були внесені до цієї форми не зберігаються. Чи бажаєте продовжити?"
-        onSubmit={() => {
+        onConfirm={() => {
           setCategoryData(CategoryMapper.toFormData());
           resetModal();
         }}
-        onClose={() =>
+        onCancel={() =>
           setModalState((prev) => ({
             ...prev,
             showConfirm: false,

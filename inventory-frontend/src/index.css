@@ -27,3 +27,8 @@ body {
   min-height: 100vh;
   background-color: #fcfcfd;
 }
+
+.textarea {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

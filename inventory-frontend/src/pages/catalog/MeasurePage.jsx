@@ -13,6 +13,9 @@ import MeasureForm from "../../components/forms/catalog/MeasureForm";
 import MeasureDetails from "../../components/forms/catalog/MeasureDetails";
 import PageLayout from "../../components/ui/PageLayout";
 
+/**
+ * Сторінка обліку одиниць виміру підприємства
+ */
 export default function MeasurePage() {
   const cols = [
     "Ідентифікатор",
@@ -183,8 +186,8 @@ export default function MeasurePage() {
         isOpen={showConfirmModal}
         title="Скасування змін"
         description="Усі зміни, внесені до цієї форми, буде втрачено. Чи бажаєте продовжити?"
-        onSubmit={resetModal}
-        onClose={() => setShowConfirmModal(false)}
+        onConfirm={resetModal}
+        onCancel={() => setShowConfirmModal(false)}
       />
 
       <PageLayout

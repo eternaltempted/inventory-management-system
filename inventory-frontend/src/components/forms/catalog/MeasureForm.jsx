@@ -32,6 +32,7 @@ export default function MeasureForm({
                         required
                         value={measureData.measureName}
                         onChange={e => updateField("measureName", e.target.value)}
+                        maxLength={10}
                         />
                     </fieldset>
                     <fieldset className="fieldset">
@@ -41,6 +42,7 @@ export default function MeasureForm({
                         required
                         value={measureData.measureSymbol}
                         onChange={e => updateField("measureSymbol", e.target.value)}
+                        maxLength={10}
                         />
                     </fieldset>
                     </div>

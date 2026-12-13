@@ -2,8 +2,14 @@ import MeasureMapper from "../../mappers/catalog/MeasureMapper";
 import ProductService from "../../services/catalog/ProductService";
 
 /**
- * Хук, що використовується для керування подіями та
- * повторного використання логіки роботи з модальними вікнами, сповіщеннями
+ * Хук для керування подіями одиниць виміру.
+ * @param counterpartyData - дані одиниці виміру
+ * @param setCounterpartyData - функція оновлення даних одиниці виміру
+ * @param setTableState - функція оновлення даних таблиці одиниць виміру
+ * @param setNotification - функція створення сповіщення про виконання операцій
+ * @param modalState - дані модального вікна
+ * @param setModalState - функція оновлення даних модального вікна
+ * @returns функції для створення, редагування, перегляду та видалення одиниць виміру
  */
 export default function useMeasureEventHandler({
   measureData,

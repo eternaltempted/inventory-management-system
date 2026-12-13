@@ -2,6 +2,19 @@ import OutboundReceiptItemMapper from "../../mappers/receipt/OutboundReceiptItem
 import OutboundReceiptMapper from "../../mappers/receipt/OutboundReceiptMapper";
 import OutboundReceiptService from "../../services/receipt/OutboundReceiptService";
 
+/**
+ * Хук для керування подіями обліку видаткових накладних
+ * @param outboundReceiptData - дані видаткових накладних
+ * @param setOutboundReceiptData - функція оновлення даних видаткових накладних
+ * @param setRows - функція оновлення рядків таблиці сторінки обліку видаткових накладних
+ * @param setNotification - функція створення сповіщення про виконання операцій
+ * @param modalState - дані модального вікна
+ * @param setModalState - функція оновлення даних модального вікна
+ * @param itemData - дані про конкретну позицію
+ * @param setItemData - функція оновлення даних товарної позиції, що додається до видаткової накладної
+ * @param setReceiptItems - функція оновлення товарних позицій накладної у разі додавання товара до накладної
+ * @returns функції для створення, редагування, перегляду, проведення, призначення водія та видалення видаткових накладних
+ */
 export default function useOutboundReceiptEventHandler({
   outboundReceiptData,
   setOutboundReceiptData,
@@ -65,7 +78,8 @@ export default function useOutboundReceiptEventHandler({
 
   const handleSaveNewReceipt = async () => {
     try {
-      const request = OutboundReceiptMapper.toCreateRequest(outboundReceiptData);
+      const request =
+        OutboundReceiptMapper.toCreateRequest(outboundReceiptData);
       await OutboundReceiptService.createReceipt(request);
 
       await refreshReceipts();
@@ -236,7 +250,7 @@ export default function useOutboundReceiptEventHandler({
           message: "Видаткової накладної не існує в системі.",
         });
         return;
-    }
+      }
 
       setItemData(OutboundReceiptMapper.toAssignCourierData());
 
@@ -279,7 +293,7 @@ export default function useOutboundReceiptEventHandler({
     try {
       const request = OutboundReceiptItemMapper.toCreateRequest(
         itemData,
-        modalState.selectedId
+        modalState.selectedId,
       );
       await OutboundReceiptService.addItem(modalState.selectedId, request);
       const items = await OutboundReceiptService.getItems(

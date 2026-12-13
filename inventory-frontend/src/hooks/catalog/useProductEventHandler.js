@@ -2,7 +2,14 @@ import ProductMapper from "../../mappers/catalog/ProductMapper";
 import ProductService from "../../services/catalog/ProductService";
 
 /**
- * 
+ * Хук для керування подіями товарними позиціями.
+ * @param counterpartyData - дані товару
+ * @param setCounterpartyData - функція оновлення даних товару
+ * @param setTableState - функція оновлення даних таблиці товарними позиціями
+ * @param setNotification - функція створення сповіщення про виконання операцій
+ * @param modalState - дані модального вікна
+ * @param setModalState - функція оновлення даних модального вікна
+ * @returns функції для створення, редагування, перегляду та видалення товарної позиції
  */
 export default function useProductEventHandler({
   productData,
@@ -102,6 +109,11 @@ export default function useProductEventHandler({
         initialData: mappedData,
         showConfirm: false,
       });
+
+      console.log("Product from API:", product);
+      console.log("Mapped data:", mappedData);
+      console.log("Categories:", product.categoryId);
+
     } catch (error) {
       setNotification({
         type: "error",

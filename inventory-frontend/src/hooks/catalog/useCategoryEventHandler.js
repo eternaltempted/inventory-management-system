@@ -1,6 +1,16 @@
 import CategoryMapper from "../../mappers/catalog/CategoryMapper";
 import ProductService from "../../services/catalog/ProductService";
 
+/**
+ * Хук для керування подіями категорій товарних позицій.
+ * @param categoryData - дані категорії
+ * @param setCategoryData - функція оновлення даних категорії
+ * @param setTableState - функція оновлення даних таблиці категорій 
+ * @param setNotification - функція створення сповіщення про виконання операцій
+ * @param modalState - дані модального вікна
+ * @param setModalState - функція оновлення даних модального вікна
+ * @returns функції для створення, редагування, перегляду та видалення категорій товарів
+ */
 export default function useCategoryEventHandler({
   categoryData,
   setCategoryData,

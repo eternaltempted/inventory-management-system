@@ -1,10 +1,15 @@
+import DateFormatter from "../../util/DateFormatter";
+
+/**
+ * Клас для перетворення отриманих даних з серверної частини в різні формати
+ */
 export default class InboundReceiptMapper {
   static toTableRows(receipts) {
     return receipts.map((receipt) => [
       receipt.id,
       receipt.title,
       receipt.currentStatus,
-      receipt.deliveredAt,
+      DateFormatter.formatDate(receipt.deliveredAt),
       receipt.totalSumWithoutVat,
       receipt.totalSumWithVat,
     ]);
@@ -15,12 +20,12 @@ export default class InboundReceiptMapper {
       id: data.id,
       title: data.title,
       currentStatus: data.currentStatus,
-      createdAt: data.createdAt,
+      createdAt: DateFormatter.formatDate(data.createdAt),
       createdBy: data.createdByEmail,
-      updatedAt: data.updatedAt,
+      updatedAt: DateFormatter.formatDate(data.updatedAt),
       updatedBy: data.updatedByEmail,
       counterparty: data.counterpartyEmail,
-      deliveredAt: data.deliveredAt,
+      deliveredAt: DateFormatter.formatDate(data.deliveredAt),
       totalSumWithoutVat: data.totalSumWithoutVat,
       totalSumWithVat: data.totalSumWithVat,
     };

@@ -8,14 +8,17 @@ import useCounterpartyEventHandler from "../../hooks/catalog/useCounterpartyEven
 import ConfirmModal from "../../components/modals/ConfirmModal";
 import PageLayout from "../../components/ui/PageLayout";
 
+/**
+ * Сторінка обліку контрагентів підприємства
+ */
 export default function CounterpartyPage() {
   const cols = [
     "Ідентифікатор",
     "Ім'я",
     "Прізвище",
     "Компанія",
-    "Номер телефону",
     "Ел. пошта",
+    "Номер телефону",
     "Місто",
     "Область",
     "Район",

@@ -124,8 +124,10 @@ export default function OutboundReceiptItemForm({
                         batchId: selected ? selected.batchId : "",
                         qty: "",
                         }));
+                        
                     }}
                     list="suggestions"
+                    maxLength={60}
                     />
 
                     <p className="label text-sm">
@@ -160,6 +162,7 @@ export default function OutboundReceiptItemForm({
                                         selectedInventoryProduct.batchNumber
                                     }
                                     className="input input-bordered w-full"
+                                    maxLength={10}
                                 />
                             </fieldset>
 
@@ -265,7 +268,7 @@ export default function OutboundReceiptItemForm({
                         Додані товари
                     </h2>
 
-                    <span className="badge badge-primary">
+                    <span className="badge badge-primary rounded">
                         {receiptItems.length}
                     </span>
                 </div>
@@ -282,9 +285,8 @@ export default function OutboundReceiptItemForm({
 
                                     <div className="flex items-center justify-between">
                                         <span className="font-semibold">
-                                            Партія №{item.batchId}
+                                            Партія №{item.batchId} ({item.batchNumber})
                                         </span>
-
                                         <span className="badge badge-ghost">
                                             ПДВ {item.vatPercentage}%
                                         </span>

@@ -5,6 +5,9 @@ import { useNavigate } from "react-router-dom";
 import Notification from "../components/ui/Notification";
 import UserService from "../services/user/UserService";
 
+/**
+ * Сторінка входу у вебзастосунок
+ */
 export default function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -36,7 +39,7 @@ export default function LoginPage() {
                 onClose={() => setNotification(null)}/>
         )}
 
-        <section className="bg-gray-200">
+        <section className="bg-[#599DFF]">
             <div className="flex flex-col items-center justify-center min-h-screen">
                 <form onSubmit={handleLogin} className="fieldset flex flex-col bg-white border-base-200 rounded-xl w-xs  border p-8">
                     <div className="py-2">
@@ -68,7 +71,7 @@ export default function LoginPage() {
                 </form>
                 <div className="p-4">
                     <a onClick={() => setShowModal(true)} className="cursor-pointer">
-                        <p className="text-sm text-gray-800">Про продукт</p>
+                        <p className="text-sm text-white">Про продукт</p>
                     </a>
                     <DeveloperCard isOpen={showModal} onClose={() => setShowModal(false)}/>
                 </div>

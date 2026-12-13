@@ -41,6 +41,8 @@ export default function ProductForm({
                         value={productData.sku}
                         disabled={isEdit}
                         onChange={e => updateField("sku", e.target.value)}
+                        required={!isEdit}
+                        maxLength={10}
                         />
                     </fieldset>
 
@@ -51,15 +53,17 @@ export default function ProductForm({
                         value={productData.name}
                         onChange={e => updateField("name", e.target.value)}
                         required
+                        maxLength={60}
                         />
                     </fieldset>
 
                     <fieldset className="fieldset">
                         <legend className="fieldset-legend">Опис товару</legend>
                         <textarea
-                        className="textarea textarea-bordered w-full"
+                        className="textarea textarea-bordered w-full resize-none"
                         value={productData.description ?? ""}
                         onChange={e => updateField("description", e.target.value)}
+                        maxLength={60}
                         />
                     </fieldset>
 
@@ -68,7 +72,7 @@ export default function ProductForm({
                         <select
                         className="select select-bordered w-full"
                         value={productData.categoryId}
-                        onChange={e => updateField("categoryId", Number(e.target.value))}
+                        onChange={e => updateField("categoryId", e.target.value)}
                         required
                         >
                         <option value="" disabled>Оберіть категорію</option>

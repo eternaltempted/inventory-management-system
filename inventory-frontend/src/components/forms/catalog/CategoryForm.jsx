@@ -29,8 +29,11 @@ export default function CategoryForm({
                         <input
                         className="input input-bordered w-full"
                         value={categoryData.title}
+                        required
                         onChange={e => updateField("title", e.target.value)}
+                        maxLength={30}
                         />
+                        
                     </fieldset>
                     </div>
                 </section>

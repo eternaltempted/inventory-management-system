@@ -3,6 +3,11 @@ import FormModal from "../../modals/FormModal";
 import UserService from "../../../services/user/UserService";
 import Notification from "../Notification";
 
+/**
+ * Модальне вікно користувача системи для налаштування загальної інформації про нього
+ * @param isOpen - визначає, чи відкрите модальне вікно
+ * @param onClose - обробник дії при закритті модального вікна налаштувань
+ */
 export default function UserSettingsModal({isOpen, onClose}) {
     const [formData, setFormData] = useState({
         firstName: "",

@@ -15,6 +15,9 @@ import InboundReceiptForm from "../../components/forms/receipt/InboundReceiptFor
 import InboundReceiptItemForm from "../../components/forms/receipt/InboundReceiptItemForm";
 import InboundReceiptItemMapper from "../../mappers/receipt/InboundReceiptItemMapper";
 
+/**
+ * Сторінка обліку надходжень до підприємства
+ */
 export default function InboundReceiptPage() {
   const cols = [
     "ID",

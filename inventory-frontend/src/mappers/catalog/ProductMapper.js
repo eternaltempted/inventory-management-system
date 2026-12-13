@@ -1,3 +1,8 @@
+import DateFormatter from "../../util/DateFormatter";
+
+/**
+ * Клас для перетворення отриманих даних з серверної частини в різні формати
+ */
 export default class ProductMapper {
   static toTableRows(products) {
     return products.map((product) => [
@@ -16,8 +21,8 @@ export default class ProductMapper {
       sku: product.sku ?? "",
       name: product.name ?? "",
       description: product.description ?? "",
-      categoryId: product.categoryId ?? "",
-      unitMeasureId: product.unitMeasureId ?? "",
+      categoryId: String(product.categoryId ?? ""),
+      unitMeasureId: String(product.unitMeasureId ?? ""),
       unitPrice: product.unitPrice ?? "",
       abcClassification: product.abcClassification ?? null,
       isFragile: product.isFragile ?? false,
@@ -73,9 +78,9 @@ export default class ProductMapper {
       containsToxicSubstance: data.containsToxicSubstance,
       isTemperatureSensitive: data.isTemperatureSensitive,
       requiresExpiryControl: data.requiresExpiryControl,
-      createdAt: data.createdAt,
+      createdAt: DateFormatter.formatDate(data.createdAt),
       createdBy: data.createdByEmail,
-      updatedAt: data.updatedAt,
+      updatedAt: DateFormatter.formatDate(data.updatedAt),
       updatedBy: data.updatedByEmail,
     };
   }

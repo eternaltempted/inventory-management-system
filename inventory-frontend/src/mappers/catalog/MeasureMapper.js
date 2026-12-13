@@ -1,3 +1,6 @@
+/**
+ * Клас для перетворення отриманих даних з серверної частини в різні формати
+ */
 export default class MeasureMapper {
   static from(measures) {
     return measures.map((measure) => ({

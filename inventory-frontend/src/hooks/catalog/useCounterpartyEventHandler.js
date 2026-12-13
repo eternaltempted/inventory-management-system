@@ -1,6 +1,16 @@
 import CounterpartyMapper from "../../mappers/user/CounterpartyMapper";
 import CounterpartyService from "../../services/user/CounterpartyService";
 
+/**
+ * Хук для керування подіями контрагентів.
+ * @param counterpartyData - дані контрагента
+ * @param setCounterpartyData - функція оновлення даних контрагента
+ * @param setTableState - функція оновлення даних таблиці контрагентів
+ * @param setNotification - функція створення сповіщення про виконання операцій
+ * @param modalState - дані модального вікна
+ * @param setModalState - функція оновлення даних модального вікна
+ * @returns функції для створення, редагування, перегляду та видалення контрагентів
+ */
 export default function useCounterpartyEventHandler({
   counterpartyData,
   setCounterpartyData,

@@ -5,6 +5,10 @@ import { useState } from "react";
 import ConfirmModal from "../../modals/ConfirmModal";
 import Notification from "../Notification";
 
+/**
+ * Частина навігації, відповідальна за навігацію до сторінки логіну при завершенні сеансу
+ * @params onOpenSettings - визначає відображення налаштувань (за замовучванням - false)
+ */
 export default function UserMenu({onOpenSettings}) {
 
     const [showModal, setShowModal] = useState(false);

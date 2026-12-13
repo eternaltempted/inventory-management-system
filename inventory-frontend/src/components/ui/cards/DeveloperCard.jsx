@@ -2,6 +2,8 @@ import Modal from "../../modals/Modal"
 
 /**
  * Картка про розробника та продукт
+ * @param isOpen - визначає статус модального вікна (за замовчуванням - false)
+ * @param onClose - обробник дії закриття модального вікна
  */
 export default function DeveloperCard({isOpen, onClose}) {
    return <>

@@ -16,6 +16,9 @@ import OutboundReceiptItemMapper from "../../mappers/receipt/OutboundReceiptItem
 import UserService from "../../services/user/UserService";
 import UserMapper from "../../mappers/user/UserMapper";
 
+/**
+ * Сторінка обліку відвантажень від підприємства
+ */
 export default function OutboundReceiptPage() {
   const cols = [
     "ID",

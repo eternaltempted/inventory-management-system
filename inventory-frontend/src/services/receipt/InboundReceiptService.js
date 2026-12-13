@@ -1,5 +1,8 @@
 import ApiService from "../core/ApiService";
 
+/**
+ * Клас для централізованого виконання HTTP-запитів до серверної частини.
+ */
 class InboundReceiptService {
   #endpoint = "/api/inbound-receipts";
 

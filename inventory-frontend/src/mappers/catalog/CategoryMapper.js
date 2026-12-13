@@ -1,3 +1,8 @@
+import DateFormatter from "../../util/DateFormatter";
+
+/**
+ * Клас для перетворення отриманих даних з серверної частини в різні формати
+ */
 export default class CategoryMapper {
   static from(categories) {
     return categories.map((category) => ({
@@ -10,7 +15,7 @@ export default class CategoryMapper {
     return categories.map((category) => [
       category.id,
       category.title,
-      category.createdAt,
+      DateFormatter.formatDate(category.createdAt),
       category.createdByEmail,
     ]);
   }
@@ -37,7 +42,7 @@ export default class CategoryMapper {
     return {
       id: data.id,
       categoryTitle: data.title,
-      createdAt: data.createdAt,
+      createdAt: DateFormatter.formatDate(data.createdAt),
       createdBy: data.createdBy,
     };
   }

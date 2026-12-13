@@ -7,8 +7,23 @@ import OutboundReceiptService from "../../services/receipt/OutboundReceiptServic
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function calcDashboard(stock, inbound, outbound, now = new Date()) {
-    const T = now.getTime();
+/**
+ * Розрахунок формул для формування звітності підприємства
+ * @param stock - інвентаризаційні записи підприємства
+ * @param inbound - прибуткові накладні підприємства
+ * @param outbound - видаткові накладні підприємства
+ * @returns Об'єкт з наступними розрахунками:
+ * - загальна кількість товарів в інвентарі
+ * - позицій у наявності r.qty > 0, де r - кількість товарів однієї партії в інвентарі)
+ * - позиції, термін придатності яких закінчується за 30 діб
+ * - позиції, термін придатності яких вже вибув
+ * - кількість проведених прибуткових накладних через статус COMPLETED
+ * - кількість проведених видаткових накладних через статус COMPLETED
+ * - позиції, термін придатності яких скоро закінчується (до 5 позицій з найранішним терміном придатності)
+ */
+function calcDashboard(stock, inbound, outbound) {
+
+    const T = new Date().getTime();
     const daysLeft = (r) => (new Date(r.expiryDate).getTime() - T) / DAY_MS;
 
     return {
@@ -26,6 +41,9 @@ function calcDashboard(stock, inbound, outbound, now = new Date()) {
     };
 }
 
+/**
+ * Сторінка з відображенням підсумкової інформації про залишки підприємства
+ */
 export default function DashboardPage() {
     const [user, setUser] = useState({});
     const [stock, setStock] = useState([]);

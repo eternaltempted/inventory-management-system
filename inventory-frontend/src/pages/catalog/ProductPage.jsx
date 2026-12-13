@@ -14,6 +14,9 @@ import ProductForm from "../../components/forms/catalog/ProductForm";
 import ProductDetails from "../../components/forms/catalog/ProductDetails";
 import PageLayout from "../../components/ui/PageLayout";
 
+/**
+ * Сторінка обліку товарних одиниць підприємства
+ */
 export default function ProductPage() {
   const [tableState, setTableState] = useState({
     rows: [],
