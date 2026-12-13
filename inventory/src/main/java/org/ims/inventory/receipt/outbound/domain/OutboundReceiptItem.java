@@ -84,6 +84,10 @@ public class OutboundReceiptItem {
             BigDecimal priceWithVat,
             VatRate rate
     ) {
+        this.id = new OutboundReceiptItemId(
+                outboundReceipt.getId(),
+                batch.getId()
+        );
         this.outboundReceipt = outboundReceipt;
         this.batch = batch;
         this.qty = qty;

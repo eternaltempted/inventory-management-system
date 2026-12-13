@@ -29,6 +29,7 @@ public class InboundReceiptDTO {
             @Size(max=100, message = "Назва прибуткової накладної не може перевищувати 100 символів.")
             String title,
             Integer counterpartyId,
+            
             @PastOrPresent(message = "Дата доставки продукції за прибутковою накладною не може бути в майбутньому.")
             OffsetDateTime deliveredAt
     ) {}

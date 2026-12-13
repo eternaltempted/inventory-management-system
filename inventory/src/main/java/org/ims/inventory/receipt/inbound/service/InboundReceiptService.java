@@ -79,6 +79,10 @@ public class InboundReceiptService {
                 user
         );
 
+        if (dto.deliveredAt() != null && dto.deliveredAt().isBefore(OffsetDateTime.now())) {
+            receipt.setDeliveryDate(dto.deliveredAt(), user);
+        }
+
         return InboundReceiptResponse.toResponse(receipts.save(receipt));
     }
 

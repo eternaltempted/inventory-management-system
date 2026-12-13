@@ -19,18 +19,18 @@ public class Counterparty {
     @Column(name = "id", nullable = false, updatable = false)
     private Integer id;
 
-    @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄҐґ']+")
+    @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄҐґ']*")
     @Size(max = 60)
     @Column(name = "first_name", length = 60)
     private String firstName;
 
-    @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄҐґ']+")
+    @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄҐґ']*")
     @Size(max = 60)
     @Column(name = "surname", length = 60)
     private String surname;
 
     @Size(max = 100)
-    @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄҐґ. '-]+")
+    @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄҐґ. '-]*")
     @Column(name = "company_name", length = 100)
     private String companyName;
 
@@ -65,7 +65,7 @@ public class Counterparty {
     private String postalCode;
 
     @Size(max = 100)
-    @NotBlank @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄҐґ0-9., ']+")
+    @NotBlank @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄҐґ0-9., -']+")
     @Column(name = "street_address", length = 100)
     private String streetAddress;
 

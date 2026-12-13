@@ -69,8 +69,11 @@ public class InboundReceiptItem {
      * Вкладений статичний екземпляр класу для створення складеного ключа для кожного товару в прибутковій накладній.
      */
     @Embeddable
+    @Getter
+    @Setter
     @EqualsAndHashCode
-    @NoArgsConstructor @AllArgsConstructor
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class InboundReceiptItemId implements Serializable {
         private Long inboundReceiptId;
         private Long batchId;
@@ -102,6 +105,10 @@ public class InboundReceiptItem {
             String reasonOfDeviation,
             BigDecimal unitPrice
     ) {
+        this.id = new InboundReceiptItemId(
+                receipt.getId(),
+                batch.getId()
+        );
         this.inboundReceipt = receipt;
         this.batch = batch;
         this.priceWithoutVat = priceWithoutVat;
