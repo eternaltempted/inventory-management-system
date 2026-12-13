@@ -27,6 +27,7 @@ import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -79,6 +80,12 @@ public class OutboundReceiptItemService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Інвентаризаційного запису партії продукції не знайдено."
                 ));
+
+        if (batch.getExpiryDate().isBefore(LocalDate.now())) {
+            throw new BusinessRuleViolationException(
+                    "Термін придатності товару вибув, товар неможливо відвантажити. Будь ласка, виконайте операцію списання."
+            );
+        }
 
         if (items.existsById(new OutboundReceiptItem.OutboundReceiptItemId(receiptId, batch.getId()))) {
             throw new BusinessRuleViolationException(
