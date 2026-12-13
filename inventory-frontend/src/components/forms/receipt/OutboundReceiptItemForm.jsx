@@ -3,6 +3,13 @@ import VatRateService from "../../../services/VatRateService";
 import StockService from "../../../services/inventory/StockService";
 import ProductService from "../../../services/catalog/ProductService";
 
+/**
+ * Форма для заповнення деталей про товарні позиції конкретної видаткової накладної
+ * @param itemData - дані товарної позиції з форми
+ * @param setItemData - функція для оновлення даних товарної позиції у формі
+ * @param receiptItems - список товарних позицій накладної
+ * @param setNotification - функція відображення сповіщень
+ */
 export default function OutboundReceiptItemForm({
     itemData,
     setItemData,

@@ -4,6 +4,9 @@ import UserMenu from "./UserMenu";
 import { useState } from "react";
 import UserSettingsModal from "./UserSettingsModal";
 
+/**
+ * Хедер з навігацією та кнопками для керування користувацькими налаштуваннями
+ */
 export default function Header() {
 
     const [showSettings, setShowSettings] = useState(false);

@@ -1,3 +1,12 @@
+
+/**
+ * Стандартне модальне вікно перегляду інформації
+ * @param isOpen - перевіряється, чи відкрите модальне вікно
+ * @param onClose - дія, що відбувається під час натиснення на кнопку закриття модального вікна
+ * @param title - заголовок модального вікна
+ * @param titleStyle - стилі заголовка модального вікна
+ * @param children - дочірній елемент, яким можна керувати
+ */
 export default function Modal({isOpen, onClose, title, titleStyle, children}) {
     if (!isOpen) return null;
 

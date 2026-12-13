@@ -2,6 +2,14 @@ import { useEffect, useState } from "react";
 import ProductService from "../../../services/catalog/ProductService";
 import VatRateService from "../../../services/VatRateService";
 
+
+/**
+ * Форма для заповнення деталей про товарні позиції конкретної прибуткової накладної
+ * @param itemData - дані товарної позиції з форми
+ * @param setItemData - функція для оновлення даних товарної позиції у формі
+ * @param receiptItems - список товарних позицій накладної
+ * @param setNotification - функція відображення сповіщень
+ */
 export default function InboundReceiptItemForm({
     itemData,
     setItemData,

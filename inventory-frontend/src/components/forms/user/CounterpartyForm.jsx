@@ -1,4 +1,9 @@
 
+/**
+ * Форма для створення контрагента
+ * @param counterpartyData - дані контрагента з форми
+ * @param setCounterpartyData - функція встановлення даних контрагента
+ */
 export default function CounterpartyForm({
     counterpartyData,
     setCounterpartyData

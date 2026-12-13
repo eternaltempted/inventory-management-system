@@ -1,4 +1,7 @@
-
+/**
+ * Відображення модального вікна деталей категорії товару
+ * @param categoryData - дані категорії товару
+ */
 export default function CategoryDetails({ categoryData }) {
     const sections = [
         {

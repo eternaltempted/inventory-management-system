@@ -60,6 +60,8 @@ export default function DeveloperCard({isOpen, onClose}) {
             <div className="badge badge-neutral badge-outline">React</div>
             <div className="badge badge-neutral badge-outline">Tailwind CSS</div>
             <div className="badge badge-neutral badge-outline">DaisyUI</div>
+            <div className="badge badge-neutral badge-outline">Recharts</div>
+            <div className="badge badge-neutral badge-outline">Tabler</div>
             </div>
         </div>
     </Modal>

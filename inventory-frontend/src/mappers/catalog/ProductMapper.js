@@ -75,7 +75,7 @@ export default class ProductMapper {
       requiresExpiryControl: data.requiresExpiryControl,
       createdAt: data.createdAt,
       createdBy: data.createdByEmail,
-      updatedAt: data.createdAt,
+      updatedAt: data.updatedAt,
       updatedBy: data.updatedByEmail,
     };
   }

@@ -1,3 +1,11 @@
+/**
+ * Форма для створення прибуткової накладної
+ * @param inboundReceiptData - дані прибуткової накладної з форми
+ * @param setInboundReceiptData - функція встановлення даних прибуткової накладної 
+ * @param counterparties - масив контрагентів підприємства
+ * @param isEdit - встановлює значення для відображення модального вікна з формою для редагування
+ * @param isCreate - встановлює значення для відображення модального вікна з формою для створення
+ */
 export default function InboundReceiptForm({
     inboundReceiptData,
     setInboundReceiptData,

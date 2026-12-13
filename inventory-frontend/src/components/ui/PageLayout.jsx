@@ -1,6 +1,18 @@
 import Pagination from "./Pagination";
 import Table from "./Table";
 
+/**
+ * Шаблон сторінки для обліку з пагінацією та таблицею.
+ * @param title - назва сторінки
+ * @param description - опис сторінки
+ * @param buttons - назви кнопок сторінки (наприклад, кнопка створення)
+ * @param displayButtons - відображення кнопок в таблиці (за замовучуванням - false)
+ * @param onAction - обробник дій користувача у разі натиснення на кнопку
+ * @param tableState - стан таблиці (її рядки, параметри пошуку та пагінація)
+ * @param setTableState - керування станом таблиці (зміна кількості відображених рядків, пошуковий запит тощо)
+ * @param cols - стовпці таблиці, що використовуються у внутрішньому компоненті Table
+ * @param rows - рядки таблиці, що використовуються у внутрішньому компоненті Table
+ */
 export default function PageLayout({
     title,
     description,
@@ -30,7 +42,7 @@ export default function PageLayout({
 }) {
     
     return (<>
-          <div className="p-12 flex flex-col flex-wrap gap-12">
+    <div className="p-12 flex flex-col flex-wrap gap-12">
         <div className="flex flex-row justify-between">
           <div className="flex flex-col">
             <h2 className="text-xl font-bold">{title}</h2>

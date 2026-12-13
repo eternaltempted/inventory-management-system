@@ -1,6 +1,9 @@
 import ProductMapper from "../../mappers/catalog/ProductMapper";
 import ProductService from "../../services/catalog/ProductService";
 
+/**
+ * 
+ */
 export default function useProductEventHandler({
   productData,
   setProductData,

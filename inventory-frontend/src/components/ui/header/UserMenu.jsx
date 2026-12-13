@@ -45,8 +45,8 @@ export default function UserMenu({onOpenSettings}) {
             isOpen={showModal}
             title="Вихід із системи"
             description="Ви впевнені, що хочете завершити сеанс?"
-            onClose={() => setShowModal(false)}
-            onSubmit={handleLogout}
+            onCancel={() => setShowModal(false)}
+            onConfirm={handleLogout}
         />
 
         <div className="navbar-end flex flex-row gap-2">

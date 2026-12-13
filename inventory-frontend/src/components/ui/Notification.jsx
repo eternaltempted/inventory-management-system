@@ -7,6 +7,9 @@ import {
     IconX
 } from "@tabler/icons-react";
 
+/**
+ * Стилі сповіщень з іконками, кольорами, фоном та заголовком
+ */
 const styles = {
     success: {
         icon: IconCheck,
@@ -34,6 +37,13 @@ const styles = {
     }
 };
 
+/**
+ * Компонент сповіщення 
+ * @param errors - список помилок у разі їх перехоплення через try/catch
+ * @param message - повідомлення сповіщення
+ * @param type - тип сповіщення (за замовчуванням - success)
+ * @param onClose - дія, що відбувається після закінчення таймера або при закритті сповіщення вручну
+ */
 export default function Notification({ errors, message, type = "success", onClose }) {
     useEffect(() => {
         const timer = setTimeout(onClose, 5000);

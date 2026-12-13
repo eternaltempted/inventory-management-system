@@ -1,11 +1,21 @@
+/**
+ * Форма для створення товарної позиції
+ * @param productData - дані товарної позиції з форми
+ * @param setProductData - функція встановлення даних товарної позиції
+ * @param categories - масив категорій товарних позицій
+ * @param measures - масив одиниць виміру товарних позицій
+ * @param isEdit - встановлює значення для відображення модального вікна з формою для редагування
+ * @param isCreate - встановлює значення для відображення модального вікна з формою для створення
+ */
 export default function ProductForm({
     productData,
     setProductData,
-    categories,
-    measures,
+    categories = [],
+    measures = [],
     isEdit = false,
     isCreate = false
 }) {
+
     const updateField = (field, value) => {
         setProductData(prev => ({
             ...prev,

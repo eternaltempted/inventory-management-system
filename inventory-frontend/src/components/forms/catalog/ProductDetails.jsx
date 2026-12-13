@@ -1,3 +1,7 @@
+/**
+ * Відображення модального вікна деталей товарної одиниці
+ * @param productData - дані товарної позиції
+ */
 export default function ProductDetails({ productData }) {
     const sections = [
         {

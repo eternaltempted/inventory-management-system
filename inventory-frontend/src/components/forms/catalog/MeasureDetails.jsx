@@ -1,3 +1,7 @@
+/**
+ * Відображення модального вікна деталей одиниці виміру
+ * @param measureData - дані одиниці виміру
+ */
 export default function MeasureDetails({ measureData }) {
     const sections = [
         {

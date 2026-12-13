@@ -1,4 +1,10 @@
 
+/**
+ * Пагінація (розділення рядків таблиці з конкретним лімітом).
+ * Використовується як окремий компонент для шаблону сторінки обліку.
+ * @param tableState - стан таблиці (її рядки, конкретні значення для встановлення лімітів пагінації тощо)
+ * @param setTableState - надання можливості керувати станом таблиці (змінювати параметри пошуку, сторінки, рядків)
+ */
 export default function Pagination({ tableState, setTableState }) {
   const filteredRows = tableState.rows.filter((row) =>
     row.some((cell) =>

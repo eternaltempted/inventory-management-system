@@ -8,6 +8,13 @@ import {
     IconTruckDeliveryPin
 } from "@tabler/icons-react";
 
+/**
+ * Компонент таблиці для стандартних сторінок з обліком ТМЦ
+ * @param cols - стовпці таблиці
+ * @param rows - рядки таблиці
+ * @param actions - обробник дій при натисненні на кнопку
+ * @param showButtons - відображення кнопок таблиці залежно від сторінки
+ */
 export default function Table({
     cols = [],
     rows = [],

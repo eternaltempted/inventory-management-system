@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import DeveloperCard from "../cards/DeveloperCard";
 
+/**
+ * Футер з автоматичним підрахунком поточного часу (реалізацію здійснено через useEffect() та useState())
+ * та відображенням основної інформації про проєкт з можливістю відкрити модальне вікно про проєкт
+ */
 export default function Footer() {
     const [time, setTime] = useState(new Date());
     const [modalView, setModalView] = useState(false);
