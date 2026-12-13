@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import VatRateService from "../../../services/VatRateService";
-import StockService from "../../../services/inventory/StockService";
+import StockService from "../../../services/stock/StockService";
 import ProductService from "../../../services/catalog/ProductService";
 
 /**

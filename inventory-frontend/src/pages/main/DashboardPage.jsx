@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import UserService from "../../services/user/UserService";
-import StockService from "../../services/inventory/StockService";
+import StockService from "../../services/stock/StockService";
 import InboundReceiptService from "../../services/receipt/InboundReceiptService";
 import OutboundReceiptService from "../../services/receipt/OutboundReceiptService";
 

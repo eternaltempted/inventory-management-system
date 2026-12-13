@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import StockService from "../../services/inventory/StockService";
-import StockMapper from "../../mappers/inventory/StockMapper";
+import StockService from "../../services/stock/StockService";
+import StockMapper from "../../mappers/stock/StockMapper";
 import Notification from "../../components/ui/Notification";
 import PageLayout from "../../components/ui/PageLayout";
 
