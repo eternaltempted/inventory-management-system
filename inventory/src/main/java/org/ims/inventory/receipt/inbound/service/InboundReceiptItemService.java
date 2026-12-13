@@ -74,6 +74,12 @@ public class InboundReceiptItemService {
                         String.format("Товару #%d не знайдено.", dto.productId())
                 ));
 
+        if (product.requiresExpiryControl() && dto.expiryDate() == null) {
+            throw new BusinessRuleViolationException(
+                    "Товар не можна зареєструвати, оскільки він потребує контролю терміну придатності."
+            );
+        }
+
         ProductBatch batch = batches.save(
                 new ProductBatch(product,
                         dto.batchNumber(),

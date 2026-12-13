@@ -8,6 +8,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 
+import java.util.List;
+
 @Slf4j
 @SpringBootApplication
 @EnableCaching
@@ -24,13 +26,23 @@ public class InventoryApplication {
 	CommandLineRunner init(AccountService accountService) {
 		return args -> {
 
-			String pwd = accountService.createInitialAdmin();
+			List<String> userCredentials = accountService.createInitialAdmin();
 
-			if (pwd == null) {
+			if (userCredentials == null) {
 				return;
 			}
 
-			log.info("Ваш профіль було створено! Будь ласка, скористайтесь паролем: {}", pwd);
+
+			log.info("""
+                    \n
+                    -------------------------------------------------------------------
+                    					Ваш профіль було створено!
+                    	Будь ласка, скористайтесь даними для входу в обліковий запис.
+                    
+                    	Електронна пошта: {}
+                    	Пароль: {}
+                    -------------------------------------------------------------------
+                    """, userCredentials.getLast(), userCredentials.getFirst());
 		};
 	}
 

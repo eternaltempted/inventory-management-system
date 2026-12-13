@@ -190,17 +190,18 @@ public class AccountService {
      * @return повертає пароль, якщо адміністратора не існує, або <code>null</code>, якщо існує.
      */
     @Transactional
-    public String createInitialAdmin() {
+    public List<String> createInitialAdmin() {
         if (accounts.count() > 0) {
             return null;
         }
 
+        String emailAddress = "admin@example.com";
         String password = UUID.randomUUID().toString();
 
         Actor actor = new Actor(
                     "Адміністратор",
                     "Системи",
-                    "admin@example.com",
+                    emailAddress,
                     "+380671234567",
                     Role.ADMINISTRATOR,
                     null
@@ -215,6 +216,6 @@ public class AccountService {
 
             accounts.save(account);
 
-            return password;
+            return List.of(password, emailAddress);
     }
 }
