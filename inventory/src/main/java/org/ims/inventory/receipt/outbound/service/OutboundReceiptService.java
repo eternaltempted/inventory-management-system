@@ -185,7 +185,7 @@ public class OutboundReceiptService {
 
         if (items.isEmpty()) {
             throw new BusinessRuleViolationException(
-                    "Прибуткова накладна не може бути проведена без товарів."
+                    "Видаткова накладна не може бути проведена без товарів."
             );
         }
 
