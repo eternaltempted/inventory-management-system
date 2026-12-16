@@ -17,6 +17,7 @@ import org.ims.inventory.receipt.outbound.repository.OutboundReceiptRepository;
 import org.ims.inventory.security.AccountPrincipal;
 import org.ims.inventory.stock.domain.Inventory;
 import org.ims.inventory.stock.repository.InventoryRepository;
+import org.ims.inventory.stock.repository.ProductBatchRepository;
 import org.ims.inventory.user.domain.Account;
 import org.ims.inventory.user.domain.Counterparty;
 import org.ims.inventory.user.repository.AccountRepository;
@@ -45,6 +46,7 @@ public class OutboundReceiptService {
     private final OutboundReceiptRepository receipts;
     private final OutboundReceiptItemRepository receiptItems;
     private final InventoryRepository inventoryRepository;
+    private final ProductBatchRepository batches;
 
     /**
      * Створення чернетки видаткової накладної.
@@ -153,6 +155,14 @@ public class OutboundReceiptService {
             );
         }
 
+        receiptItems.findAllByOutboundReceipt_Id(id)
+                .forEach(item -> {
+                    receiptItems.delete(item);
+                    receiptItems.flush();
+
+                    batches.delete(item.getBatch());
+                    batches.flush();
+                });
         receipts.delete(receipt);
     }
 
