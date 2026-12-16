@@ -48,8 +48,12 @@ public class AccountService {
         ActorRequest dto = request.actor();
         String email = dto.emailAddress().trim().toLowerCase(Locale.ROOT);
 
+        if (actors.existsByPhoneNumber(dto.phoneNumber().trim())) {
+            throw new ResourceAlreadyExistsException("Користувач з вказаним номером телефону вже існує в системі.");
+        }
+
         if (actors.existsByEmailAddress(email)) {
-            throw new ResourceAlreadyExistsException("Користувач з цією поштою вже існує");
+            throw new ResourceAlreadyExistsException("Користувач з вказаною поштою вже існує в системі.");
         }
 
         Actor actor = new Actor(

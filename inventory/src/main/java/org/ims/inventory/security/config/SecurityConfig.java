@@ -17,7 +17,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import java.util.List;
 
 /**
- * Клас для керування безпековими налаштуваннями вебзастосунку та фільтрами безпеки.
+ * Клас для керування безпековими налаштуваннями вебзастосунку та фільтрами
+ * безпеки.
  */
 @Configuration
 @EnableWebSecurity
@@ -27,11 +28,14 @@ public class SecurityConfig {
     /**
      * Налаштовує ланцюжок фільтрів безпеки HTTP для застосунку.
      * <p>
-     * Конфігурація орієнтована на REST API з автентифікацією через JWT (JSON Web Token) без сесій.
-     * Відкриті лише шляхи входу та обробки помилок, усі інші запити вимагають автентифікації.
+     * Конфігурація орієнтована на REST API з автентифікацією через JWT (JSON Web
+     * Token) без сесій.
+     * Відкриті лише шляхи входу та обробки помилок, усі інші запити вимагають
+     * автентифікації.
      *
-     * @param http HTTP-об'єкт конфігурації безпеки запитів
-     * @param jwtFilter клас фільтра, який гарантує одне виконання на кожне відправлення запиту
+     * @param http      HTTP-об'єкт конфігурації безпеки запитів
+     * @param jwtFilter клас фільтра, який гарантує одне виконання на кожне
+     *                  відправлення запиту
      * @return ланцюжок фільтрів безпеки
      */
     @Bean
@@ -50,16 +54,11 @@ public class SecurityConfig {
                 }))
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/login",
-                                "/swagger-ui/**",
-                                "/v3/api-docs/**",
-                                "/swagger-ui.html"
-                                ).permitAll()
-                        .anyRequest().authenticated()
-                )
+                        .requestMatchers("/auth/login")
+                        .permitAll()
+                        .anyRequest().authenticated())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
@@ -67,6 +66,7 @@ public class SecurityConfig {
     /**
      * Створює кодувальник паролів на основі BCrypt для хешування
      * та перевірки паролів користувачів.
+     * 
      * @return кодувальник паролів BCrypt
      */
     @Bean

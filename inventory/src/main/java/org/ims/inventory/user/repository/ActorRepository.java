@@ -14,4 +14,6 @@ public interface ActorRepository extends JpaRepository<Actor, Integer> {
      * @return <code>true</code>, якщо користувач є, інакше - <code>false</code>
      */
     boolean existsByEmailAddress(String emailAddress);
+
+    boolean existsByPhoneNumber(String phoneNumber);
 }

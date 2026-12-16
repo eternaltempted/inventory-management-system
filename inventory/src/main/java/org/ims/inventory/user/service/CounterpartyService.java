@@ -182,7 +182,6 @@ public class CounterpartyService {
                         String.format("Контрагента з ідентифікатором #%d не знайдено.", id)
                 ));
 
-        // TODO: реалізація here!!!!!!!!!!!
         if (inboundReceiptRepository.existsByCounterparty_Id(id)) {
             throw new ResourceInUseException(
                     "Видалення контрагента неможливе, оскільки він використовується в документах підприємства."

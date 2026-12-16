@@ -25,4 +25,6 @@ public interface ProductBatchRepository extends JpaRepository<ProductBatch, Long
      * @return список партій товарної позиції у порядку спадання за терміном придатності
      */
     List<ProductBatch> findAllByProduct_IdOrderByExpiryDateAsc(Long productId);
+
+    boolean findByIdAndProduct_Id(Long id, Long productId);
 }

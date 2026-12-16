@@ -27,4 +27,13 @@ public interface InboundReceiptItemRepository extends JpaRepository<InboundRecei
      * @return <code>true</code>, якщо використовується, інакше - <code>false</code>
      */
     boolean existsByVatPercentage_Rate(BigDecimal vatPercentageRate);
+
+    /**
+     * Заборона повторного додавання комбінації товару та номера партії в межах однієї накладної.
+     * @param inboundReceiptId унікальний ідентифікатор прибуткової накладної
+     * @param batchProductId унікальний ідентифікатор партії товару
+     * @param batchBatchNumber код партії товару
+     * @return <code>true</code>, якщо існує, інакше - <code>false</code>
+     */
+    boolean existsByInboundReceipt_IdAndBatch_Product_IdAndBatch_BatchNumber(Long inboundReceiptId, Long batchProductId, String batchBatchNumber);
 }

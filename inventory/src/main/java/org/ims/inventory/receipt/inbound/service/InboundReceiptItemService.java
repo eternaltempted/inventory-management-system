@@ -80,6 +80,16 @@ public class InboundReceiptItemService {
             );
         }
 
+        if (receiptItems.existsByInboundReceipt_IdAndBatch_Product_IdAndBatch_BatchNumber(
+                receipt.getId(),
+                product.getId(),
+                dto.batchNumber()
+        )) {
+            throw new BusinessRuleViolationException(
+                    "Цей товар із таким номером партії вже доданий до накладної."
+            );
+        }
+
         ProductBatch batch = batches.save(
                 new ProductBatch(product,
                         dto.batchNumber(),
