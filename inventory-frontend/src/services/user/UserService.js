@@ -20,6 +20,10 @@ class UserService {
     return ApiService.get(`${this.#endpoint}/${userId}`);
   }
 
+  async registerUser(body) {
+    return ApiService.post(`${this.#endpoint}`, body);
+  }
+
   async getAllUsers() {
     return ApiService.get(`${this.#endpoint}`);
   }

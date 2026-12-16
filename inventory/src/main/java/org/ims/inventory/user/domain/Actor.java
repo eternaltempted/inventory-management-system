@@ -14,7 +14,6 @@ import org.hibernate.dialect.type.PostgreSQLEnumJdbcType;
 import org.ims.inventory.common.enums.Role;
 
 import java.time.OffsetDateTime;
-import java.util.Objects;
 
 /**
  * Клас для створення екземпляра користувача з його особистими даними та контактною інформацією.

@@ -88,7 +88,7 @@ public class AccountService {
     public ActorResponse getUserById(
             Integer id
     ) {
-        return accounts.findByActor_Id(id)
+        return accounts.findById(id)
                 .map(account -> ActorResponse.toResponse(account.getActor(), account.isActive()))
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Користувача не знайдено."
@@ -150,7 +150,7 @@ public class AccountService {
     public ActorResponse deactivate(
             Integer id
     ) {
-        Account account = accounts.findByActor_Id(id)
+        Account account = accounts.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Акаунт користувача не знайдено."
                 ));
@@ -174,7 +174,7 @@ public class AccountService {
     public ActorResponse activate(
             Integer id
     ) {
-        Account account = accounts.findByActor_Id(id)
+        Account account = accounts.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Акаунт користувача не знайдено."
                 ));

@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import AuthService from "../../../services/core/AuthService";
-import { IconSettings, IconUser } from "@tabler/icons-react";
+import { IconServer2, IconSettings, IconUser } from "@tabler/icons-react";
 import { useState } from "react";
 import ConfirmModal from "../../modals/ConfirmModal";
 import Notification from "../Notification";
@@ -9,7 +9,7 @@ import Notification from "../Notification";
  * Частина навігації, відповідальна за навігацію до сторінки логіну при завершенні сеансу
  * @params onOpenSettings - визначає відображення налаштувань (за замовучванням - false)
  */
-export default function UserMenu({onOpenSettings}) {
+export default function UserMenu({onOpenSettings, setManagementModal}) {
 
     const [showModal, setShowModal] = useState(false);
     const [notification, setNotification] = useState(null);
@@ -54,6 +54,17 @@ export default function UserMenu({onOpenSettings}) {
         />
 
         <div className="navbar-end flex flex-row gap-2">
+
+            <button
+                type="button"
+                className="btn btn-ghost btn-circle"
+                onClick={() => {
+                    setManagementModal(true);
+                }}
+                aria-label="Керування користувачами"
+            >
+                <IconServer2 stroke={2} />
+            </button>
 
             <button
                 type="button"

@@ -20,7 +20,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
-@PreAuthorize("hasAuthority('ROLE_ADMINISTRATOR')")
 public class AccountController {
 
     private final AccountService accountService;
@@ -31,6 +30,7 @@ public class AccountController {
      * @param issuer користувач, що виконує операцію реєстрації
      * @return екземпляр користувача з даними, що зберігаються в базі даних
      */
+    @PreAuthorize("hasAuthority('ROLE_ADMINISTRATOR')")
     @PostMapping(
             value = "/users",
             consumes = MediaType.APPLICATION_JSON_VALUE
@@ -48,6 +48,7 @@ public class AccountController {
      * @param id унікальний ідентифікатор акаунта користувача
      * @return екземпляр користувача з даними, що зберігаються в базі даних
      */
+    @PreAuthorize("hasAuthority('ROLE_ADMINISTRATOR')")
     @PatchMapping("/users/{id}/deactivate")
     @ResponseStatus(HttpStatus.OK)
     public UserDTO.ActorResponse deactivate(
@@ -61,6 +62,7 @@ public class AccountController {
      * @param id унікальний ідентифікатор акаунта користувача
      * @return екземпляр користувача з даними, що зберігаються в базі даних
      */
+    @PreAuthorize("hasAuthority('ROLE_ADMINISTRATOR')")
     @PatchMapping("/users/{id}/activate")
     @ResponseStatus(HttpStatus.OK)
     public UserDTO.ActorResponse activate(
@@ -74,6 +76,7 @@ public class AccountController {
      * @param id унікальний ідентифікатор акаунта користувача
      * @return екземпляр користувача з даними, що зберігаються в базі даних
      */
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMINISTRATOR', 'ROLE_MANAGER', 'ROLE_COURIER')")
     @GetMapping("/users/{id}")
     @ResponseStatus(HttpStatus.OK)
     public UserDTO.ActorResponse getUserById(
@@ -86,6 +89,7 @@ public class AccountController {
      * Запит на отримання акаунтів користувачів в системі IMS
      * @return список користувачів з даними, що зберігаються в базі даних
      */
+    @PreAuthorize("hasAuthority('ROLE_ADMINISTRATOR')")
     @GetMapping("/users")
     @ResponseStatus(HttpStatus.OK)
     public List<UserDTO.ActorResponse> getUsers() {
@@ -98,6 +102,7 @@ public class AccountController {
      * @param dto оновлений екземпляр користувача
      * @return оновлений екземпляр користувача з даними, що зберігаються в базі даних
      */
+    @PreAuthorize("hasAuthority('ROLE_ADMINISTRATOR')")
     @PatchMapping("/users/{id}")
     @ResponseStatus(HttpStatus.OK)
     public UserDTO.ActorResponse updateUser(

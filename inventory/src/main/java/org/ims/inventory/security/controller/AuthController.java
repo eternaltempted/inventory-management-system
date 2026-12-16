@@ -4,7 +4,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.ims.inventory.security.service.AuthService;
 import org.ims.inventory.security.dto.AuthDtos.*;
-import org.ims.inventory.user.dto.UserDTO.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;

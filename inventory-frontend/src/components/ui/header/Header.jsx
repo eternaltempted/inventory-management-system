@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import UserMenu from "./UserMenu";
 import { useState } from "react";
 import UserSettingsModal from "./UserSettingsModal";
+import UserManagementModal from "./UserManagementModal";
+import Notification from "../Notification";
 
 /**
  * Хедер з навігацією та кнопками для керування користувацькими налаштуваннями
@@ -10,12 +12,29 @@ import UserSettingsModal from "./UserSettingsModal";
 export default function Header() {
 
     const [showSettings, setShowSettings] = useState(false);
+    const [managementModal, setManagementModal] = useState(false);
+    const [notification, setNotification] = useState(null);
 
     return <>
+
+        {notification && (
+            <Notification
+                type={notification.type}
+                message={notification.message}
+                errors={notification.errors}
+                onClose={() => setNotification(null)}
+            />
+        )}       
+
         <UserSettingsModal
                 isOpen={showSettings}
                 onClose={() => setShowSettings(false)}
             />
+
+        <UserManagementModal
+            setNotification={setNotification}
+            isOpen={managementModal}
+            onClose={() => setManagementModal(false)}/>
 
         <div className="navbar bg-base-100 shadow-sm px-6">
 
@@ -69,7 +88,9 @@ export default function Header() {
                     <li><Link to="/counterparties">Контрагенти</Link></li>
                 </ul>
             </div>
-            <UserMenu onOpenSettings={() => setShowSettings(true)}/>
+            <UserMenu 
+            onOpenSettings={() => setShowSettings(true)}
+            setManagementModal={setManagementModal}/>
         </div>
     </>
 }

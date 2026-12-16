@@ -7,7 +7,6 @@ import org.ims.inventory.common.exception.ResourceInUseException;
 import org.ims.inventory.common.exception.ResourceNotFoundException;
 import org.ims.inventory.common.util.FieldNormalizer;
 import org.ims.inventory.common.util.Validator;
-import org.ims.inventory.receipt.inbound.repository.InboundReceiptItemRepository;
 import org.ims.inventory.receipt.inbound.repository.InboundReceiptRepository;
 import org.ims.inventory.user.dto.UserDTO.*;
 import org.ims.inventory.user.domain.Counterparty;
@@ -37,7 +36,6 @@ import java.util.List;
 public class CounterpartyService {
 
     private final CounterpartyRepository counterpartyRepository;
-    private final InboundReceiptItemRepository inboundReceiptItemRepository;
     private final InboundReceiptRepository inboundReceiptRepository;
 
     /**

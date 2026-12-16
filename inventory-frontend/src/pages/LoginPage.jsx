@@ -39,9 +39,9 @@ export default function LoginPage() {
                 onClose={() => setNotification(null)}/>
         )}
 
-        <section className="bg-[#599DFF]">
+        <section className="bg-primary">
             <div className="flex flex-col items-center justify-center min-h-screen">
-                <form onSubmit={handleLogin} className="fieldset flex flex-col bg-white border-base-200 rounded-xl w-xs  border p-8">
+                <form onSubmit={handleLogin} className="fieldset flex flex-col shadow-xl bg-white border-base-200 rounded-xl w-xs border-3 p-8">
                     <div className="py-2">
                         <fieldset>
                             <legend className="font-bold text-lg text-primary">Вхід до IMS</legend>

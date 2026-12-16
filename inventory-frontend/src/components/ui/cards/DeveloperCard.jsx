@@ -59,6 +59,8 @@ export default function DeveloperCard({isOpen, onClose}) {
             <div className="badge badge-neutral badge-outline">HTML</div>
             <div className="badge badge-neutral badge-outline">CSS</div>
             <div className="badge badge-neutral badge-outline">JavaScript</div>
+            <div className="badge badge-neutral badge-outline">Vite</div>
+            <div className="badge badge-neutral badge-outline">Node.js</div>
             <div className="badge badge-neutral badge-outline">React</div>
             <div className="badge badge-neutral badge-outline">Tailwind CSS</div>
             <div className="badge badge-neutral badge-outline">DaisyUI</div>

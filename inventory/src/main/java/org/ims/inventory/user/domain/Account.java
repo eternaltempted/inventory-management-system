@@ -8,7 +8,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.OffsetDateTime;
-import java.util.Objects;
 
 /**
  * Клас для створення екземплярів користувачів підприємства для доступу до вебзастосунку
