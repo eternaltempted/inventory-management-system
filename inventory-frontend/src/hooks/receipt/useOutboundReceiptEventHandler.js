@@ -302,6 +302,7 @@ export default function useOutboundReceiptEventHandler({
 
       setReceiptItems(items);
       setItemData(OutboundReceiptItemMapper.toFormData());
+      refreshReceipts();
 
       setNotification({
         type: "success",

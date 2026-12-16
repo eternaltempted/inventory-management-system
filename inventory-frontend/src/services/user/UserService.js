@@ -37,7 +37,7 @@ class UserService {
   }
 
   async activateUser(userId) {
-    return ApiService.patch(`${this.#endpoint}/${userId}/deactivate`);
+    return ApiService.patch(`${this.#endpoint}/${userId}/activate`);
   }
 
   async editCurrentUser(body) {

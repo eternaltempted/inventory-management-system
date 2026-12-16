@@ -3,7 +3,6 @@ import AuthService from "../services/core/AuthService";
 import DeveloperCard from "../components/ui/cards/DeveloperCard";
 import { useNavigate } from "react-router-dom";
 import Notification from "../components/ui/Notification";
-import UserService from "../services/user/UserService";
 
 /**
  * Сторінка входу у вебзастосунок
@@ -21,7 +20,6 @@ export default function LoginPage() {
 
         try {
             await AuthService.login(email, password);
-            console.log(UserService.getCurrentUser());
             navigate("/");
         } catch (err) {
             setNotification({

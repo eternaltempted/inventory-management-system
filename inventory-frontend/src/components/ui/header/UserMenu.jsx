@@ -8,8 +8,10 @@ import Notification from "../Notification";
 /**
  * Частина навігації, відповідальна за навігацію до сторінки логіну при завершенні сеансу
  * @params onOpenSettings - визначає відображення налаштувань (за замовучванням - false)
+ * @params setManagementModal - функція відображення модального вікна створення користувачів  системи (за замовучванням - false)
+ * @params user - поточний користувач системи
  */
-export default function UserMenu({onOpenSettings, setManagementModal}) {
+export default function UserMenu({onOpenSettings, user, setManagementModal}) {
 
     const [showModal, setShowModal] = useState(false);
     const [notification, setNotification] = useState(null);
@@ -55,6 +57,7 @@ export default function UserMenu({onOpenSettings, setManagementModal}) {
 
         <div className="navbar-end flex flex-row gap-2">
 
+            {user?.role === "ADMINISTRATOR" && (
             <button
                 type="button"
                 className="btn btn-ghost btn-circle"
@@ -65,6 +68,7 @@ export default function UserMenu({onOpenSettings, setManagementModal}) {
             >
                 <IconServer2 stroke={2} />
             </button>
+            )}
 
             <button
                 type="button"

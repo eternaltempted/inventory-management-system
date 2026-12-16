@@ -1,10 +1,11 @@
 import { IconPackages} from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 import UserMenu from "./UserMenu";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import UserSettingsModal from "./UserSettingsModal";
 import UserManagementModal from "./UserManagementModal";
 import Notification from "../Notification";
+import UserService from "../../../services/user/UserService";
 
 /**
  * Хедер з навігацією та кнопками для керування користувацькими налаштуваннями
@@ -14,6 +15,20 @@ export default function Header() {
     const [showSettings, setShowSettings] = useState(false);
     const [managementModal, setManagementModal] = useState(false);
     const [notification, setNotification] = useState(null);
+
+    const [user, setUser] = useState(null);
+
+    useEffect(() => {
+        const loadCurrentUser = async () => {
+            try {
+                const data = await UserService.getCurrentUser();
+                setUser(data);
+            } catch (error) {
+                console.error("Не вдалося завантажити користувача:", error);
+            }
+        };
+        loadCurrentUser();
+    }, []);
 
     return <>
 
@@ -90,6 +105,7 @@ export default function Header() {
             </div>
             <UserMenu 
             onOpenSettings={() => setShowSettings(true)}
+            user={user}
             setManagementModal={setManagementModal}/>
         </div>
     </>

@@ -67,7 +67,6 @@ export default function useInboundReceiptEventHandler({
         initialData: mappedData,
         showConfirm: false,
       });
-
     } catch (error) {
       setNotification({
         type: "error",

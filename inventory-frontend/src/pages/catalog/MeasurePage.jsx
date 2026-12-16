@@ -142,9 +142,9 @@ export default function MeasurePage() {
         }[modalMode]}
         description={{
           create: "Вкажіть деталі про одиницю виміру",
-          edit: `Оновлення одиниці виміру "${initialMeasureData?.measureName}"`,
-          view: `Огляд одиниці виміру "${measureData.measureName}"`,
-          delete: `Ви дійсно бажаєте видалити одиницю виміру "${measureData.measureName}"?`,
+          edit: `Оновлення одиниці виміру`,
+          view: `Огляд одиниці виміру`,
+          delete: `Ви дійсно бажаєте видалити одиницю виміру?`,
         }[modalMode]}
         onSubmit={{
           create: handleCreateMeasure,
