@@ -1,7 +1,6 @@
 package org.ims.inventory.receipt.outbound.controller;
 
 import org.ims.inventory.receipt.outbound.domain.OutboundReceiptItem;
-import org.ims.inventory.receipt.outbound.domain.OutboundReceiptItem.*;
 import org.ims.inventory.receipt.outbound.dto.OutboundReceiptDTO.*;
 import org.ims.inventory.receipt.outbound.service.OutboundReceiptItemService;
 import org.ims.inventory.security.AccountPrincipal;

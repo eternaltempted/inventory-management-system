@@ -26,5 +26,11 @@ public interface ProductBatchRepository extends JpaRepository<ProductBatch, Long
      */
     List<ProductBatch> findAllByProduct_IdOrderByExpiryDateAsc(Long productId);
 
-    boolean findByIdAndProduct_Id(Long id, Long productId);
+    /**
+     * Заборона повторного додавання комбінації товару та номера партії в межах однієї накладної.
+     * @param productId унікальний ідентифікатор товару
+     * @param batchNumber код партії товару
+     * @return <code>true</code>, якщо існує, інакше - <code>false</code>
+     */
+    boolean existsByProduct_IdAndBatchNumber(Long productId, String batchNumber);
 }

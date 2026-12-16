@@ -2,7 +2,6 @@ package org.ims.inventory.receipt.inbound.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.ims.inventory.receipt.inbound.domain.InboundReceipt;
 import org.ims.inventory.receipt.inbound.dto.InboundReceiptDTO;
 import org.ims.inventory.receipt.inbound.dto.InboundReceiptDTO.*;
 import org.ims.inventory.receipt.inbound.service.InboundReceiptService;
