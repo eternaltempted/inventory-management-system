@@ -81,7 +81,7 @@ public class InboundReceiptItemService {
         }
 
         if (batches.existsByProduct_IdAndBatchNumber(
-                receipt.getId(),
+                product.getId(),
                 dto.batchNumber()
         )) {
             throw new BusinessRuleViolationException(

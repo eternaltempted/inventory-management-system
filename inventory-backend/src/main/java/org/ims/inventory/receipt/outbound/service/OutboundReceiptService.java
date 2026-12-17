@@ -163,6 +163,7 @@ public class OutboundReceiptService {
                     batches.delete(item.getBatch());
                     batches.flush();
                 });
+
         receipts.delete(receipt);
     }
 

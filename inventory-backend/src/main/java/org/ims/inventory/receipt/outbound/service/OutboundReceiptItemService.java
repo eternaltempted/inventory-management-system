@@ -81,7 +81,7 @@ public class OutboundReceiptItemService {
                         "Інвентаризаційного запису партії продукції не знайдено."
                 ));
 
-        if (batch.getExpiryDate().isBefore(LocalDate.now())) {
+        if (batch.getExpiryDate() != null && batch.getExpiryDate().isBefore(LocalDate.now())) {
             throw new BusinessRuleViolationException(
                     "Термін придатності товару вибув, товар неможливо відвантажити. Будь ласка, виконайте операцію списання."
             );
