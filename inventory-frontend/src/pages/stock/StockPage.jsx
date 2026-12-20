@@ -29,7 +29,12 @@ export default function StockPage() {
         async function loadInventory() {
             try {
                 const inventory = await StockService.getInventory();
-                const sorted = [...inventory].sort((a, b) => new Date(a.expiryDate) - new Date(b.expiryDate));
+                const sorted = [...inventory].sort((a, b) => {
+                    if (!a.expiryDate) return 1;
+                    if (!b.expiryDate) return -1;
+                    
+                    return new Date(a.expiryDate) - new Date(b.expiryDate);
+                });
 
                 setTableState(prev => ({
                     ...prev,
