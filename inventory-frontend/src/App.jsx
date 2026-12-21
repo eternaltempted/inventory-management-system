@@ -18,9 +18,7 @@ import OutboundReceiptPage from "./pages/receipt/OutboundReceiptPage";
 export default function App() {
     return (
         <Routes>
-
             <Route path="/login" element={<LoginPage/>}/>
-
             <Route element={<ProtectedRoute/>}>
                 <Route element={<MainLayout/>}>
                     <Route path="/" element={<DashboardPage/>}/>
@@ -33,9 +31,6 @@ export default function App() {
                     <Route path="/counterparties" element={<CounterpartyPage/>}/>
                 </Route>
             </Route>
-
-
-            
         </Routes>
     )
 }

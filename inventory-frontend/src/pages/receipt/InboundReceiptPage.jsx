@@ -73,8 +73,7 @@ export default function InboundReceiptPage() {
       } catch (error) {
         setNotification({
           type: "error",
-          message: error.message,
-          errors: error.errors,
+          message: "Не вдалося завантажити акти надходження товарних позицій.",
         });
       }
     }

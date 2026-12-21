@@ -77,8 +77,7 @@ export default function OutboundReceiptPage() {
       } catch (error) {
         setNotification({
           type: "error",
-          message: error.message,
-          errors: error.errors,
+          message: "Не вдалося завантажити акти відвантаження товарних позицій."
         });
       }
     }
@@ -97,8 +96,7 @@ export default function OutboundReceiptPage() {
         } catch (error) {
             setNotification({
                 type: "error",
-                message: error.message,
-                errors: error.errors
+                message: "Не вдалося завантажити кур'єрів підприємства."
             })
         }
     }

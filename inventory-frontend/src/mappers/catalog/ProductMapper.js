@@ -78,9 +78,9 @@ export default class ProductMapper {
       containsToxicSubstance: data.containsToxicSubstance,
       isTemperatureSensitive: data.isTemperatureSensitive,
       requiresExpiryControl: data.requiresExpiryControl,
-      createdAt: DateFormatter.formatDate(data.createdAt),
+      createdAt: DateFormatter.formatDateTime(data.createdAt),
       createdBy: data.createdByEmail,
-      updatedAt: DateFormatter.formatDate(data.updatedAt),
+      updatedAt: DateFormatter.formatDateTime(data.updatedAt),
       updatedBy: data.updatedByEmail,
     };
   }

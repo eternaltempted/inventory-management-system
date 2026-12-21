@@ -4,6 +4,7 @@ import UserService from "../../services/user/UserService";
 import StockService from "../../services/stock/StockService";
 import InboundReceiptService from "../../services/receipt/InboundReceiptService";
 import OutboundReceiptService from "../../services/receipt/OutboundReceiptService";
+import Notification from "../../components/ui/Notification";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -49,16 +50,27 @@ export default function DashboardPage() {
     const [stock, setStock] = useState([]);
     const [inbound, setInbound] = useState([]);
     const [outbound, setOutbound] = useState([]);
+    const [notification, setNotification] = useState(null);
 
     useEffect(() => {
-        UserService.getCurrentUser().then(setUser).catch(console.error);
+        UserService.getCurrentUser().then(setUser).catch(_ => {
+          setNotification({
+            type: "error",
+            message: "Не вдалося завантажити користувача."
+          });
+        });
         Promise.all([
             StockService.getInventory(),
             InboundReceiptService.getReceipts(),
             OutboundReceiptService.getReceipts(),
         ])
             .then(([s, i, o]) => { setStock(s); setInbound(i); setOutbound(o); })
-            .catch(console.error);
+            .catch(_ => {
+              setNotification({
+                type: "error",
+                message: "Не вдалося завантажити інформацію про інвентар."
+              })
+            });
     }, []);
 
     const d = calcDashboard(stock, inbound, outbound);
@@ -84,6 +96,17 @@ export default function DashboardPage() {
 
 
 return (
+  <>
+
+  {notification && (
+    <Notification
+      type={notification.type}
+      message={notification.message}
+      errors={notification.errors}
+      onClose={() => setNotification(null)}
+    />
+  )}
+
   <div className="min-h-screen bg-base-200/40 p-4 sm:p-6 lg:p-8">
     <div className="mx-auto max-w-7xl space-y-7">
 
@@ -155,7 +178,7 @@ return (
               <Bar
                 dataKey="qty"
                 name="Залишок"
-                fill="#0069ff"
+                fill="#0462d3"
                 radius={[5, 5, 0, 0]}
                 maxBarSize={48}
               />
@@ -212,6 +235,7 @@ return (
 
     </div>
   </div>
+  </>
 );
 
 }

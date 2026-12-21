@@ -1,3 +1,5 @@
+import DateFormatter from "../../util/DateFormatter";
+
 /**
  * Клас для перетворення отриманих даних з серверної частини в різні формати
  */
@@ -9,7 +11,7 @@ export default class StockMapper {
       stock.productSku,
       stock.productName,
       stock.batchNumber,
-      stock.expiryDate,
+      DateFormatter.formatDate(stock.expiryDate),
       stock.qty,
     ]);
   }
@@ -21,7 +23,7 @@ export default class StockMapper {
       productSku: data.productSku,
       productName: data.productName,
       batchNumber: data.batchNumber,
-      expiryDate: data.expiryDate,
+      expiryDate: DateFormatter.formatDate(data.expiryDate),
       qty: data.qty,
     };
   }

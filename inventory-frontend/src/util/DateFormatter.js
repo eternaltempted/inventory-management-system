@@ -3,7 +3,7 @@
  * (хх.хх.хххх хх:хх)
  */
 class DateFormatter {
-  static formatDate(date) {
+  static formatDateTime(date) {
     if (!date) return "—";
 
     const parsedDate = new Date(date);
@@ -21,6 +21,23 @@ class DateFormatter {
     })
       .format(parsedDate)
       .replace(",", "");
+  }
+
+  static formatDate(date) {
+    if (!date) return "—";
+
+    const parsedDate = new Date(date);
+    if (Number.isNaN(parsedDate.getTime())) return "—";
+
+    return new Intl.DateTimeFormat("uk-UA", {
+      timeZone: "Europe/Kyiv",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric"
+    })
+      .format(parsedDate)
+      .replace(",", "");
+
   }
 }
 

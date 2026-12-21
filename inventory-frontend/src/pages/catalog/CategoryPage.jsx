@@ -48,7 +48,10 @@ export default function CategoryPage() {
           rows: CategoryMapper.toTableRows(categories),
         }));
       } catch (error) {
-        console.error(error);
+        setNotification({
+          type: "error",
+          message: "Не вдалося завантажити категорії товарів."
+        })
       }
     }
 

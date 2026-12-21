@@ -75,7 +75,7 @@ export default function CounterpartyPage() {
         console.log(error);
         setNotification({
           type: "error",
-          message: "Помилка під час завантаження контрагентів.",
+          message: "Не вдалося завантажити список контрагентів.",
         });
       }
     }

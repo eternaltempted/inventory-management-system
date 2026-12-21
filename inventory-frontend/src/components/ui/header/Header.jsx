@@ -24,7 +24,10 @@ export default function Header() {
                 const data = await UserService.getCurrentUser();
                 setUser(data);
             } catch (error) {
-                console.error("Не вдалося завантажити користувача:", error);
+                setNotification({
+                    type: "error",
+                    message: "Не вдалося завантажити користувача."
+                })
             }
         };
         loadCurrentUser();
@@ -103,6 +106,7 @@ export default function Header() {
                     <li><Link to="/counterparties">Контрагенти</Link></li>
                 </ul>
             </div>
+            
             <UserMenu 
             onOpenSettings={() => setShowSettings(true)}
             user={user}

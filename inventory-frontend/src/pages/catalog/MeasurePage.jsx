@@ -75,8 +75,7 @@ export default function MeasurePage() {
       } catch (error) {
         setNotification({
           type: "error",
-          message: error.message,
-          errors: error.errors,
+          message: "Не вдалося завантажити одиниці виміру товарних позицій.",
         });
       }
     }

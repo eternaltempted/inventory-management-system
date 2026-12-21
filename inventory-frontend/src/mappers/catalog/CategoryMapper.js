@@ -15,7 +15,7 @@ export default class CategoryMapper {
     return categories.map((category) => [
       category.id,
       category.title,
-      DateFormatter.formatDate(category.createdAt),
+      DateFormatter.formatDateTime(category.createdAt),
       category.createdByEmail,
     ]);
   }
@@ -42,7 +42,7 @@ export default class CategoryMapper {
     return {
       id: data.id,
       categoryTitle: data.title,
-      createdAt: DateFormatter.formatDate(data.createdAt),
+      createdAt: DateFormatter.formatDateTime(data.createdAt),
       createdBy: data.createdBy,
     };
   }

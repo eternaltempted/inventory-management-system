@@ -1,6 +1,5 @@
 import { useState } from "react";
 import AuthService from "../services/core/AuthService";
-import DeveloperCard from "../components/ui/cards/DeveloperCard";
 import { useNavigate } from "react-router-dom";
 import Notification from "../components/ui/Notification";
 
@@ -11,7 +10,6 @@ export default function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [notification, setNotification] = useState(null);
-    const [showModal, setShowModal] = useState(false);
 
     const navigate = useNavigate();
 
@@ -37,7 +35,7 @@ export default function LoginPage() {
                 onClose={() => setNotification(null)}/>
         )}
 
-        <section className="bg-primary">
+        <section className="bg-[#fdfcfc]">
             <div className="flex flex-col items-center justify-center min-h-screen">
                 <form onSubmit={handleLogin} className="fieldset flex flex-col shadow-xl bg-white border-base-200 rounded-xl w-xs border-3 p-8">
                     <div className="py-2">
@@ -67,12 +65,6 @@ export default function LoginPage() {
 
                     <button type="submit" className="btn btn-primary mt-4">Увійти</button>
                 </form>
-                <div className="p-4">
-                    <a onClick={() => setShowModal(true)} className="cursor-pointer">
-                        <p className="text-sm text-white">Про продукт</p>
-                    </a>
-                    <DeveloperCard isOpen={showModal} onClose={() => setShowModal(false)}/>
-                </div>
             </div>
         </section>
     </>

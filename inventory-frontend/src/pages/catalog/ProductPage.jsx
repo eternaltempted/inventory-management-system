@@ -72,9 +72,8 @@ export default function ProductPage() {
         setMeasures(MeasureMapper.from(measuresData));
       } catch (error) {
         setNotification({
-          type: "error",
-          message: error.message,
-          errors: error.errors,
+          type: 'error',
+          message: "Не вдалося завантажити товарні позиції та їх довідники."
         });
       }
     }
