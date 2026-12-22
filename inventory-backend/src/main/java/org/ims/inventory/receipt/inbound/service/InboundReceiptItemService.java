@@ -74,11 +74,17 @@ public class InboundReceiptItemService {
                         String.format("Товару #%d не знайдено.", dto.productId())
                 ));
 
+        if (!product.requiresExpiryControl() && dto.expiryDate() != null) {
+                throw new BusinessRuleViolationException(
+                        "Товарна позиція не потребує контролю терміну придатності."
+                );
+        }
+
         if (product.requiresExpiryControl() && dto.expiryDate() == null) {
             throw new BusinessRuleViolationException(
                     "Товар не можна зареєструвати, оскільки він потребує контролю терміну придатності."
             );
-        }
+        } 
 
         if (batches.existsByProduct_IdAndBatchNumber(
                 product.getId(),
@@ -115,7 +121,7 @@ public class InboundReceiptItemService {
         if (deviation.signum() != 0 && (reason == null
                 || reason.isBlank())) {
             throw new BusinessRuleViolationException(
-                    "Причина відхилення кількості фактично отриманого товару відсутня."
+                    "Причина відхилення кількості фактично отриманого товару обов'язкова."
             );
         }
 
