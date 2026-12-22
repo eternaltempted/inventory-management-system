@@ -70,7 +70,7 @@ security.jwt.secret=<ключ>
 ## Ліцензія ⚠️
 Програмний продукт розповсюджується за ліцензією <a href="https://choosealicense.com/licenses/mit/">MIT</a>. Дивіться <a href="/LICENSE.txt">LICENSE.txt</a> для отримання додаткової інформації.
 
-## Автор
+## Автор 🧑🏼‍🦱
 Продукт розробляється та підтримується розробником eternaltempted.
 
 GitHub: https://github.com/eternaltempted
