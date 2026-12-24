@@ -1,7 +1,8 @@
 <div align="center">
     <img src="assets/images/logo/logo.svg" alt="IMS Logo" width="150" height="auto" />
     <h1>Inventory Management System</h1>
-    <p>Open Source Inventory Management System
+    <p>Open Source Inventory Management System</p>
+    <h3>English • <a href="/README_UK.md">Українська</a></h3>
 </div>
 
 ![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white)
@@ -15,62 +16,62 @@
 ![GitHub issues](https://img.shields.io/github/issues/eternaltempted/inventory-management-system)
 ![GitHub stars](https://img.shields.io/github/stars/eternaltempted/inventory-management-system)
 
-## Про проєкт 📦
-IMS (або Inventory Management System) - система управління складськими залишками з відкритим вихідним кодом, що надає можливість гнучко керувати процесами складського обліку та документації. Основною частиною системи є розроблена серверна частина застосунку на Java/Spring Boot на основі реляційної бази даних PostgreSQL 18.7. Клієнтську частину застосунку реалізовано за допомогою React з використанням DaisyUI та Tailwind CSS як готових бібліотек для стилізації вебінтерфейсу. 
+## About the Project 📦
+IMS (or Inventory Management System) is an open-source inventory management system that provides the ability to flexibly manage warehouse inventory and documentation processes. The main part of the system is the developed backend application built with Java/Spring Boot and based on the PostgreSQL 18.7 relational database. The frontend of the application is implemented using React with DaisyUI and Tailwind CSS as ready-to-use libraries for styling the web interface.
 
-Клієнтська частина взаємодіє з серверною частиною застосунку за допомогою REST API та використовує кінцеві точки для відправки HTTP-запитів до серверної частини у форматі JSON. Для відправки запитів до сервера користувачу необхідно бути авторизованим в системі, інакше запит буде відхилено з статусом `401 Unauthorized`.
+The frontend communicates with the backend application through a REST API and uses endpoints to send HTTP requests to the backend in JSON format. To send requests to the server, users must be authenticated in the system; otherwise, the request will be rejected with a `401 Unauthorized` status.
 
-Переглянути документацію застосунку можна тут: **soon**
+Application documentation is available here: **soon**
 
-## Використання 🕹️
+## Usage 🕹️
 
 > [!WARNING]
-> ## Попередження щодо використання продукту
-> Програмний продукт знаходиться в активній розробці, тож деякі функції або компоненти можуть некоректно працювати та відображатися на сторінках. У разі виявлення проблем, будь ласка, зверніться до <a href="https://github.com/eternaltempted/inventory-management-system/issues/new">сторінки Issues</a> та повідомте про недолік.
+> ## Product Usage Warning
+> The software product is under active development, so some features or components may not work or display correctly on the pages. If you encounter any issues, please visit the <a href="https://github.com/eternaltempted/inventory-management-system/issues/new">Issues page</a> and report the problem.
 
-Для того, щоб розпочати використання застосунку, вам необхідно здійснити кілька дій, які потребують правильної ініціалізації окремих компонентів системи:
+To start using the application, you need to perform several actions that require the proper initialization of individual system components:
 
-1. Завантажте PostgreSQL Server, Node.js та JDK 21 на комп'ютер.
-2. Створіть сервер бази даних для заповнення даних до конфігурації сервера `application.properties`.
-3. Заповніть конфігурацію сервера `application.properties`, вказавши наступні дані:
+1. Download and install PostgreSQL Server, Node.js, and JDK 21 on your computer.
+2. Create a database server to provide the data required for the server configuration in `application.properties`.
+3. Fill in the `application.properties` server configuration with the following information:
 
 ```yaml
-# Конфігурація PostgreSQL
-spring.datasource.url=jdbc:postgresql://<адреса>:<порт>/<назва бази даних>
-spring.datasource.username=<юзернейм>
-spring.datasource.password=<пароль>
+# PostgreSQL Configuration
+spring.datasource.url=jdbc:postgresql://<address>:<port>/<database_name>
+spring.datasource.username=<username>
+spring.datasource.password=<password>
 
-# Секретний ключ JWT довжиною 32 байти
-security.jwt.secret=<ключ>
+# JWT Secret Key (32 bytes)
+security.jwt.secret=<key>
 ```
 
-4. Запустіть термінал в директорії серверної частини застосунку та введіть команду `./gradlew bootRun (Linux/MacOS)` або `.\gradlew bootRun (Windows)`.
-5. Після успішної ініціалізації сервера запустіть термінал в директорії клієнтської частини `/inventory-frontend` та введіть команди: `npm ci` та `npm run dev`.
-6. Здійсніть вхід на сайт `http://localhost:5173` та введіть дані адміністратора. Дані адміністратора відображаються в терміналі при першому успішному запуску сервера. Після цього продукт готовий до використання.
+4. Open a terminal in the backend application directory and enter the command `./gradlew bootRun (Linux/MacOS)` or `.\gradlew bootRun (Windows)`.
+5. After the server has been successfully initialized, open a terminal in the frontend application directory `/inventory-frontend` and enter the following commands: `npm ci` and `npm run dev`.
+6. Open the website at `http://localhost:5173` and enter the administrator credentials. The administrator credentials are displayed in the terminal during the first successful server startup. After that, the product is ready to use.
 
-## Функціонал 🎯
-Використовуючи застосунок, можна здійснювати багато важливих операцій, що стосуються складського обліку та документообігу на підприємстві. Актуальні функції вебзастосунку наведено нижче.
+## Features 🎯
+Using the application, you can perform many important operations related to warehouse inventory management and business document management. The current features of the web application are listed below.
 
-- Реєстрація акту надходження товарів до складу
-- Реєстрація акту відвантаження товарів зі складу
-- Створення довідникової інформації про товарні позиції
-- Керування товарними позиціями складу
-- Керування інвентарем та партіями складу
-- Керування користувачами системи
-- Керування контрагентами підприємства
+- Registration of incoming goods receipts into the warehouse
+- Registration of goods shipment documents from the warehouse
+- Creation of reference information for product items
+- Management of warehouse product items
+- Management of warehouse inventory and batches
+- Management of system users
+- Management of business counterparties
 
-## Технологічний стек 🏗️
+## Technology Stack 🏗️
 
-### Серверна частина застосунку (Backend)
-Програмний продукт реалізовано з використанням **Java 21, Spring Boot та Gradle.** **Spring Cache** використовується для кешування довідникової інформації підприємства та автоматичне очищення кешу у разі актуалізації даних. **Spring Security** використовується для забезпечення механізмів безпеки системи, наприклад, обмеження доступу до окремих кінцевих точок для інших користувачів системи. **Spring Data JPA** та **Hibernate** використовується для роботи з реляційною базою даних через Java-об'єкти. **Flyway** використовується для керування версіями SQL-міграцій бази даних. **JJWT** використовується для формування токенів автентифікації з застосуванням корисних даних (payload). У якості бази даних обрано **PostgreSQL**.
+### Backend
+The software product is implemented using **Java 21, Spring Boot, and Gradle.** **Spring Cache** is used for caching business reference information and automatically clearing the cache when data is updated. **Spring Security** is used to provide system security mechanisms, such as restricting access to specific endpoints for other system users. **Spring Data JPA** and **Hibernate** are used to work with the relational database through Java objects. **Flyway** is used to manage database SQL migration versions. **JJWT** is used to generate authentication tokens using payload data. **PostgreSQL** was selected as the database.
 
-### Клієнтська частина застосунку (Frontend)
-Програмний продукт реалізовано з використанням вебстандартів **HTML, CSS, JavaScript** та застосуванням бібліотеки **React** для побудови інтерфейсу. Інструмент **Vite** використовується для розробки та збирання проєкту, та **Node.js** використано для роботи інструментів розробки та пакетного менеджера `npm`. Стилізація компонентів забезпечується бібліотеками **Tailwind CSS** та **DaisyUI**, що надають готові компоненти.
+### Frontend
+The software product is implemented using web standards **HTML, CSS, JavaScript**, and the **React** library for building the interface. **Vite** is used for project development and building, while **Node.js** is used to run development tools and the `npm` package manager. Component styling is provided by **Tailwind CSS** and **DaisyUI** libraries, which provide ready-to-use components.
 
-## Ліцензія ⚠️
-Програмний продукт розповсюджується за ліцензією <a href="https://choosealicense.com/licenses/mit/">MIT</a>. Дивіться <a href="/LICENSE.txt">LICENSE.txt</a> для отримання додаткової інформації.
+## License ⚠️
+The software product is distributed under the <a href="https://choosealicense.com/licenses/mit/">MIT</a> license. See <a href="/LICENSE.txt">LICENSE.txt</a> for more information.
 
-## Автор 🧑🏼‍🦱
-Продукт розробляється та підтримується розробником eternaltempted.
+## Author 🧑🏼‍🦱
+The product is developed and maintained by the developer eternaltempted.
 
 GitHub: https://github.com/eternaltempted
