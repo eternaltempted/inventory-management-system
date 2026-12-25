@@ -26,8 +26,10 @@ export default function MeasurePage() {
   const [tableState, setTableState] = useState({
     rows: [],
     search: "",
-    currentPage: 1,
-    itemsPerPage: 10,
+    currentPage: 0,
+    itemsPerPage: 5,
+    totalPages: 0,
+    totalElements: 0
   });
 
   const [measureData, setMeasureData] = useState(
@@ -51,11 +53,8 @@ export default function MeasurePage() {
   } = useMeasureEventHandler({
     measureData,
     setMeasureData,
-    setRows: (rows) =>
-      setTableState((prev) => ({
-        ...prev,
-        rows,
-      })),
+    tableState,
+    setTableState,
     setNotification,
     setModalMode,
     setInitialMeasureData,
@@ -65,14 +64,19 @@ export default function MeasurePage() {
   useEffect(() => {
     async function loadMeasures() {
       try {
-        const measures = await ProductService.getUnitMeasures();
-        const sorted = [...measures].sort((a, b) => a.id - b.id);
+        const request = await ProductService.getUnitMeasures(
+          tableState.currentPage,
+          tableState.itemsPerPage,
+          tableState.search
+        );
 
         setTableState((prev) => ({
           ...prev,
-          rows: MeasureMapper.toTableRows(sorted),
+          rows: MeasureMapper.toTableRows(request.content),
+          totalPages: request.page.totalPages,
+          totalElements: request.page.totalElements
         }));
-      } catch (error) {
+      } catch {
         setNotification({
           type: "error",
           message: "Не вдалося завантажити одиниці виміру товарних позицій.",
@@ -81,7 +85,11 @@ export default function MeasurePage() {
     }
 
     loadMeasures();
-  }, []);
+  }, [
+    tableState.currentPage,
+    tableState.itemsPerPage,
+    tableState.search
+  ]);
 
   const isFormValid =
     (measureData.measureName ?? "").trim() !== "" &&
@@ -91,19 +99,6 @@ export default function MeasurePage() {
     initialMeasureData !== null &&
     JSON.stringify(measureData) !==
       JSON.stringify(initialMeasureData);
-
-  const filteredRows = tableState.rows.filter((row) =>
-    row.some((cell) =>
-      String(cell ?? "")
-        .toLowerCase()
-        .includes(tableState.search.toLowerCase())
-    )
-  );
-
-  const currentRows = filteredRows.slice(
-    (tableState.currentPage - 1) * tableState.itemsPerPage,
-    tableState.currentPage * tableState.itemsPerPage
-  );
 
   const resetModal = () => {
     setMeasureData(MeasureMapper.toFormData());
@@ -209,7 +204,7 @@ export default function MeasurePage() {
         tableState={tableState}
         setTableState={setTableState}
         cols={cols}
-        rows={currentRows}
+        rows={tableState.rows}
       />
     </>
   );
