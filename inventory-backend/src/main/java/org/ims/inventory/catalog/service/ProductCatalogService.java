@@ -19,6 +19,8 @@ import org.ims.inventory.user.repository.AccountRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -295,14 +297,18 @@ public class ProductCatalogService {
      * Створює контейнер кешу для категорій товарів задля забезпечення відображення
      * актуальної інформації користувачам застосунку через <code>@Cacheable</code>,
      * зменшуючи кількість викликів до бази даних.
+     * @param search пошуковий запит
+     * @param pageable параметри пагінації для отримання списку
      * @return відповідь сервера клієнту на запит <code>HTTP</code> (список категорій)
      */
     @Transactional(readOnly = true)
     @Cacheable(value="categories")
-    public List<CategoryResponse> getAllCategories() {
-        return categories.findAll().stream()
-                .map(CategoryResponse::toResponse)
-                .toList();
+    public Page<CategoryResponse> getCategories(
+            String search,
+            Pageable pageable
+    ) {
+        return categories.findBySearch(search, pageable)
+                .map(CategoryResponse::toResponse);
     }
 
     /**
@@ -404,14 +410,15 @@ public class ProductCatalogService {
      * Створює контейнер кешу для одиниць виміру товарів задля забезпечення відображення
      * актуальної інформації користувачам застосунку через <code>@Cacheable</code>,
      * зменшуючи кількість викликів до бази даних.
+     * @param search пошуковий запит
+     * @param pageable параметри пагінації для отримання списку
      * @return DTO одиниць виміру з даними, збереженими в базі даних
      */
     @Transactional(readOnly = true)
     @Cacheable(value = "measures")
-    public List<UnitMeasureResponse> getAllUnitMeasures() {
-        return measures.findAll().stream()
-                .map(UnitMeasureResponse::toResponse)
-                .toList();
+    public Page<UnitMeasureResponse> getAllUnitMeasures(String search, Pageable pageable) {
+        return measures.findBySearch(search, pageable)
+                .map(UnitMeasureResponse::toResponse);
     }
 
     /**

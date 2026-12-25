@@ -23,8 +23,10 @@ export default function CategoryPage() {
   const [tableState, setTableState] = useState({
     rows: [],
     search: "",
-    currentPage: 1,
+    currentPage: 0,
     itemsPerPage: 5,
+    totalPages: 0,
+    totalElements: 0
   });
 
   const [modalState, setModalState] = useState({
@@ -39,15 +41,21 @@ export default function CategoryPage() {
   const [notification, setNotification] = useState(null);
 
   useEffect(() => {
-    async function fetchCategories() {
+    async function loadCategories() {
       try {
-        const categories = await ProductService.getCategories();
+        const request = await ProductService.getCategories(
+          tableState.currentPage,
+          tableState.itemsPerPage,
+          tableState.search
+        );
 
         setTableState((prev) => ({
           ...prev,
-          rows: CategoryMapper.toTableRows(categories),
+          rows: CategoryMapper.toTableRows(request.content),
+          totalPages: request.page.totalPages,
+          totalElements: request.page.totalElements
         }));
-      } catch (error) {
+      } catch {
         setNotification({
           type: "error",
           message: "Не вдалося завантажити категорії товарів."
@@ -55,8 +63,12 @@ export default function CategoryPage() {
       }
     }
 
-    fetchCategories();
-  }, []);
+    loadCategories();
+  }, [
+    tableState.currentPage,
+    tableState.itemsPerPage,
+    tableState.search
+  ]);
 
   const {
     handleOpenCreateModal,
@@ -69,6 +81,7 @@ export default function CategoryPage() {
   } = useCategoryEventHandler({
     categoryData,
     setCategoryData,
+    tableState,
     setTableState,
     setNotification,
     modalState,
@@ -89,21 +102,6 @@ export default function CategoryPage() {
       showConfirm: false,
     });
   };
-
-  const filteredRows = tableState.rows.filter((row) =>
-    row.some((cell) =>
-      String(cell ?? "")
-        .toLowerCase()
-        .includes(tableState.search.toLowerCase()),
-    ),
-  );
-
-  const startIndex = (tableState.currentPage - 1) * tableState.itemsPerPage;
-
-  const currentRows = filteredRows.slice(
-    startIndex,
-    startIndex + tableState.itemsPerPage,
-  );
 
   return (
     <>
@@ -208,7 +206,7 @@ export default function CategoryPage() {
         tableState={tableState}
         setTableState={setTableState}
         cols={cols}
-        rows={currentRows}
+        rows={tableState.rows}
         buttons={{
             create: "Створити категорію"
         }}

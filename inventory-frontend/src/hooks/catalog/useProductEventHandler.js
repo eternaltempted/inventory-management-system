@@ -3,8 +3,8 @@ import ProductService from "../../services/catalog/ProductService";
 
 /**
  * Хук для керування подіями товарними позиціями.
- * @param counterpartyData - дані товару
- * @param setCounterpartyData - функція оновлення даних товару
+ * @param productData - дані товару
+ * @param setProductData - функція оновлення даних товару
  * @param setTableState - функція оновлення даних таблиці товарними позиціями
  * @param setNotification - функція створення сповіщення про виконання операцій
  * @param modalState - дані модального вікна

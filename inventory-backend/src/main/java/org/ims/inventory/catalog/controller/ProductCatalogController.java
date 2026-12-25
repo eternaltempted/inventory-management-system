@@ -4,6 +4,11 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.ims.inventory.catalog.service.ProductCatalogService;
 import org.ims.inventory.security.AccountPrincipal;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.ims.inventory.catalog.dto.ProductCatalogDTO.*;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -129,13 +134,22 @@ public class ProductCatalogController {
 
     /**
      * Запит на отримання списку категорій товарів
+     * @param search пошуковий запит
+     * @param pageable параметри пагінації (розмір, сортування тощо)
      * @return відповідь на надісланий HTTP-запит клієнтом залежно від результату виконання методу сервісного шару (layer).
      * @see CategoryResponse
      */
     @GetMapping("/categories")
     @ResponseStatus(HttpStatus.OK)
-    public List<CategoryResponse> getAllCategories() {
-        return productCatalogService.getAllCategories();
+    public PagedModel<CategoryResponse> getAllCategories(
+            @RequestParam(required = false) String search,
+            @PageableDefault(
+                    size = 5,
+                    sort = "id",
+                    direction = Sort.Direction.ASC
+            ) Pageable pageable
+    ) {
+        return new PagedModel<>(productCatalogService.getCategories(search, pageable));
     }
 
     /**
@@ -209,13 +223,22 @@ public class ProductCatalogController {
 
     /**
      * Запит на отримання списку одиниць виміру
+     * @param search пошуковий запит
+     * @param pageable параметри пагінації (розмір, сортування тощо)
      * @return відповідь на надісланий HTTP-запит клієнтом залежно від результату сервісного шару (layer).
      * @see UnitMeasureResponse
      */
     @GetMapping("/measures")
     @ResponseStatus(HttpStatus.OK)
-    public List<UnitMeasureResponse> getAllUnitMeasures() {
-        return productCatalogService.getAllUnitMeasures();
+    public PagedModel<UnitMeasureResponse> getAllUnitMeasures(
+            @RequestParam(required = false) String search,
+            @PageableDefault(
+                    size = 5,
+                    sort="id",
+                    direction = Sort.Direction.ASC
+            ) Pageable pageable
+    ) {
+        return new PagedModel<>(productCatalogService.getAllUnitMeasures(search, pageable));
     }
 
     /**

@@ -5,6 +5,7 @@ import ProductService from "../../services/catalog/ProductService";
  * Хук для керування подіями категорій товарних позицій.
  * @param categoryData - дані категорії
  * @param setCategoryData - функція оновлення даних категорії
+ * @param tableState - дані таблиці категорій
  * @param setTableState - функція оновлення даних таблиці категорій 
  * @param setNotification - функція створення сповіщення про виконання операцій
  * @param modalState - дані модального вікна
@@ -14,18 +15,24 @@ import ProductService from "../../services/catalog/ProductService";
 export default function useCategoryEventHandler({
   categoryData,
   setCategoryData,
+  tableState,
   setTableState,
   setNotification,
   modalState,
   setModalState,
 }) {
   const refreshCategories = async () => {
-    const categories = await ProductService.getCategories();
-    const sorted = [...categories].sort((a, b) => a.id - b.id);
+    const request = await ProductService.getCategories(
+      tableState.currentPage,
+      tableState.itemsPerPage,
+      tableState.search
+    )
 
     setTableState((prev) => ({
       ...prev,
-      rows: CategoryMapper.toTableRows(sorted),
+      rows: CategoryMapper.toTableRows(request.content),
+      totalPages: request.page.totalPages,
+      totalElements: request.page.totalElements,
     }));
   };
 
@@ -48,7 +55,7 @@ export default function useCategoryEventHandler({
       const request = CategoryMapper.toCreateRequest(categoryData);
 
       await ProductService.createCategory(request);
-      await refreshCategories();
+      refreshCategories();
 
       setCategoryData(CategoryMapper.toFormData());
 
