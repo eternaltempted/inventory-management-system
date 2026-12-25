@@ -10,8 +10,8 @@ class CounterpartyService {
         return ApiService.post(`${this.#endpoint}`, body);
     }
 
-    getCounterparties() {
-        return ApiService.get(`${this.#endpoint}`);
+    getAll(page, size, search) {
+        return ApiService.get(`${this.#endpoint}?page=${page}&size=${size}&search=${search}`);
     }
 
     getCounterparty(counterpartyId) {

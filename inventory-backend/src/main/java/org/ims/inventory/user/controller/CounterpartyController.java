@@ -3,6 +3,11 @@ package org.ims.inventory.user.controller;
 import lombok.RequiredArgsConstructor;
 import org.ims.inventory.user.dto.UserDTO.*;
 import org.ims.inventory.user.service.CounterpartyService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -41,8 +46,14 @@ public class CounterpartyController {
      */
     @GetMapping("/counterparties")
     @ResponseStatus(HttpStatus.OK)
-    public List<CounterpartyResponse> getCounterparties() {
-        return counterpartyService.getCounterparties();
+    public PagedModel<CounterpartyResponse> getCounterparties(
+            @RequestParam(required = false) String search,
+            @PageableDefault(
+                    size=5,
+                    sort="id",
+                    direction = Sort.Direction.ASC
+            ) Pageable pageable) {
+        return new PagedModel<>(counterpartyService.getAll(search, pageable));
     }
 
     /**
