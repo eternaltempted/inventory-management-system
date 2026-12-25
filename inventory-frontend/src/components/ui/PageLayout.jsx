@@ -85,7 +85,7 @@ export default function PageLayout({
                   setTableState((prev) => ({
                     ...prev,
                     search: e.target.value,
-                    currentPage: 1,
+                    currentPage: 0,
                   }))
                 }
                 type="search"

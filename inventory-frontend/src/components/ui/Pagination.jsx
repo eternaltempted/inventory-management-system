@@ -6,43 +6,24 @@
  * @param setTableState - надання можливості керувати станом таблиці (змінювати параметри пошуку, сторінки, рядків)
  */
 export default function Pagination({ tableState, setTableState }) {
-  const filteredRows = tableState.rows.filter((row) =>
-    row.some((cell) =>
-      String(cell ?? "")
-        .toLowerCase()
-        .includes(tableState.search.toLowerCase())
-    )
-  );
-
-  const totalPages = Math.ceil(
-    filteredRows.length / tableState.itemsPerPage
-  );
-
-  const currentPage = Math.min(
-    tableState.currentPage,
-    Math.max(totalPages, 1)
-  );
-
   const delta = 2;
   const pages = [];
 
-  if (currentPage > delta + 1) {
+  if (tableState.currentPage > delta + 1) {
     pages.push(1, "...");
   }
 
   for (
-    let page = Math.max(1, currentPage - delta);
-    page <= Math.min(totalPages, currentPage + delta);
+    let page = Math.max(1, tableState.currentPage - delta);
+    page <= Math.min(tableState.totalPages, tableState.currentPage + delta);
     page++
   ) {
     pages.push(page);
   }
 
-  if (currentPage < totalPages - delta) {
-    pages.push("...", totalPages);
+  if (tableState.currentPage < tableState.totalPages - delta) {
+    pages.push("...", tableState.totalPages);
   }
-
-  const startIndex = (currentPage - 1) * tableState.itemsPerPage;
 
   const changePage = (page) => {
     setTableState((prev) => ({
@@ -56,8 +37,8 @@ export default function Pagination({ tableState, setTableState }) {
       <div className="flex justify-center items-center gap-2">
         <button
           className="btn btn-sm"
-          disabled={currentPage === 1}
-          onClick={() => changePage(currentPage - 1)}
+          disabled={tableState.currentPage === 0}
+          onClick={() => changePage(tableState.currentPage - 1)}
         >
           Попередня
         </button>
@@ -71,9 +52,11 @@ export default function Pagination({ tableState, setTableState }) {
             <button
               key={page}
               className={`btn btn-sm ${
-                currentPage === page ? "btn-primary" : "btn-outline"
+                tableState.currentPage === page - 1
+                  ? "btn-primary"
+                  : "btn-outline"
               }`}
-              onClick={() => changePage(page)}
+              onClick={() => changePage(page - 1)}
             >
               {page}
             </button>
@@ -82,17 +65,18 @@ export default function Pagination({ tableState, setTableState }) {
 
         <button
           className="btn btn-sm"
-          disabled={currentPage >= totalPages || totalPages === 0}
-          onClick={() => changePage(currentPage + 1)}
+          disabled={tableState.totalPages === 0 ||
+          tableState.currentPage >= tableState.totalPages - 1}
+          onClick={() => changePage(tableState.currentPage + 1)}
         >
           Наступна
         </button>
       </div>
 
       <p className="text-sm text-gray-500 mt-2">
-        Показано {filteredRows.length === 0 ? 0 : startIndex + 1}–
-        {Math.min(startIndex + tableState.itemsPerPage, filteredRows.length)}{" "}
-        з {filteredRows.length} рядків
+        Показано {tableState.rows.length === 0 ? 0 : tableState.currentPage * tableState.itemsPerPage + 1}–
+        {tableState.currentPage * tableState.itemsPerPage + tableState.rows.length}{" "}
+        з {tableState.totalElements} рядків
       </p>
     </div>
   );
