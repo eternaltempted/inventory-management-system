@@ -13,7 +13,7 @@ class ProductService {
   }
 
   getProducts(page, size, search) {
-    return ApiService.get(`${this.#productEndpoint}/?page=${page}&size=${size}&search=${search}`);
+    return ApiService.get(`${this.#productEndpoint}?page=${page}&size=${size}&search=${search}`);
   }
 
   createProduct(body) {
@@ -36,6 +36,10 @@ class ProductService {
     return ApiService.get(`${this.#categoryEndpoint}?page=${page}&size=${size}&search=${search}`);
   }
 
+  getAllCategories() {
+    return ApiService.get(`${this.#categoryEndpoint}/all`);
+  }
+
   getCategory(categoryId) {
     return ApiService.get(`${this.#categoryEndpoint}/${categoryId}`);
   }
@@ -54,6 +58,10 @@ class ProductService {
 
   getUnitMeasure(measureId) {
     return ApiService.get(`${this.#measuresEndpoint}/${measureId}`);
+  }
+
+  getAllUnitMeasures() {
+    return ApiService.get(`${this.#measuresEndpoint}/all`)
   }
 
   editUnitMeasure(measureId, body) {

@@ -6,13 +6,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
-import java.nio.channels.FileChannel;
 import java.util.Optional;
 
 /**
  * Інтерфейс, що надає доступ до категорій товарів підприємства для операцій читання, збереження, редагування та видалення.
  */
-public interface ProductCategoryRepository extends JpaRepository<ProductCategory, Short> {
+public interface CategoryRepository extends JpaRepository<ProductCategory, Short> {
 
     /**
      * Здійснює пошук за назвою категорії товару.

@@ -14,6 +14,7 @@ import ProductService from "../../services/catalog/ProductService";
 export default function useProductEventHandler({
   productData,
   setProductData,
+  tableState,
   setTableState,
   setNotification,
   modalState,
@@ -29,12 +30,15 @@ export default function useProductEventHandler({
   };
 
   const refreshProducts = async () => {
-    const products = await ProductService.getProducts();
-    const sorted = [...products].sort((a, b) => a.id - b.id);
+    const request = await ProductService.getProducts(
+      tableState.currentPage, tableState.itemsPerPage, tableState.search
+    );
 
     setTableState((prev) => ({
       ...prev,
-      rows: ProductMapper.toTableRows(sorted),
+      rows: ProductMapper.toTableRows(request.content),
+      totalPages: request.page.totalPages,
+      totalElements: request.page.totalElements,
     }));
   };
 
@@ -109,10 +113,6 @@ export default function useProductEventHandler({
         initialData: mappedData,
         showConfirm: false,
       });
-
-      console.log("Product from API:", product);
-      console.log("Mapped data:", mappedData);
-      console.log("Categories:", product.categoryId);
 
     } catch (error) {
       setNotification({

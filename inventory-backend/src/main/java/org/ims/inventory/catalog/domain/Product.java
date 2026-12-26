@@ -32,7 +32,7 @@ public class Product {
 
     @Size(max = 100)
     @NotBlank
-    @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄєҐґ0-9,'`. -]+")
+    @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄєҐґ0-9,'`. \"-]+")
     @Column(name = "name", length = 100)
     private String name;
 

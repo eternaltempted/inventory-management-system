@@ -1,7 +1,11 @@
 package org.ims.inventory.catalog.repository;
 
 import org.ims.inventory.catalog.domain.Product;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 /**
  * Інтерфейс, що надає доступ до таблиці товарів підприємства для операцій читання, збереження, редагування та видалення.
@@ -28,4 +32,18 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
      * @return <code>true</code>, якщо існує, інакше - <code>false</code>
      */
     boolean existsByUnitMeasure_Id(Short unitMeasureId);
+
+    @EntityGraph(attributePaths = {"category", "unitMeasure"})
+    @Query(
+            """
+            SELECT p FROM Product p
+            WHERE :search IS NULL
+                OR CAST(p.id AS string) ILIKE CONCAT('%', :search, '%')
+                OR p.sku ILIKE CONCAT('%', :search, '%')
+                OR p.name ILIKE CONCAT('%', :search, '%')
+                OR p.description ILIKE CONCAT('%', :search, '%')
+                OR CAST(p.unitPrice AS string) ILIKE CONCAT('%', :search, '%')
+            """
+    )
+    Page<Product> findBySearch(String search, Pageable pageable);
 }
