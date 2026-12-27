@@ -2,11 +2,12 @@ package org.ims.inventory.stock.repository;
 
 import jakarta.persistence.LockModeType;
 import org.ims.inventory.stock.domain.Inventory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -38,6 +39,15 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
      * та товарними позиціями.
      * @return отриманий список записів
      */
-    @Query("select i from Inventory i join fetch i.batch b join fetch b.product")
-    List<Inventory> findAllWithBatchAndProduct();
+    @Query("""
+    SELECT i
+    FROM Inventory i
+    JOIN FETCH i.batch b
+    JOIN FETCH b.product p
+    WHERE :search = ''
+       OR b.batchNumber ILIKE CONCAT('%', :search, '%')
+       OR p.name ILIKE CONCAT('%', :search, '%')
+       OR p.sku ILIKE CONCAT('%', :search, '%')
+    """)
+    Page<Inventory> findAllWithBatchAndProduct(String search, Pageable pageable);
 }

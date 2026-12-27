@@ -1,8 +1,13 @@
 package org.ims.inventory.stock.controller;
 
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.ims.inventory.stock.dto.InventoryDTO;
 import org.ims.inventory.stock.service.StockService;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -25,8 +30,11 @@ public class StockController {
      * @return інвентар та залишки
      */
     @GetMapping("/api/inventory")
-    public List<InventoryDTO.InventoryResponse> inventory() {
-        return stockService.findAll();
+    public PagedModel<InventoryDTO.InventoryResponse> inventory(
+            @RequestParam(required = false) @Size(max=60) String search,
+            @PageableDefault(sort = "batch.expiryDate", direction = Sort.Direction.ASC) Pageable pageable
+    ) {
+        return new PagedModel<>(stockService.findAll(search, pageable));
     }
 
     /**

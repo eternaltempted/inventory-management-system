@@ -1,10 +1,9 @@
+import CounterpartySelect from "../../selectors/CounterpartySelect";
 
 /**
  * Форма для створення видаткової накладної
  * @param outboundReceiptData - дані видаткової накладної з форми
  * @param setOutboundReceiptData - функція встановлення даних видаткової накладної 
- * @param couriers - масив кур'єрів підприємства
- * @param counterparties - масив контрагентів підприємства
  * @param isEdit - встановлює значення для відображення модального вікна з формою для редагування
  * @param isCreate - встановлює значення для відображення модального вікна з формою для створення
  * @param isAssign - встановлює значення для відображення модального вікна з формою для призначення кур'єра
@@ -12,8 +11,6 @@
 export default function OutboundReceiptForm({
     outboundReceiptData,
     setOutboundReceiptData,
-    couriers = [],
-    counterparties = [],
     isEdit = false,
     isCreate = false,
     isAssign = false,
@@ -51,24 +48,10 @@ export default function OutboundReceiptForm({
                             <fieldset className="fieldset">
                                 <legend className="fieldset-legend">Контрагент</legend>
 
-                                <select
-                                    className="select select-bordered w-full"
-                                    value={outboundReceiptData.counterpartyId ?? ""}
-                                    onChange={e => updateField("counterpartyId", Number(e.target.value))}
-                                >
-                                    <option value="" disabled>
-                                        Оберіть контрагента
-                                    </option>
-
-                                    {counterparties.map(counterparty => (
-                                        <option key={counterparty.id} value={counterparty.id}>
-                                            {counterparty.companyName
-                                                ? counterparty.companyName
-                                                : `${counterparty.firstName} ${counterparty.surname}`
-                                            }
-                                        </option>
-                                    ))}
-                                </select>
+                                <CounterpartySelect
+                                    onChange={id => updateField("counterpartyId", id)}
+                                    value={outboundReceiptData.counterpartyId}
+                                />
 
                                 <p className="label">Виберіть контрагента зі списку</p>
                             </fieldset>
@@ -98,12 +81,13 @@ export default function OutboundReceiptForm({
                                     <option value="" disabled>
                                         Оберіть кур'єра
                                     </option>
-
-                                    {couriers.map(courier => (
+{/**
+ *                                     {couriers.map(courier => (
                                         <option key={courier.id} value={courier.id}>
                                             {`${courier.firstName} ${courier.surname}`}
                                         </option>
-                                    ))}
+                                    ))} */ }
+
                                 </select>
 
                                 <p className="label">Виберіть кур'єра зі списку</p>

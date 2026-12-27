@@ -22,6 +22,8 @@ import org.ims.inventory.user.domain.Account;
 import org.ims.inventory.user.domain.Counterparty;
 import org.ims.inventory.user.repository.AccountRepository;
 import org.ims.inventory.user.repository.CounterpartyRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -132,11 +134,19 @@ public class OutboundReceiptService {
                 ));
     }
 
+    /**
+     * Здійснює пошук усіх видаткових накладних підприємства з пагінацією та пошуком.
+     * @param search пошуковий запит
+     * @param pageable параметри пагінації
+     * @return список видаткових накладних
+     */
     @Transactional(readOnly = true)
-    public List<OutboundReceiptResponse> getReceiptList() {
-        return receipts.findAll().stream()
-                .map(OutboundReceiptResponse::toResponse)
-                .toList();
+    public Page<OutboundReceiptResponse> getReceiptList(
+            String search,
+            Pageable pageable
+    ) {
+        return receipts.findBySearch(search, pageable)
+                .map(OutboundReceiptResponse::toResponse);
     }
 
     /**

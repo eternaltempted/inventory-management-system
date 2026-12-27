@@ -13,14 +13,16 @@ export default function StockPage() {
         "№ партії", "№ товару", 
         "Код товару", "Назва товару", 
         "Код партії", "Термін придатності", 
-        "Кількість"
+        "Кількість", "Ціна за одиницю"
     ];
 
     const [tableState, setTableState] = useState({
         rows: [],
         search: "",
-        currentPage: 1,
-        itemsPerPage: 5,
+        currentPage: 0,
+        itemsPerPage: 10,
+        totalPages: 0,
+        totalElements: 0
     });
 
     const [notification, setNotification] = useState(null);
@@ -28,21 +30,20 @@ export default function StockPage() {
     useEffect(() => {
         async function loadInventory() {
             try {
-                const inventory = await StockService.getInventory();
-                const sorted = [...inventory].sort((a, b) => {
-                    if (!a.expiryDate) return 1;
-                    if (!b.expiryDate) return -1;
-                    
-                    return new Date(a.expiryDate) - new Date(b.expiryDate);
-                });
+                const request = await StockService.getInventory(
+                    tableState.currentPage,
+                    tableState.itemsPerPage,
+                    tableState.search
+                );
 
                 setTableState(prev => ({
                     ...prev,
-                    rows: StockMapper.toTableRows(sorted, "inventory")
+                    rows: StockMapper.toTableRows(request.content),
+                    totalPages: request.page.totalPages,
+                    totalElements: request.page.totalElements
                 }));
 
-            } catch (error) {
-                console.log(error);
+            } catch {
                 setNotification({
                     type: "error",
                     message: "Не вдалося завантажити інвентаризаційні записи."
@@ -51,22 +52,10 @@ export default function StockPage() {
         }
 
         loadInventory();
-    }, []);
-
-    const filteredRows = tableState.rows.filter((row) =>
-        row.some((cell) =>
-        String(cell ?? "")
-            .toLowerCase()
-            .includes(tableState.search.toLowerCase()),
-        ),
-    );
-
-    const startIndex = (tableState.currentPage - 1) * tableState.itemsPerPage;
-
-    const currentRows = filteredRows.slice(
-        startIndex,
-        startIndex + tableState.itemsPerPage,
-    );
+    }, [tableState.currentPage,
+        tableState.itemsPerPage,
+        tableState.search
+    ]);
 
     return <>
 
@@ -84,7 +73,7 @@ export default function StockPage() {
             description={"Облік складських залишків підприємства"}
             buttons={{create: null}}
             cols={cols}
-            rows={currentRows}
+            rows={tableState.rows}
             tableState={tableState}
             setTableState={setTableState}
         />
