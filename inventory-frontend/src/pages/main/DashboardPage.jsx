@@ -60,9 +60,9 @@ export default function DashboardPage() {
           });
         });
         Promise.all([
-            StockService.getInventory(),
-            InboundReceiptService.getReceipts(),
-            OutboundReceiptService.getReceipts(),
+            StockService.getAll(),
+            InboundReceiptService.getAll(),
+            OutboundReceiptService.getAll(),
         ])
             .then(([s, i, o]) => { setStock(s); setInbound(i); setOutbound(o); })
             .catch(_ => {

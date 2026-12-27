@@ -6,15 +6,12 @@ import FormModal from "../../components/modals/FormModal";
 import ConfirmModal from "../../components/modals/ConfirmModal";
 import Notification from "../../components/ui/Notification";
 
-import CounterpartyService from "../../services/user/CounterpartyService";
 import OutboundReceiptMapper from "../../mappers/receipt/OutboundReceiptMapper";
-import OutboundReceiptService from "../../services/receipt/OutboundReceiptService";
 import useOutboundReceiptEventHandler from "../../hooks/receipt/useOutboundReceiptEventHandler";
 import OutboundReceiptItemForm from "../../components/forms/receipt/OutboundReceiptItemForm";
 import OutboundReceiptForm from "../../components/forms/receipt/OutboundReceiptForm";
 import OutboundReceiptItemMapper from "../../mappers/receipt/OutboundReceiptItemMapper";
-import UserService from "../../services/user/UserService";
-import UserMapper from "../../mappers/user/UserMapper";
+import OutboundReceiptService from "../../services/receipt/OutboundReceiptService";
 
 /**
  * Сторінка обліку відвантажень від підприємства
@@ -34,8 +31,10 @@ export default function OutboundReceiptPage() {
   const [tableState, setTableState] = useState({
     rows: [],
     search: "",
-    currentPage: 1,
+    currentPage: 0,
     itemsPerPage: 10,
+    totalPages: 0,
+    totalElements: 0,
   });
 
   const [modalState, setModalState] = useState({
@@ -49,8 +48,6 @@ export default function OutboundReceiptPage() {
     OutboundReceiptMapper.toFormData()
   );
 
-  const [counterparties, setCounterparties] = useState([]);
-  const [couriers, setCouriers] = useState([]);
   const [notification, setNotification] = useState(null);
 
     const [itemData, setItemData] = useState(
@@ -59,49 +56,34 @@ export default function OutboundReceiptPage() {
   const [receiptItems, setReceiptItems] = useState([]);
 
   useEffect(() => {
-    async function loadData() {
+    async function loadReceipts() {
       try {
-        const [receipts, counterpartiesData] = await Promise.all([
-          OutboundReceiptService.getReceipts(),
-          CounterpartyService.getCounterparties(),
-        ]);
-
-        const sorted = [...receipts].sort((a, b) => b.id - a.id);
+        const request = await OutboundReceiptService.getReceipts(
+          tableState.currentPage,
+          tableState.itemsPerPage,
+          tableState.search
+        );
 
         setTableState((prev) => ({
           ...prev,
-          rows: OutboundReceiptMapper.toTableRows(sorted),
+          rows: OutboundReceiptMapper.toTableRows(request.content),
+          totalPages: request.page.totalPages,
+          totalElements: request.page.totalElements
         }));
-
-        setCounterparties(counterpartiesData);
-      } catch (error) {
+      } catch {
         setNotification({
           type: "error",
-          message: "Не вдалося завантажити акти відвантаження товарних позицій."
-        });
+          message: "Не вдалося завантажити акти відвантаження."
+        })
       }
     }
 
-    loadData();
-  }, []);
-
-  useEffect(() => {
-    async function loadCouriers() {
-        try {
-            const users = await UserService.getAllUsers();
-            const sorted = users.filter((user) => user.role === "COURIER");
-            const mapped = sorted.map((user) => UserMapper.toViewData(user));
-
-            setCouriers(mapped)
-        } catch (error) {
-            setNotification({
-                type: "error",
-                message: "Не вдалося завантажити кур'єрів підприємства."
-            })
-        }
-    }
-    loadCouriers();
-  }, [])
+    loadReceipts();
+  }, [
+    tableState.currentPage,
+    tableState.itemsPerPage,
+    tableState.search
+  ])
 
   const {
     handleAddItem,
@@ -119,11 +101,8 @@ export default function OutboundReceiptPage() {
   } = useOutboundReceiptEventHandler({
     outboundReceiptData,
     setOutboundReceiptData,
-    setRows: (rows) =>
-      setTableState((prev) => ({
-        ...prev,
-        rows,
-      })),
+    tableState,
+    setTableState,
     setNotification,
     modalState,
     setModalState,
@@ -149,23 +128,6 @@ export default function OutboundReceiptPage() {
       showConfirm: false,
     });
   };
-
-  const filteredRows = tableState.rows.filter((row) =>
-    row.some((cell) =>
-      String(cell ?? "")
-        .toLowerCase()
-        .includes(tableState.search.toLowerCase())
-    )
-  );
-
-  const startIndex =
-    (tableState.currentPage - 1) * tableState.itemsPerPage;
-
-  const currentRows = filteredRows.slice(
-    startIndex,
-    startIndex + tableState.itemsPerPage
-  );
-
   return (
     <>
       {notification && (
@@ -237,7 +199,6 @@ export default function OutboundReceiptPage() {
           <OutboundReceiptForm
             outboundReceiptData={outboundReceiptData}
             setOutboundReceiptData={setOutboundReceiptData}
-            counterparties={counterparties}
             isEdit={modalState.mode === "edit"}
             isCreate={modalState.mode === "register"}
           />
@@ -246,8 +207,7 @@ export default function OutboundReceiptPage() {
         {(modalState.mode === "assign") && (
             <OutboundReceiptForm
                 outboundReceiptData={outboundReceiptData}
-                setOutboundReceiptData={setCounterparties}
-                couriers={couriers}
+                setOutboundReceiptData={setOutboundReceiptData}
                 isAssign={true}
             />
         )}
@@ -255,7 +215,6 @@ export default function OutboundReceiptPage() {
         {modalState.mode === "view" && (
           <OutboundReceiptForm
             outboundReceiptData={outboundReceiptData}
-            counterparties={counterparties}
           />
         )}
 
@@ -345,12 +304,12 @@ export default function OutboundReceiptPage() {
             delete: true,
             post: true,
             registerItem: true,
-            assign: true,
+            assign: false, // todo: assign feature with couriers
         }}
         tableState={tableState}
         setTableState={setTableState}
         cols={cols}
-        rows={currentRows}
+        rows={tableState.rows}
       >
       </PageLayout>
     </>

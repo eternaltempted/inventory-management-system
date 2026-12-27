@@ -38,7 +38,7 @@ public class ProductCatalogDTO {
             String sku,
 
             @NotBlank(message = "Назва товару обов'язкова.")
-            @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄєҐґ0-9,'`. -]+",
+            @Pattern(regexp = "[A-Za-zА-Яа-яІіЇїЄєҐґ0-9,'`. \"-]+",
                     message = "Назва товару може містити лише англійські та українські літери, цифри (0-9) та символи (апостроф, крапка та тире).")
             @Size(max = 100, message = "Назва товару не може перевищувати 100 символів.")
             String name,

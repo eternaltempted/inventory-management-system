@@ -13,6 +13,7 @@ export default class StockMapper {
       stock.batchNumber,
       DateFormatter.formatDate(stock.expiryDate),
       stock.qty,
+      stock.unitPrice
     ]);
   }
 
@@ -25,6 +26,7 @@ export default class StockMapper {
       batchNumber: data.batchNumber,
       expiryDate: DateFormatter.formatDate(data.expiryDate),
       qty: data.qty,
+      unitPrice: data.unitPrice
     };
   }
 }

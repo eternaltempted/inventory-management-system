@@ -14,11 +14,11 @@ import org.ims.inventory.user.repository.CounterpartyRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
-
-import java.util.List;
 
 /**
  * Клас-сервіс для керування записами контрагентів з визначеною бізнес-логікою, нормалізацією даних
@@ -99,12 +99,17 @@ public class CounterpartyService {
                 ));
     }
 
+    /**
+     * Отримання списку усіх контрагентів із застосуванням пагінації
+     * (обмеження кількості записів, що повертаються)
+     * @param pageable параметри запиту сторінки даних
+     * @return список контрагентів з метаданими про елементи, сторінки та загальний розмір
+     */
     @Cacheable(value = "counterparties")
     @Transactional(readOnly = true)
-    public List<CounterpartyResponse> getCounterparties() {
-        return counterpartyRepository.findAll().stream()
-                .map(CounterpartyResponse::toResponse)
-                .toList();
+    public Page<CounterpartyResponse> getAll(String search, Pageable pageable) {
+        return counterpartyRepository.findBySearch(search, pageable)
+                .map(CounterpartyResponse::toResponse);
     }
 
     /**

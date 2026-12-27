@@ -29,8 +29,10 @@ export default function CounterpartyPage() {
   const [tableState, setTableState] = useState({
     rows: [],
     search: "",
-    currentPage: 1,
+    currentPage: 0,
     itemsPerPage: 5,
+    totalPages: 0,
+    totalElements: 0,
   });
 
   const [modalState, setModalState] = useState({
@@ -55,6 +57,7 @@ export default function CounterpartyPage() {
     handleOpenEditModal,
   } = useCounterpartyEventHandler({
     counterpartyData,
+    tableState,
     setCounterpartyData,
     setTableState,
     setNotification,
@@ -65,14 +68,19 @@ export default function CounterpartyPage() {
   useEffect(() => {
     async function fetchCounterparties() {
       try {
-        const counterparties = await CounterpartyService.getCounterparties();
+        const request = await CounterpartyService.getAll(
+          tableState.currentPage, 
+          tableState.itemsPerPage, 
+          tableState.search
+        );
 
         setTableState((prev) => ({
           ...prev,
-          rows: CounterpartyMapper.toTableRows(counterparties),
+          rows: CounterpartyMapper.toTableRows(request.content),
+          totalPages: request.page.totalPages,
+          totalElements: request.page.totalElements
         }));
-      } catch (error) {
-        console.log(error);
+      } catch {
         setNotification({
           type: "error",
           message: "Не вдалося завантажити список контрагентів.",
@@ -81,7 +89,11 @@ export default function CounterpartyPage() {
     }
 
     fetchCounterparties();
-  }, []);
+  }, [
+    tableState.currentPage,
+    tableState.itemsPerPage,
+    tableState.search
+  ]);
 
   const evictModalState = () => {
     setModalState({
@@ -92,7 +104,6 @@ export default function CounterpartyPage() {
     });
   };
   
-
   const isFormValid = () => {
     const hasContactData =
       (counterpartyData.emailAddress ?? "").trim() !== "" &&
@@ -117,22 +128,6 @@ export default function CounterpartyPage() {
   const hasChanges =
     modalState.initialData !== null &&
     JSON.stringify(counterpartyData) !== JSON.stringify(modalState.initialData);
-
-    const filteredRows = tableState.rows.filter((row) =>
-    row.some((cell) =>
-        String(cell ?? "")
-        .toLowerCase()
-        .includes(tableState.search.toLowerCase())
-    )
-    );
-
-    const startIndex =
-    (tableState.currentPage - 1) * tableState.itemsPerPage;
-
-    const currentRows = filteredRows.slice(
-    startIndex,
-    startIndex + tableState.itemsPerPage
-    );
   return (
     <>
       {notification && (
@@ -263,7 +258,7 @@ export default function CounterpartyPage() {
         tableState={tableState}
         setTableState={setTableState}
         cols={cols}
-        rows={currentRows}
+        rows={tableState.rows}
         />
     </>
   );

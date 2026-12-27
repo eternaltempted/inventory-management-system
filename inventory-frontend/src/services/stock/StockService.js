@@ -10,8 +10,16 @@ class StockService {
     return ApiService.get(`${this.#endpoint}/batches`);
   }
 
-  getInventory() {
-    return ApiService.get(`${this.#endpoint}/inventory`);
+  getInventory(page, size, search) {
+    return ApiService.get(`${this.#endpoint}/inventory?page=${page}&size=${size}&search=${search}`);
+  }
+
+  /**
+   * 
+   * @deprecated Use getInventory() instead.
+   */
+  getAll() {
+    return ApiService.get(`${this.#endpoint}/inventory/all`);
   }
 }
 

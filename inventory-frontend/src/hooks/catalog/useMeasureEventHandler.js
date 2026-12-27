@@ -3,23 +3,41 @@ import ProductService from "../../services/catalog/ProductService";
 
 /**
  * Хук для керування подіями одиниць виміру.
- * @param counterpartyData - дані одиниці виміру
- * @param setCounterpartyData - функція оновлення даних одиниці виміру
+ * @param measureData - дані одиниці виміру
+ * @param setMeasureData - функція оновлення даних одиниці виміру
+ * @param tableState - стан таблиці одиниць виміру
  * @param setTableState - функція оновлення даних таблиці одиниць виміру
  * @param setNotification - функція створення сповіщення про виконання операцій
- * @param modalState - дані модального вікна
- * @param setModalState - функція оновлення даних модального вікна
+ * @param setModalMode - поточний режим модального вікна
+ * @param setInitialMeasureData - функція оновлення початкових даних модального вікна
+ * @param setSelectedMeasureId - функція оновлення обраного ідентифікатора одиниці виміру
  * @returns функції для створення, редагування, перегляду та видалення одиниць виміру
  */
 export default function useMeasureEventHandler({
   measureData,
   setMeasureData,
-  setRows,
+  tableState,
+  setTableState,
   setNotification,
   setModalMode,
   setInitialMeasureData = () => {},
   setSelectedMeasureId,
 }) {
+
+  const refreshMeasures = async () => {
+    const request = await ProductService.getUnitMeasures(
+      tableState.currentPage, tableState.itemsPerPage, tableState.search
+    );
+
+    setTableState((prev) => ({
+      ...prev,
+      rows: MeasureMapper.toTableRows(request.content),
+      totalPages: request.page.totalPages,
+      totalElements: request.page.totalElements,
+    }));
+  };
+
+
   const handleOpenCreateModal = async () => {
     const emptyData = MeasureMapper.toFormData();
 
@@ -35,12 +53,9 @@ export default function useMeasureEventHandler({
 
       setModalMode(null);
       setMeasureData(MeasureMapper.toFormData());
-
-      const measures = await ProductService.getUnitMeasures();
-      const sorted = [...measures].sort((a, b) => a.id - b.id);
-      setRows(MeasureMapper.toTableRows(sorted));
-
       setInitialMeasureData(null);
+
+      refreshMeasures();
 
       setNotification({
         type: "success",
@@ -97,9 +112,7 @@ export default function useMeasureEventHandler({
       setMeasureData(MeasureMapper.toFormData());
       setInitialMeasureData(null);
 
-      const measures = await ProductService.getUnitMeasures();
-      const sorted = [...measures].sort((a, b) => a.id - b.id);
-      setRows(MeasureMapper.toTableRows(sorted));
+      refreshMeasures();
 
       setNotification({
         type: "success",
@@ -141,9 +154,7 @@ export default function useMeasureEventHandler({
       await ProductService.deleteUnitMeasure(measureId);
       setModalMode(null);
 
-      const measures = await ProductService.getUnitMeasures();
-      const sorted = [...measures].sort((a, b) => a.id - b.id);
-      setRows(MeasureMapper.toTableRows(sorted));
+      refreshMeasures();
 
       setNotification({
         type: "success",

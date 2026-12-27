@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import VatRateService from "../../../services/VatRateService";
-import StockService from "../../../services/stock/StockService";
-import ProductService from "../../../services/catalog/ProductService";
+import InventoryProductSelect from "../../selectors/InventoryProductSelect";
 
 /**
  * Форма для заповнення деталей про товарні позиції конкретної видаткової накладної
@@ -16,42 +15,15 @@ export default function OutboundReceiptItemForm({
     receiptItems = [],
     setNotification
 }) {
-    const [inventoryProducts, setInventoryProducts] = useState([]);
-    const [products, setProducts] = useState([]);
+    const [selectedInventoryProduct, setSelectedInventoryProduct] = useState(null);
     const [rates, setRates] = useState([]);
 
-    const [search, setSearch] = useState("");
-
-    const selectedInventoryProduct = inventoryProducts.find(
-    item => item.batchId === Number(itemData.batchId)
-    );
-
-    const selectedProduct = products.find(
-    product => product.id === selectedInventoryProduct?.productId
-    );
-
-    const price = Number(selectedProduct?.unitPrice || 0);
+    const price = Number(selectedInventoryProduct?.unitPrice || 0);
     const qty = Number(itemData.qty || 0);
     const vat = Number(itemData.vatPercentage || 0);
 
     const withoutVat = price * qty;
     const withVat = withoutVat * (1 + vat / 100);
-
-    useEffect(() => {
-        async function loadInventory() {
-            try {
-                const data = await StockService.getInventory();
-                setInventoryProducts(data);
-            } catch (error) {
-                setNotification({
-                    type: "error",
-                    message: error.message
-                });
-            }
-        }
-
-        loadInventory();
-    }, [setNotification]);
 
     useEffect(() => {
         async function loadRates() {
@@ -69,21 +41,14 @@ export default function OutboundReceiptItemForm({
         loadRates();
     }, [setNotification]);
 
-    useEffect(() => {
-    async function loadProducts() {
-        try {
-        const data = await ProductService.getProducts();
-        setProducts(data);
-        } catch (error) {
-        setNotification({
-            type: "error",
-            message: error.message,
-        });
-        }
-    }
+    const handleProductChange = inventoryProduct => {
+        setSelectedInventoryProduct(inventoryProduct);
 
-    loadProducts();
-    }, [setNotification]);
+        setItemData(prev => ({
+            ...prev,
+            batchId: inventoryProduct?.batchId ?? null
+        }));
+    }
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-6">
@@ -95,39 +60,9 @@ export default function OutboundReceiptItemForm({
                         Товар
                     </legend>
 
-                    <datalist id="suggestions">
-                        {inventoryProducts.filter(product => Number(product.qty) > 0)
-                        .map((product) => (
-                            <option
-                                key={product.batchId}
-                                value={`${product.productName} - ${product.productSku}`}
-                            />
-                        ))}
-                    </datalist>
-
-                    <input
-                    type="text"
-                    className="input input-bordered w-full"
-                    placeholder="Введіть назву товару"
-                    value={search}
-                    onChange={(e) => {
-                        const value = e.target.value;
-                        setSearch(value);
-
-                        const selected = inventoryProducts.find(
-                        item =>
-                            `${item.productName} - ${item.productSku}` === value
-                        );
-
-                        setItemData(prev => ({
-                        ...prev,
-                        batchId: selected ? selected.batchId : "",
-                        qty: "",
-                        }));
-                        
-                    }}
-                    list="suggestions"
-                    maxLength={60}
+                    <InventoryProductSelect
+                        value={selectedInventoryProduct}
+                        onChange={handleProductChange}
                     />
 
                     <p className="label text-sm">

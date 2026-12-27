@@ -4,6 +4,7 @@ import CounterpartyService from "../../services/user/CounterpartyService";
 /**
  * Хук для керування подіями контрагентів.
  * @param counterpartyData - дані контрагента
+ * @param tableState - стан таблиці контрагентів
  * @param setCounterpartyData - функція оновлення даних контрагента
  * @param setTableState - функція оновлення даних таблиці контрагентів
  * @param setNotification - функція створення сповіщення про виконання операцій
@@ -13,6 +14,7 @@ import CounterpartyService from "../../services/user/CounterpartyService";
  */
 export default function useCounterpartyEventHandler({
   counterpartyData,
+  tableState,
   setCounterpartyData,
   setTableState,
   setNotification,
@@ -20,13 +22,15 @@ export default function useCounterpartyEventHandler({
   setModalState,
 }) {
   const refreshCounterparties = async () => {
-    const counterparties = await CounterpartyService.getCounterparties();
-
-    const sorted = [...counterparties].sort((a, b) => b.id - a.id);
+    const request = await CounterpartyService.getAll(
+      tableState.currentPage, tableState.itemsPerPage, tableState.search
+    );
 
     setTableState((prev) => ({
       ...prev,
-      rows: CounterpartyMapper.toTableRows(sorted),
+      rows: CounterpartyMapper.toTableRows(request.content),
+      totalPages: request.page.totalPages,
+      totalElements: request.page.totalElements,
     }));
   };
 

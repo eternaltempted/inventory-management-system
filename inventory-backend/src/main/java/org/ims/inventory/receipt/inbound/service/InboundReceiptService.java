@@ -23,6 +23,8 @@ import org.ims.inventory.user.domain.Account;
 import org.ims.inventory.user.domain.Counterparty;
 import org.ims.inventory.user.repository.AccountRepository;
 import org.ims.inventory.user.repository.CounterpartyRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -140,10 +142,12 @@ public class InboundReceiptService {
      * @return список прибуткових накладних з даними, що збережені у базі даних
      */
     @Transactional(readOnly = true)
-    public List<InboundReceiptResponse> getReceiptList() {
-        return receipts.findAll().stream()
-                .map(InboundReceiptResponse::toResponse)
-                .toList();
+    public Page<InboundReceiptResponse> getReceiptList(
+            String search,
+            Pageable pageable
+    ) {
+        return receipts.findBySearch(search, pageable)
+                .map(InboundReceiptResponse::toResponse);
     }
 
     /**
@@ -293,5 +297,14 @@ public class InboundReceiptService {
         receipt.markAsCompleted(issuer);
 
         return InboundReceiptResponse.toResponse(receipt);
+    }
+
+    @Deprecated
+    @Transactional(readOnly = true)
+    public List<InboundReceiptResponse> getAllReceipts() {
+        return receipts.findAll()
+                .stream()
+                .map(InboundReceiptResponse::toResponse)
+                .toList();
     }
 }

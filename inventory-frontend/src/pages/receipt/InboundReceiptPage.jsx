@@ -7,7 +7,6 @@ import ConfirmModal from "../../components/modals/ConfirmModal";
 import Notification from "../../components/ui/Notification";
 
 import InboundReceiptService from "../../services/receipt/InboundReceiptService";
-import CounterpartyService from "../../services/user/CounterpartyService";
 
 import InboundReceiptMapper from "../../mappers/receipt/InboundReceiptMapper";
 import useInboundReceiptEventHandler from "../../hooks/receipt/useInboundReceiptEventHandler";
@@ -31,8 +30,10 @@ export default function InboundReceiptPage() {
   const [tableState, setTableState] = useState({
     rows: [],
     search: "",
-    currentPage: 1,
+    currentPage: 0,
     itemsPerPage: 10,
+    totalPages: 0,
+    totalElements: 0
   });
 
   const [modalState, setModalState] = useState({
@@ -46,7 +47,6 @@ export default function InboundReceiptPage() {
     InboundReceiptMapper.toFormData()
   );
 
-  const [counterparties, setCounterparties] = useState([]);
   const [notification, setNotification] = useState(null);
 
     const [itemData, setItemData] = useState(
@@ -55,22 +55,21 @@ export default function InboundReceiptPage() {
   const [receiptItems, setReceiptItems] = useState([]);
 
   useEffect(() => {
-    async function loadData() {
+    async function loadReceipts() {
       try {
-        const [receipts, counterpartiesData] = await Promise.all([
-          InboundReceiptService.getReceipts(),
-          CounterpartyService.getCounterparties(),
-        ]);
-
-        const sorted = [...receipts].sort((a, b) => b.id - a.id);
+        const request = await InboundReceiptService.getReceipts(
+          tableState.currentPage,
+          tableState.itemsPerPage,
+          tableState.search
+        );
 
         setTableState((prev) => ({
           ...prev,
-          rows: InboundReceiptMapper.toTableRows(sorted),
+          rows: InboundReceiptMapper.toTableRows(request.content),
+          totalPages: request.page.totalPages,
+          totalElements: request.page.totalElements
         }));
-
-        setCounterparties(counterpartiesData);
-      } catch (error) {
+      } catch {
         setNotification({
           type: "error",
           message: "Не вдалося завантажити акти надходження товарних позицій.",
@@ -78,8 +77,12 @@ export default function InboundReceiptPage() {
       }
     }
 
-    loadData();
-  }, []);
+    loadReceipts();
+  }, [
+    tableState.currentPage,
+    tableState.itemsPerPage,
+    tableState.search
+  ]);
 
   const {
     handleOpenCreateModal,
@@ -95,11 +98,8 @@ export default function InboundReceiptPage() {
   } = useInboundReceiptEventHandler({
     inboundReceiptData,
     setInboundReceiptData,
-    setRows: (rows) =>
-      setTableState((prev) => ({
-        ...prev,
-        rows,
-      })),
+    tableState,
+    setTableState,
     setNotification,
     modalState,
     setModalState,
@@ -125,22 +125,6 @@ export default function InboundReceiptPage() {
       showConfirm: false,
     });
   };
-
-  const filteredRows = tableState.rows.filter((row) =>
-    row.some((cell) =>
-      String(cell ?? "")
-        .toLowerCase()
-        .includes(tableState.search.toLowerCase())
-    )
-  );
-
-  const startIndex =
-    (tableState.currentPage - 1) * tableState.itemsPerPage;
-
-  const currentRows = filteredRows.slice(
-    startIndex,
-    startIndex + tableState.itemsPerPage
-  );
 
   return (
     <>
@@ -211,7 +195,6 @@ export default function InboundReceiptPage() {
           <InboundReceiptForm
             inboundReceiptData={inboundReceiptData}
             setInboundReceiptData={setInboundReceiptData}
-            counterparties={counterparties}
             isEdit={modalState.mode === "edit"}
             isCreate={modalState.mode === "register"}
           />
@@ -220,7 +203,6 @@ export default function InboundReceiptPage() {
         {modalState.mode === "view" && (
           <InboundReceiptForm
             inboundReceiptData={inboundReceiptData}
-            counterparties={counterparties}
           />
         )}
 
@@ -303,12 +285,13 @@ export default function InboundReceiptPage() {
             edit: true,
             delete: true,
             post: true,
-            registerItem: true
+            registerItem: true,
+            assign: false
         }}
         tableState={tableState}
         setTableState={setTableState}
         cols={cols}
-        rows={currentRows}
+        rows={tableState.rows}
       >
       </PageLayout>
     </>

@@ -24,6 +24,7 @@ public class InventoryDTO {
      * @param batchNumber номер партії
      * @param expiryDate термін придатності товару
      * @param qty залишки товару
+     * @param unitPrice ціна за одиницю товару
      */
     public record InventoryResponse(
             Long batchId,
@@ -32,7 +33,8 @@ public class InventoryDTO {
             String productName,
             String batchNumber,
             LocalDate expiryDate,
-            BigDecimal qty
+            BigDecimal qty,
+            BigDecimal unitPrice
     ) {
 
 
@@ -52,7 +54,8 @@ public class InventoryDTO {
                     b.getProduct().getName(),
                     b.getBatchNumber(),
                     b.getExpiryDate(),
-                    i.getQty());
+                    i.getQty(),
+                    b.getProduct().getUnitPrice());
         }
 
     }

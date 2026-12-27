@@ -1,11 +1,16 @@
 package org.ims.inventory.receipt.inbound.controller;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.ims.inventory.receipt.inbound.dto.InboundReceiptDTO;
 import org.ims.inventory.receipt.inbound.dto.InboundReceiptDTO.*;
 import org.ims.inventory.receipt.inbound.service.InboundReceiptService;
 import org.ims.inventory.security.AccountPrincipal;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -18,7 +23,7 @@ import java.util.List;
  * проведення операцій над прибутковими накладними.
  */
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/inbound-receipts")
 @PreAuthorize("hasAnyAuthority('ROLE_ADMINISTRATOR', 'ROLE_MANAGER')")
 @RequiredArgsConstructor
 public class InboundReceiptController {
@@ -32,7 +37,7 @@ public class InboundReceiptController {
      * @param principal користувач, що надсилає запит на створення
      * @return екземпляр накладної з даними, що зберігаються у базі даних
      */
-    @PostMapping("/inbound-receipts")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public InboundReceiptResponse createReceipt(
             @RequestBody @Valid InboundReceiptRequest dto,
@@ -41,10 +46,22 @@ public class InboundReceiptController {
         return receiptService.createReceipt(dto, principal);
     }
 
-    @GetMapping("/inbound-receipts")
+    /**
+     * Отримання повного списку прибуткових накладних з пагінацією та пошуком.
+     * @param search пошуковий запит
+     * @param pageable параметри пагінації
+     * @return список прибуткових накладних
+     */
+    @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<InboundReceiptResponse> getReceiptList() {
-        return receiptService.getReceiptList();
+    public PagedModel<InboundReceiptResponse> getReceiptList(
+            @RequestParam(required = false) @Size(max = 60) String search,
+            @PageableDefault(
+                    sort = "updatedAt",
+                    direction = Sort.Direction.DESC
+            ) Pageable pageable
+    ) {
+        return new PagedModel<>(receiptService.getReceiptList(search, pageable));
     }
 
     /**
@@ -54,7 +71,7 @@ public class InboundReceiptController {
      * @param principal користувач, що оновлює заголовок накладної
      * @return екземпляр накладної з даними, що зберігаються у базі даних
      */
-    @PatchMapping("/inbound-receipts/{id}")
+    @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public InboundReceiptResponse updateHeader(
             @PathVariable Long id,
@@ -69,7 +86,7 @@ public class InboundReceiptController {
      * @param id унікальний ідентифікатор накладної
      * @return екземпляр накладної з даними, що зберігаються у базі даних
      */
-    @GetMapping("/inbound-receipts/{id}")
+    @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public InboundReceiptResponse getReceipt(
             @PathVariable Long id
@@ -81,7 +98,7 @@ public class InboundReceiptController {
      * Видалення чернетки прибуткової накладної за унікальним ідентифікатором
      * @param id унікальний ідентифікатор накладної
      */
-    @DeleteMapping("/inbound-receipts/{id}")
+    @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteDraft(
             @PathVariable Long id
@@ -95,12 +112,19 @@ public class InboundReceiptController {
      * @param principal користувач, що здійснює операцію проведення
      * @return екземпляр накладної з даними та оновленим статусом, що зберігаються у базі даних
      */
-    @PostMapping("/inbound-receipts/{id}/post")
+    @PostMapping("/{id}/post")
     @ResponseStatus(HttpStatus.CREATED)
     public InboundReceiptDTO.InboundReceiptResponse post(
             @PathVariable Long id,
             @AuthenticationPrincipal AccountPrincipal principal
     ) {
         return receiptService.post(id, principal);
+    }
+
+    @Deprecated
+    @GetMapping("/all")
+    @ResponseStatus(HttpStatus.OK)
+    public List<InboundReceiptResponse> getAll() {
+        return receiptService.getAllReceipts();
     }
 }

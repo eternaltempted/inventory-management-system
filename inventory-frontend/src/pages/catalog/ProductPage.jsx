@@ -2,8 +2,6 @@
 import { useEffect, useState } from "react";
 import ProductService from "../../services/catalog/ProductService";
 import ProductMapper from "../../mappers/catalog/ProductMapper";
-import CategoryMapper from "../../mappers/catalog/CategoryMapper";
-import MeasureMapper from "../../mappers/catalog/MeasureMapper";
 
 import FormModal from "../../components/modals/FormModal";
 import ConfirmModal from "../../components/modals/ConfirmModal";
@@ -21,9 +19,14 @@ export default function ProductPage() {
   const [tableState, setTableState] = useState({
     rows: [],
     search: "",
-    currentPage: 1,
+    currentPage: 0,
     itemsPerPage: 10,
+    totalPages: 0,
+    totalElements: 0
   });
+
+  const [categories, setCategories] = useState([]);
+  const [measures, setMeasures] = useState([]);
 
   const [modalState, setModalState] = useState({
     mode: null,
@@ -33,8 +36,6 @@ export default function ProductPage() {
   });
 
   const [notification, setNotification] = useState(null);
-  const [categories, setCategories] = useState([]);
-  const [measures, setMeasures] = useState([]);
   const [productData, setProductData] = useState(
     ProductMapper.toFormData()
   );
@@ -50,35 +51,54 @@ export default function ProductPage() {
   ];
 
   useEffect(() => {
-    async function loadData() {
+    async function loadProducts() {
       try {
-        const [products, categoriesData, measuresData] =
-          await Promise.all([
-            ProductService.getProducts(),
-            ProductService.getCategories(),
-            ProductService.getUnitMeasures(),
-          ]);
-
-        const sortedProducts = [...products].sort(
-          (a, b) => a.id - b.id
-        );
+        const request = await ProductService.getProducts(
+            tableState.currentPage,
+            tableState.itemsPerPage,
+            tableState.search
+      );
 
         setTableState((prev) => ({
           ...prev,
-          rows: ProductMapper.toTableRows(sortedProducts),
+          rows: ProductMapper.toTableRows(request.content),
+          totalPages: request.page.totalPages,
+          totalElements: request.page.totalElements
         }));
-
-        setCategories(CategoryMapper.from(categoriesData));
-        setMeasures(MeasureMapper.from(measuresData));
-      } catch (error) {
+      } catch {
         setNotification({
           type: 'error',
-          message: "Не вдалося завантажити товарні позиції та їх довідники."
+          message: "Не вдалося завантажити товарні позиції."
         });
       }
     }
 
-    loadData();
+    loadProducts();
+  }, [
+    tableState.currentPage,
+    tableState.itemsPerPage,
+    tableState.search
+  ]);
+
+  useEffect(() => {
+    async function loadReferences() {
+      try {
+        const [categories, measures] = await Promise.all([
+          ProductService.getAllCategories(),
+          ProductService.getAllUnitMeasures()
+        ]);
+
+        setCategories(categories);
+        setMeasures(measures);
+      } catch {
+        setNotification({
+          type: 'error',
+          message: 'Не вдалося завантажити довідникову інформацію.'
+        });
+      }
+    }
+
+    loadReferences();
   }, []);
 
 const {
@@ -93,6 +113,7 @@ const {
 } = useProductEventHandler({
     productData,
     setProductData,
+    tableState,
     setTableState,
     setNotification,
     modalState,
@@ -108,21 +129,6 @@ const {
   const hasChanges =
     modalState.initialData !== null &&
     JSON.stringify(productData) !== JSON.stringify(modalState.initialData);
-
-    const filteredRows = tableState.rows.filter((row) =>
-    row.some((cell) =>
-      String(cell ?? "")
-        .toLowerCase()
-        .includes(tableState.search.toLowerCase()),
-    ),
-  );
-
-  const startIndex = (tableState.currentPage - 1) * tableState.itemsPerPage;
-
-  const currentRows = filteredRows.slice(
-    startIndex,
-    startIndex + tableState.itemsPerPage,
-  );
 
   return (
     <>
@@ -227,7 +233,7 @@ const {
         tableState={tableState}
         setTableState={setTableState}
         cols={cols}
-        rows={currentRows}
+        rows={tableState.rows}
         onAction={{
           create: handleOpenCreateModal,
           view: handleOpenViewModal,

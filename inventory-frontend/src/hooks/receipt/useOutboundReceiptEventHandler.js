@@ -6,7 +6,8 @@ import OutboundReceiptService from "../../services/receipt/OutboundReceiptServic
  * Хук для керування подіями обліку видаткових накладних
  * @param outboundReceiptData - дані видаткових накладних
  * @param setOutboundReceiptData - функція оновлення даних видаткових накладних
- * @param setRows - функція оновлення рядків таблиці сторінки обліку видаткових накладних
+ * @param tableState - стан таблиці сторінки обліку видаткових накладних
+ * @param setTableState - функція оновлення рядків таблиці сторінки обліку видаткових накладних
  * @param setNotification - функція створення сповіщення про виконання операцій
  * @param modalState - дані модального вікна
  * @param setModalState - функція оновлення даних модального вікна
@@ -18,7 +19,8 @@ import OutboundReceiptService from "../../services/receipt/OutboundReceiptServic
 export default function useOutboundReceiptEventHandler({
   outboundReceiptData,
   setOutboundReceiptData,
-  setRows,
+  tableState,
+  setTableState,
   setNotification,
   modalState,
   setModalState,
@@ -27,10 +29,18 @@ export default function useOutboundReceiptEventHandler({
   setReceiptItems,
 }) {
   const refreshReceipts = async () => {
-    const receipts = await OutboundReceiptService.getReceipts();
-    const sorted = [...receipts].sort((a, b) => b.id - a.id);
+    const request = await OutboundReceiptService.getReceipts(
+      tableState.currentPage,
+      tableState.itemsPerPage,
+      tableState.search
+    );
 
-    setRows(OutboundReceiptMapper.toTableRows(sorted));
+    setTableState((prev) => ({
+      ...prev,
+      rows: OutboundReceiptMapper.toTableRows(request.content),
+      totalPages: request.page.totalPages,
+      totalElements: request.page.totalElements
+    }))
   };
 
   const resetModal = () => {

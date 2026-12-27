@@ -6,8 +6,8 @@ import ApiService from "../core/ApiService";
 class OutboundReceiptService {
   #endpoint = "/api/outbound-receipts";
 
-  getReceipts() {
-    return ApiService.get(`${this.#endpoint}`);
+  getReceipts(page, size, search) {
+    return ApiService.get(`${this.#endpoint}?page=${page}&size=${size}&search=${search}`);
   }
 
   getReceipt(receiptId) {
@@ -48,6 +48,13 @@ class OutboundReceiptService {
 
   assignCourier(receiptId, courierId) {
     return ApiService.patch(`${this.#endpoint}/${receiptId}/courier?courierId=${courierId}`);
+  }
+
+  /**
+   * @deprecated Use getReceipts() instead. 
+   */
+  getAll() {
+    return ApiService.get(`${this.#endpoint}/all`)
   }
 }
 

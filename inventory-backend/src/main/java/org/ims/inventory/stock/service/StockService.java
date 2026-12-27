@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.ims.inventory.stock.dto.InventoryDTO.*;
 import org.ims.inventory.stock.repository.InventoryRepository;
 import org.ims.inventory.stock.repository.ProductBatchRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,10 +28,9 @@ public class StockService {
      * @return інвентаризаційні записи
      */
     @Transactional(readOnly = true)
-    public List<InventoryResponse> findAll() {
-        return inventory.findAllWithBatchAndProduct()
-                .stream().map(InventoryResponse::toResponse)
-                .toList();
+    public Page<InventoryResponse> findAll(String search, Pageable pageable) {
+        return inventory.findBySearch(search, pageable)
+                .map(InventoryResponse::toResponse);
     }
 
     /**
@@ -43,4 +44,11 @@ public class StockService {
                 .stream().map(BatchResponse::toResponse).toList();
     }
 
+    @Deprecated
+    @Transactional(readOnly = true)
+    public List<InventoryResponse> getInventoryList() {
+        return inventory.findAllWithBatchAndProduct().stream().map(
+                InventoryResponse::toResponse
+        ).toList();
+    }
 }

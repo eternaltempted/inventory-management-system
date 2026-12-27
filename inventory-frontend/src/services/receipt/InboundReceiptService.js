@@ -6,8 +6,8 @@ import ApiService from "../core/ApiService";
 class InboundReceiptService {
   #endpoint = "/api/inbound-receipts";
 
-  getReceipts() {
-    return ApiService.get(`${this.#endpoint}`);
+  getReceipts(page, size, search) {
+    return ApiService.get(`${this.#endpoint}?page=${page}&size=${size}&search=${search}`);
   }
 
   getReceipt(receiptId) {
@@ -45,7 +45,13 @@ class InboundReceiptService {
   deleteItem(receiptId, batchId) {
     return ApiService.delete(`${this.#endpoint}/${receiptId}/items/${batchId}`);
   }
-
+  
+  /**
+   * @deprecated Use getReceipts() instead. 
+   */
+  getAll() {
+    return ApiService.get(`${this.#endpoint}/all`)
+  }
 }
 
 export default new InboundReceiptService();

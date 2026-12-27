@@ -29,6 +29,8 @@ export default function Table({
     showButtons = {}
 }) {
 
+    const shouldDisplay = (btn, item) => typeof btn === "function" ? btn(item) : btn;
+
     return (<>
     <table className="table">
             <thead>
@@ -74,7 +76,7 @@ export default function Table({
                             <td>
                                 <div className="flex justify-end gap-0.5">
 
-                                    {showButtons.assign && (
+                                    {shouldDisplay(showButtons.assign, row) && (
                                         <button
                                             type="button"
                                             className="btn btn-ghost text-[#9a4999] btn-sm px-1"
@@ -85,7 +87,7 @@ export default function Table({
                                         </button>
                                     )}
 
-                                    {showButtons.post && (
+                                    {shouldDisplay(showButtons.post, row) && (
                                         <button
                                             type="button"
                                             className="btn btn-ghost text-[#4b9a49] btn-sm px-1"
@@ -96,7 +98,7 @@ export default function Table({
                                         </button>
                                     )}
 
-                                    {showButtons.registerItem && (
+                                    {shouldDisplay(showButtons.registerItem, row) && (
                                         <button
                                             type="button"
                                             className="btn btn-ghost text-[#316ebe] btn-sm px-1"
@@ -107,7 +109,7 @@ export default function Table({
                                         </button>
                                     )}
                                     
-                                    {showButtons.view && (
+                                    {shouldDisplay(showButtons.view, row) && (
                                     <button
                                         type="button"
                                         className="btn btn-ghost btn-sm px-1"
@@ -118,7 +120,7 @@ export default function Table({
                                     </button>
                                     )}
 
-                                    {showButtons.edit && (
+                                    {shouldDisplay(showButtons.edit, row) && (
                                     <button
                                         type="button"
                                         className="btn btn-ghost btn-sm px-1"
@@ -129,7 +131,7 @@ export default function Table({
                                     </button>
                                     )}
 
-                                    {showButtons.delete && (
+                                    {shouldDisplay(showButtons.delete, row) && (
                                     <button
                                         type="button"
                                         className="btn btn-ghost btn-sm text-error px-1"
