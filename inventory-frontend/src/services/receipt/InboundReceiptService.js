@@ -6,8 +6,8 @@ import ApiService from "../core/ApiService";
 class InboundReceiptService {
   #endpoint = "/api/inbound-receipts";
 
-  getReceipts() {
-    return ApiService.get(`${this.#endpoint}`);
+  getReceipts(page, size, search) {
+    return ApiService.get(`${this.#endpoint}?page=${page}&size=${size}&search=${search}`);
   }
 
   getReceipt(receiptId) {

@@ -6,7 +6,8 @@ import InboundReceiptService from "../../services/receipt/InboundReceiptService"
  * Хук для керування подіями обліку прибуткових накладних
  * @param inboundReceiptData - дані прибуткових накладних
  * @param setInboundReceiptData - функція оновлення даних прибуткових накладних
- * @param setRows - функція оновлення рядків таблиці сторінки обліку прибуткових накладних
+ * @param tableState - стан таблиці сторінки обліку прибуткових накладних
+ * @param setTableState - функція оновлення таблиці сторінки обліку прибуткових накладних
  * @param setNotification - функція створення сповіщення про виконання операцій
  * @param modalState - дані модального вікна
  * @param setModalState - функція оновлення даних модального вікна
@@ -18,7 +19,8 @@ import InboundReceiptService from "../../services/receipt/InboundReceiptService"
 export default function useInboundReceiptEventHandler({
   inboundReceiptData,
   setInboundReceiptData,
-  setRows,
+  tableState,
+  setTableState,
   setNotification,
   modalState,
   setModalState,
@@ -27,10 +29,18 @@ export default function useInboundReceiptEventHandler({
   setReceiptItems,
 }) {
   const refreshReceipts = async () => {
-    const receipts = await InboundReceiptService.getReceipts();
-    const sorted = [...receipts].sort((a, b) => b.id - a.id);
+    const request = await InboundReceiptService.getReceipts(
+      tableState.currentPage,
+      tableState.itemsPerPage,
+      tableState.search
+    );
 
-    setRows(InboundReceiptMapper.toTableRows(sorted));
+    setTableState((prev) => ({
+      ...prev,
+      rows: InboundReceiptMapper.toTableRows(request.content),
+      totalPages: request.page.totalPages,
+      totalElements: request.page.totalElements
+    }))
   };
 
   const resetModal = () => {

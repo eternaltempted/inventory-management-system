@@ -38,6 +38,7 @@ export default class InboundReceiptMapper {
         receipt.counterpartyId ?? receipt.counterparty?.id ?? "",
       ),
       deliveredAt: receipt.deliveredAt ?? "",
+      currentStatus: receipt.currentStatus ?? ""
     };
   }
 

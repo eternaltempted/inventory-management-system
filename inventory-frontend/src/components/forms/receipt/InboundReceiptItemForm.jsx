@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import ProductService from "../../../services/catalog/ProductService";
 import VatRateService from "../../../services/VatRateService";
+import ProductSelect from "../../selectors/ProductSelect";
 
 
 /**
@@ -16,14 +16,9 @@ export default function InboundReceiptItemForm({
     receiptItems = [],
     setNotification
 }) {
-    const [products, setProducts] = useState([]);
-    const [rates, setRates] = useState([]);
-    const [search, setSearch] = useState("");
 
-    const selectedProduct = products.find(
-        (product) =>
-            `${product.name} - ${product.sku}` === search
-    );
+    const [selectedProduct, setSelectedProduct] = useState(null);
+    const [rates, setRates] = useState([]);
 
     const quantity = Number(itemData.qtyAccepted || 0);
     const price = Number(selectedProduct?.unitPrice || 0);
@@ -36,21 +31,14 @@ export default function InboundReceiptItemForm({
         Number(itemData.qtyAccepted || 0) -
         Number(itemData.qtyDelivered || 0);
 
-    useEffect(() => {
-        async function loadProducts() {
-            try {
-                const data = await ProductService.getProducts();
-                setProducts(data);
-            } catch (error) {
-                setNotification({
-                    type: "error",
-                    message: error.message
-                });
-            }
-        }
+    const handleProductChange = product => {
+        setSelectedProduct(product);
 
-        loadProducts();
-    }, [setNotification]);
+        setItemData(prev => ({
+            ...prev,
+            productId: product?.id ?? null
+        }));
+    };
 
     useEffect(() => {
         async function loadRates() {
@@ -78,37 +66,10 @@ export default function InboundReceiptItemForm({
                         Товар
                     </legend>
 
-                    <datalist id="suggestions">
-                        {products.map((product) => (
-                            <option
-                                key={product.id}
-                                value={`${product.name} - ${product.sku}`}
-                            />
-                        ))}
-                    </datalist>
-
-                    <input
-                        type="text"
-                        className="input input-bordered w-full"
-                        placeholder="Введіть назву товару"
-                        autoComplete="on"
-                        value={search}
-                        onChange={(e) => {
-                            const value = e.target.value;
-                            setSearch(value);
-
-                            const product = products.find(
-                                p => `${p.name} - ${p.sku}` === value
-                            );
-
-                            setItemData(prev => ({
-                                ...prev,
-                                productId: product ? product.id : ""
-                            }));
-                        }}
-                        list="suggestions"
-                        maxLength={60}
-                    />
+                    <ProductSelect
+                        value={selectedProduct} 
+                        onChange={handleProductChange}
+                        />
 
                     <p className="label text-sm">
                         Товар повинен бути зареєстрований в системі
