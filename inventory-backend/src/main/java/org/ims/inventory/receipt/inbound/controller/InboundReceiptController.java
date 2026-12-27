@@ -16,6 +16,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 /**
  * Клас, що обробляє вхідні запити, які стосуються
  * проведення операцій над прибутковими накладними.
@@ -117,5 +119,12 @@ public class InboundReceiptController {
             @AuthenticationPrincipal AccountPrincipal principal
     ) {
         return receiptService.post(id, principal);
+    }
+
+    @Deprecated
+    @GetMapping("/all")
+    @ResponseStatus(HttpStatus.OK)
+    public List<InboundReceiptResponse> getAll() {
+        return receiptService.getAllReceipts();
     }
 }

@@ -298,4 +298,13 @@ public class InboundReceiptService {
 
         return InboundReceiptResponse.toResponse(receipt);
     }
+
+    @Deprecated
+    @Transactional(readOnly = true)
+    public List<InboundReceiptResponse> getAllReceipts() {
+        return receipts.findAll()
+                .stream()
+                .map(InboundReceiptResponse::toResponse)
+                .toList();
+    }
 }

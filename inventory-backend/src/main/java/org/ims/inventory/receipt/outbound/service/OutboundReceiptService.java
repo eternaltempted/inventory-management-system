@@ -371,4 +371,13 @@ public class OutboundReceiptService {
         return OutboundReceiptResponse.toResponse(receipt);
     }
 
+    @Deprecated
+    @Transactional(readOnly = true)
+    public List<OutboundReceiptResponse> getAllReceipts() {
+        return receipts.findAll()
+                .stream()
+                .map(OutboundReceiptResponse::toResponse)
+                .toList();
+    }
+
 }

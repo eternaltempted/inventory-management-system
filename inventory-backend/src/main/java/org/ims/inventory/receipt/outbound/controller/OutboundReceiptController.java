@@ -108,4 +108,11 @@ public class OutboundReceiptController {
         return receiptService.updateDeliveryStatus(id, dto, principal);
     }
 
+    @Deprecated
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMINISTRATOR', 'ROLE_MANAGER')")
+    @GetMapping("/all")
+    @ResponseStatus(HttpStatus.OK)
+    public List<OutboundReceiptResponse> getAll() {
+        return receiptService.getAllReceipts();
+    }
 }

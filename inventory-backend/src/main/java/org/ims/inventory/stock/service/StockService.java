@@ -29,7 +29,7 @@ public class StockService {
      */
     @Transactional(readOnly = true)
     public Page<InventoryResponse> findAll(String search, Pageable pageable) {
-        return inventory.findAllWithBatchAndProduct(search, pageable)
+        return inventory.findBySearch(search, pageable)
                 .map(InventoryResponse::toResponse);
     }
 
@@ -42,5 +42,13 @@ public class StockService {
     public List<BatchResponse> findByProduct(Long productId) {
         return batches.findAllByProduct_IdOrderByExpiryDateAsc(productId)
                 .stream().map(BatchResponse::toResponse).toList();
+    }
+
+    @Deprecated
+    @Transactional(readOnly = true)
+    public List<InventoryResponse> getInventoryList() {
+        return inventory.findAllWithBatchAndProduct().stream().map(
+                InventoryResponse::toResponse
+        ).toList();
     }
 }

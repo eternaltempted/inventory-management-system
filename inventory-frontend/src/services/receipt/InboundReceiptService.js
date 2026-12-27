@@ -45,7 +45,13 @@ class InboundReceiptService {
   deleteItem(receiptId, batchId) {
     return ApiService.delete(`${this.#endpoint}/${receiptId}/items/${batchId}`);
   }
-
+  
+  /**
+   * @deprecated Use getReceipts() instead. 
+   */
+  getAll() {
+    return ApiService.get(`${this.#endpoint}/all`)
+  }
 }
 
 export default new InboundReceiptService();

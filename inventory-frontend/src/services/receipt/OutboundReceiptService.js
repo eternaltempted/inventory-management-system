@@ -49,6 +49,13 @@ class OutboundReceiptService {
   assignCourier(receiptId, courierId) {
     return ApiService.patch(`${this.#endpoint}/${receiptId}/courier?courierId=${courierId}`);
   }
+
+  /**
+   * @deprecated Use getReceipts() instead. 
+   */
+  getAll() {
+    return ApiService.get(`${this.#endpoint}/all`)
+  }
 }
 
 export default new OutboundReceiptService();

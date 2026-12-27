@@ -49,4 +49,10 @@ public class StockController {
         return stockService.findByProduct(productId);
     }
 
+    @Deprecated
+    @GetMapping("/api/inventory/all")
+    public List<InventoryDTO.InventoryResponse> getInventoryList() {
+        return stockService.getInventoryList();
+    }
+
 }
