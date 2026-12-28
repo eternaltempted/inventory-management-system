@@ -169,9 +169,6 @@ public class OutboundReceiptService {
                 .forEach(item -> {
                     receiptItems.delete(item);
                     receiptItems.flush();
-
-                    batches.delete(item.getBatch());
-                    batches.flush();
                 });
 
         receipts.delete(receipt);
