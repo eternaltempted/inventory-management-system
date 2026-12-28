@@ -34,7 +34,7 @@ export default function Footer() {
 
                     <span className="text-base-content/20">|</span>
 
-                    <span>v1.0.0</span>
+                    <span>v1.2.0</span>
 
                     <span className="text-base-content/20">|</span>
 
