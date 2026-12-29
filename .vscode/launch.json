@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Launch IMS",
+            "request": "launch",
+            "mainClass": "org.ims.inventory.InventoryApplication",
+            "console": "internalConsole",
+            "envFile": "${workspaceFolder}/inventory-backend/.env"
+        }
+    ]
+}
