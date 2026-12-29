@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import packageJson from "../../../../package.json";
 
 /**
  * Футер з автоматичним підрахунком поточного часу (реалізацію здійснено через useEffect() та useState())
@@ -34,7 +35,7 @@ export default function Footer() {
 
                     <span className="text-base-content/20">|</span>
 
-                    <span>v1.2.0</span>
+                    <span>v{packageJson.version}</span>
 
                     <span className="text-base-content/20">|</span>
 

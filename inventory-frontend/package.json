@@ -2,7 +2,7 @@
   "name": "Inventory Management System",
   "description": "Designed to manage warehouse operations and track the movement of goods.",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
