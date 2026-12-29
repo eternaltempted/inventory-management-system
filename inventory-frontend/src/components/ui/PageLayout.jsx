@@ -25,7 +25,8 @@ export default function PageLayout({
         edit: false,
         post: false,
         delete: false,
-        registerItem: false
+        registerItem: false,
+        assign: false
     },
     onAction = {
         create: () => {},
@@ -97,7 +98,12 @@ export default function PageLayout({
           </div>
 
           {loading ? (
-            <TableSkeleton cols={cols.length} rows={tableState.itemsPerPage}/>
+            <TableSkeleton cols={cols.length} rows={{
+              length: tableState.itemsPerPage,
+              actionsLength: Object.values(displayButtons)
+                                    .filter(Boolean)
+                                    .length
+            }}/>
           ) : (<Table
             cols={cols}
             rows={rows}
