@@ -48,6 +48,7 @@ export default function InboundReceiptPage() {
   );
 
   const [notification, setNotification] = useState(null);
+  const [loading, setLoading] = useState(false);
 
     const [itemData, setItemData] = useState(
         InboundReceiptItemMapper.toFormData()
@@ -56,6 +57,9 @@ export default function InboundReceiptPage() {
 
   useEffect(() => {
     async function loadReceipts() {
+      
+      setLoading(true);
+      
       try {
         const request = await InboundReceiptService.getReceipts(
           tableState.currentPage,
@@ -74,6 +78,8 @@ export default function InboundReceiptPage() {
           type: "error",
           message: "Не вдалося завантажити акти надходження товарних позицій.",
         });
+      } finally {
+        setLoading(false);
       }
     }
 
@@ -292,6 +298,7 @@ export default function InboundReceiptPage() {
         setTableState={setTableState}
         cols={cols}
         rows={tableState.rows}
+        loading={loading}
       >
       </PageLayout>
     </>

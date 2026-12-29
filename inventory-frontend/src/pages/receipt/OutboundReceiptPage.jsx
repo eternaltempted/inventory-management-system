@@ -49,6 +49,7 @@ export default function OutboundReceiptPage() {
   );
 
   const [notification, setNotification] = useState(null);
+  const [loading, setLoading] = useState(false);
 
     const [itemData, setItemData] = useState(
         OutboundReceiptItemMapper.toFormData()
@@ -58,6 +59,9 @@ export default function OutboundReceiptPage() {
   useEffect(() => {
     async function loadReceipts() {
       try {
+        
+        setLoading(true);
+        
         const request = await OutboundReceiptService.getReceipts(
           tableState.currentPage,
           tableState.itemsPerPage,
@@ -75,6 +79,8 @@ export default function OutboundReceiptPage() {
           type: "error",
           message: "Не вдалося завантажити акти відвантаження."
         })
+      } finally {
+        setLoading(false);
       }
     }
 
@@ -310,6 +316,7 @@ export default function OutboundReceiptPage() {
         setTableState={setTableState}
         cols={cols}
         rows={tableState.rows}
+        loading={loading}
       >
       </PageLayout>
     </>

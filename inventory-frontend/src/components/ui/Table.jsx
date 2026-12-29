@@ -12,12 +12,14 @@ import {
  * Компонент таблиці для стандартних сторінок з обліком ТМЦ
  * @param cols - стовпці таблиці
  * @param rows - рядки таблиці
+ * @param search - пошуковий запит
  * @param actions - обробник дій при натисненні на кнопку
  * @param showButtons - відображення кнопок таблиці залежно від сторінки
  */
 export default function Table({
     cols = [],
     rows = [],
+    search,
     actions = {
         onView: () => {},
         onEdit: () => {},
@@ -45,7 +47,7 @@ export default function Table({
             </thead>
 
             <tbody>
-                {rows.length === 0 ? (
+                {rows.length === 0 && search?.trim() ? (
                     <tr>
                         <td
                             colSpan={cols.length + 1}
@@ -59,6 +61,7 @@ export default function Table({
                                 />
 
                                 <span className="font-medium">
+                                    
                                     Результатів не знайдено
                                 </span>
                             </div>

@@ -26,9 +26,13 @@ export default function StockPage() {
     });
 
     const [notification, setNotification] = useState(null);
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         async function loadInventory() {
+            
+            setLoading(true);
+            
             try {
                 const request = await StockService.getInventory(
                     tableState.currentPage,
@@ -48,6 +52,8 @@ export default function StockPage() {
                     type: "error",
                     message: "Не вдалося завантажити інвентаризаційні записи."
                 });
+            } finally {
+                setLoading(false);
             }
         }
 
@@ -76,6 +82,7 @@ export default function StockPage() {
             rows={tableState.rows}
             tableState={tableState}
             setTableState={setTableState}
+            loading={loading}
         />
     </>
 

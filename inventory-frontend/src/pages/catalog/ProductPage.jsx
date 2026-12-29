@@ -27,6 +27,7 @@ export default function ProductPage() {
 
   const [categories, setCategories] = useState([]);
   const [measures, setMeasures] = useState([]);
+  const [loading, setLoading] = useState(false);
 
   const [modalState, setModalState] = useState({
     mode: null,
@@ -52,6 +53,9 @@ export default function ProductPage() {
 
   useEffect(() => {
     async function loadProducts() {
+      
+      setLoading(true);
+      
       try {
         const request = await ProductService.getProducts(
             tableState.currentPage,
@@ -70,6 +74,8 @@ export default function ProductPage() {
           type: 'error',
           message: "Не вдалося завантажити товарні позиції."
         });
+      } finally {
+        setLoading(false);
       }
     }
 
@@ -240,6 +246,7 @@ const {
           edit: handleOpenEditModal,
           delete: handleOpenDeleteModal,
         }}
+        loading={loading}
       />
     </>
   );

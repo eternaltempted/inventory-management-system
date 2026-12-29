@@ -41,6 +41,7 @@ export default function MeasurePage() {
   const [selectedMeasureId, setSelectedMeasureId] = useState(null);
   const [initialMeasureData, setInitialMeasureData] = useState(null);
   const [notification, setNotification] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   const {
     handleCreateMeasure,
@@ -63,6 +64,9 @@ export default function MeasurePage() {
 
   useEffect(() => {
     async function loadMeasures() {
+      
+      setLoading(true);
+      
       try {
         const request = await ProductService.getUnitMeasures(
           tableState.currentPage,
@@ -81,6 +85,8 @@ export default function MeasurePage() {
           type: "error",
           message: "Не вдалося завантажити одиниці виміру товарних позицій.",
         });
+      } finally {
+        setLoading(false);
       }
     }
 
@@ -205,6 +211,7 @@ export default function MeasurePage() {
         setTableState={setTableState}
         cols={cols}
         rows={tableState.rows}
+        loading={loading}
       />
     </>
   );

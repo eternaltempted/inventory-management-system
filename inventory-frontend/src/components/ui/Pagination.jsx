@@ -5,7 +5,7 @@
  * @param tableState - стан таблиці (її рядки, конкретні значення для встановлення лімітів пагінації тощо)
  * @param setTableState - надання можливості керувати станом таблиці (змінювати параметри пошуку, сторінки, рядків)
  */
-export default function Pagination({ tableState, setTableState }) {
+export default function Pagination({ tableState, setTableState, loading=false }) {
   const delta = 2;
   const pages = [];
 
@@ -32,7 +32,8 @@ export default function Pagination({ tableState, setTableState }) {
     }));
   };
 
-  return (
+  return <>
+  {!loading && (
     <div className="flex flex-col justify-center items-center gap-2 mt-6">
       <div className="flex justify-center items-center gap-2">
         <button
@@ -79,5 +80,6 @@ export default function Pagination({ tableState, setTableState }) {
         з {tableState.totalElements} рядків
       </p>
     </div>
-  );
+  )}
+  </>
 }

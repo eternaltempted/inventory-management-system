@@ -1,5 +1,6 @@
 import Pagination from "./Pagination";
 import Table from "./Table";
+import TableSkeleton from "./TableSkeleton";
 
 /**
  * Шаблон сторінки для обліку з пагінацією та таблицею.
@@ -38,7 +39,8 @@ export default function PageLayout({
     tableState,
     setTableState,
     cols,
-    rows
+    rows,
+    loading = false
 }) {
     
     return (<>
@@ -94,9 +96,12 @@ export default function PageLayout({
             </label>
           </div>
 
-          <Table
+          {loading ? (
+            <TableSkeleton cols={cols.length} rows={tableState.itemsPerPage}/>
+          ) : (<Table
             cols={cols}
             rows={rows}
+            search={tableState.search}
             actions={{
                 onEdit: onAction.edit,
                 onView: onAction.view,
@@ -106,10 +111,11 @@ export default function PageLayout({
                 onAssign: onAction.assign,
             }}
             showButtons={displayButtons}
-          />
+          />)}
 
           <Pagination tableState={tableState} 
-                      setTableState={setTableState} />
+                      setTableState={setTableState}
+                      loading={loading} />
         </div>
       </div>
     </>)

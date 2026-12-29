@@ -39,9 +39,13 @@ export default function CategoryPage() {
   const [categoryData, setCategoryData] = useState(CategoryMapper.toFormData());
 
   const [notification, setNotification] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     async function loadCategories() {
+      
+      setLoading(true);
+      
       try {
         const request = await ProductService.getCategories(
           tableState.currentPage,
@@ -60,6 +64,8 @@ export default function CategoryPage() {
           type: "error",
           message: "Не вдалося завантажити категорії товарів."
         })
+      } finally {
+        setLoading(false);
       }
     }
 
@@ -221,6 +227,7 @@ export default function CategoryPage() {
             view: handleOpenViewModal,
             delete: handleOpenDeleteModal,
         }}
+        loading={loading}
         />
     </>
   );

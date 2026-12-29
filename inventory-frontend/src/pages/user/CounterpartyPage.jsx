@@ -43,6 +43,7 @@ export default function CounterpartyPage() {
   });
 
   const [notification, setNotification] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   const [counterpartyData, setCounterpartyData] = useState(
     CounterpartyMapper.toFormData(),
@@ -67,6 +68,9 @@ export default function CounterpartyPage() {
 
   useEffect(() => {
     async function fetchCounterparties() {
+      
+      setLoading(true);
+      
       try {
         const request = await CounterpartyService.getAll(
           tableState.currentPage, 
@@ -85,8 +89,10 @@ export default function CounterpartyPage() {
           type: "error",
           message: "Не вдалося завантажити список контрагентів.",
         });
+      } finally {
+        setLoading(false);
       }
-    }
+    } 
 
     fetchCounterparties();
   }, [
@@ -259,6 +265,7 @@ export default function CounterpartyPage() {
         setTableState={setTableState}
         cols={cols}
         rows={tableState.rows}
+        loading={loading}
         />
     </>
   );
